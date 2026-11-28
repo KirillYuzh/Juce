@@ -3,6 +3,7 @@
   "compilerOptions": {
     // Пакет собирается из src/index.ts, а вендорные копии в src/patterns/** в этот граф не входят.
     "noUncheckedIndexedAccess": true,
+    "types": ["vite/client"],
     "noEmit": false,
     "emitDeclarationOnly": true,
     "declaration": true,

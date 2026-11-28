@@ -1,0 +1,19 @@
+.card {
+  padding: var(--tb-space-2);
+  margin-bottom: var(--tb-space-4);
+  gap: var(--tb-space-1) var(--tb-space-2);
+  grid-gap: var(--tb-space-1);
+  padding-inline: calc(var(--tb-space-2) * 2);
+  /* типографика намеренно вне правила: размерных токенов шрифта в ките нет */
+  font: 400 14px/1.4 var(--tb-font-text);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.hairline {
+  padding: 1px;
+  margin: 0 auto;
+  gap: 0;
+  row-gap: inherit;
+  column-gap: 1em;
+}

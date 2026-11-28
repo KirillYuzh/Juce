@@ -48,13 +48,14 @@
 
 ```bash
 npm run check                  # typecheck + eslint + ast-grep + фикстуры + css + build:lib + check:pack + тесты + spec
-npm run lint:css               # hover только под указателем, тема не в компонентах, размеры только токенами, transition только токенами и без all, без локальных prefers-reduced-motion
+npm run lint:css               # hover только под указателем, тема не в компонентах, радиусы, цвета и отступы только токенами, transition только токенами и без all, без локальных prefers-reduced-motion
 npm run check:pack             # проверка содержимого пакета
 npm run spec:validate          # openspec validate --all --strict
 npm run test:bombadil          # property-based UI-тест чата в Storybook, нужен браузер
 ```
 
 - Правила: `tools/rules/*.yml`, фикстуры — `tools/rules/fixtures/<id>/{bad,good}`.
+- CSS-долг: литералы отступов (`gap`/`padding`/`margin`) закреплены в `tools/css-token-baseline.json`. Ратчет только вниз: новый литерал валит `npm run lint:css`, а `node scripts/check-css.mjs --write-baseline` перезаписывает базу только если долг не вырос (рост — явный `--force`). Типографика пока вне правила: токена размера шрифта нет, `--tb-font-*` — только семейства.
 - Темы и структура: блоки токенов рукописные — цвет и темы в `src/styles/tokens.css`, тёмные пресеты в `src/styles/themes-presets.css`, радиусы/шрифты/движение в `src/styles/structure.css`, список тем — `src/styles/themes.ts`; генератора нет.
 - Тесты: `src/**/*.test.{ts,tsx}`, базовая линия — `tools/test-baseline.json`.
 - Типы публичного графа: `tsconfig.lib.json` включает `noUncheckedIndexedAccess`. Флаг живёт там, а не в `tsconfig.app.json`, потому что в проверку попадает только то, что уезжает в пакет (`src/index.ts`); вендорные копии в `src/patterns/**` под флаг не попадают. Проверяется в `npm run check` через `build:lib`.
@@ -84,3 +85,5 @@ UI-правка без скриншота не готова: приложи PNG 
 5. короткая строка прозы здесь — только если ничего выше не подошло.
 
 Добавили проверку — сразу почистите все старые вхождения.
+
+Порядок фикса и запрещённые приёмы — `docs/agent/BUGFIX_PROTOCOL.md`. Факты и пробелы — `docs/agent/HARNESS_AUDIT.md`, карта слоёв — `docs/agent/FEATURE_MAP.md`, журнал правил — `docs/agent/HARNESS_LOG.md`.

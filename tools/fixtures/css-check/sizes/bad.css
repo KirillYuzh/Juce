@@ -1,0 +1,13 @@
+.card {
+  padding: 7px;
+  margin: 9px;
+  margin-bottom: 1.5rem;
+  gap: 2rem;
+  padding-inline: calc(var(--tb-space-2) + 2px);
+  row-gap: 0.5rem;
+  margin-inline-start: 12px;
+}
+
+.legacy {
+  grid-gap: 6px;
+}

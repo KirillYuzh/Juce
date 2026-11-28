@@ -1,0 +1,283 @@
+{
+  "src/components/ai/Chat.module.css": [
+    "gap: 16px",
+    "gap: 24px",
+    "gap: 2px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "padding: 12px 16px",
+    "padding: 12px 16px 16px",
+    "padding: 12px 20px 16px",
+    "padding: 16px",
+    "padding: 16px 20px",
+    "padding: 24px 20px",
+    "padding: 32px 20px"
+  ],
+  "src/components/ai/ChatList.module.css": [
+    "gap: 2px",
+    "gap: 2px"
+  ],
+  "src/components/ai/InlineCitation.module.css": [
+    "gap: 2px",
+    "gap: 4px",
+    "gap: 6px",
+    "gap: 8px",
+    "margin: 0 2px",
+    "padding: 0 8px",
+    "padding: 10px 14px",
+    "padding: 8px 10px"
+  ],
+  "src/components/ai/Markdown.module.css": [
+    "gap: 12px",
+    "margin-left: -18px",
+    "margin-left: 2px",
+    "margin-right: 6px",
+    "margin-top: 4px",
+    "padding-left: 16px",
+    "padding-left: 22px",
+    "padding: 12px 16px",
+    "padding: 2px 6px",
+    "padding: 8px 12px"
+  ],
+  "src/components/ai/Message.module.css": [
+    "gap: 2px",
+    "gap: 8px",
+    "gap: 8px",
+    "padding: 10px 16px"
+  ],
+  "src/components/ai/MessageScroller.module.css": [
+    "gap: 24px",
+    "padding: 24px"
+  ],
+  "src/components/ai/PromptInput.module.css": [
+    "gap: 4px",
+    "gap: 6px",
+    "gap: 6px",
+    "gap: 8px",
+    "padding: 12px 12px 0",
+    "padding: 14px 16px 6px",
+    "padding: 4px 6px 4px 8px",
+    "padding: 6px 8px 8px 12px"
+  ],
+  "src/components/ai/StackTrace.module.css": [
+    "gap: 2px",
+    "gap: 4px",
+    "gap: 8px",
+    "padding: 12px"
+  ],
+  "src/components/ai/Suggestion.module.css": [
+    "gap: 8px",
+    "padding: 2px 0"
+  ],
+  "src/components/ai/Task.module.css": [
+    "gap: 4px",
+    "gap: 4px",
+    "margin-left: 4px",
+    "padding: 1px 6px"
+  ],
+  "src/components/ai/Trace.module.css": [
+    "gap: 2px",
+    "gap: 2px",
+    "gap: 8px",
+    "margin-left: -6px",
+    "padding: 2px 6px",
+    "padding: 4px 0 8px 26px"
+  ],
+  "src/components/blocks/Footer.module.css": [
+    "gap: 12px",
+    "gap: 24px",
+    "gap: 24px",
+    "gap: 24px",
+    "gap: 24px 32px",
+    "gap: 40px 32px",
+    "gap: 4px",
+    "gap: 4px",
+    "gap: 8px 16px",
+    "margin-top: 48px",
+    "margin-top: 56px",
+    "margin-top: 80px",
+    "padding-top: 24px",
+    "padding-top: 40px",
+    "padding: 3px 0",
+    "padding: 64px 0 32px"
+  ],
+  "src/components/blocks/Header.module.css": [
+    "gap: 12px",
+    "gap: 16px",
+    "gap: 4px",
+    "gap: 4px",
+    "gap: 4px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "padding-top: 24px",
+    "padding: 10px 16px",
+    "padding: 16px 0",
+    "padding: 4px",
+    "padding: 8px 0 40px",
+    "padding: 8px 12px",
+    "padding: 8px 12px"
+  ],
+  "src/components/ui/Button.module.css": [
+    "gap: 6px",
+    "gap: 8px",
+    "padding: 0 12px",
+    "padding: 0 16px",
+    "padding: 0 24px"
+  ],
+  "src/components/ui/Carousel.module.css": [
+    "gap: 16px",
+    "margin-top: 16px"
+  ],
+  "src/components/ui/Display.module.css": [
+    "gap: 10px",
+    "gap: 4px",
+    "gap: 6px",
+    "padding: 0 16px",
+    "padding: 2px 8px"
+  ],
+  "src/components/ui/Feedback.module.css": [
+    "gap: 12px",
+    "padding: 20px",
+    "padding: 8px 12px"
+  ],
+  "src/components/ui/Fields.module.css": [
+    "gap: 12px",
+    "gap: 12px",
+    "gap: 4px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "margin-inline-start: 2px",
+    "padding-block: 14px 0",
+    "padding-block: 18px 2px",
+    "padding-block: 24px 8px",
+    "padding-inline-start: max(10px, var(--tb-radius, var(--tb-radius-fallback)))",
+    "padding-inline-start: max(14px, var(--tb-radius, var(--tb-radius-fallback)))",
+    "padding-inline-start: max(16px, var(--tb-radius, var(--tb-radius-fallback)))",
+    "padding-right: 4px",
+    "padding-top: 24px",
+    "padding: 10px 14px",
+    "padding: 10px 16px",
+    "padding: 12px 16px",
+    "padding: 16px",
+    "padding: 16px",
+    "padding: 4px",
+    "padding: 4px 12px 4px 4px",
+    "padding: 6px 10px"
+  ],
+  "src/components/ui/FileUpload/FileUpload.module.css": [
+    "gap: 4px",
+    "gap: 8px",
+    "padding: 6px 6px 6px 12px"
+  ],
+  "src/components/ui/HoverCard.module.css": [
+    "padding: 16px"
+  ],
+  "src/components/ui/Navigation.module.css": [
+    "gap: 16px",
+    "gap: 4px",
+    "margin-bottom: -1px",
+    "padding-bottom: 20px",
+    "padding: 10px 16px",
+    "padding: 20px 0",
+    "padding: 4px"
+  ],
+  "src/components/ui/Questionnaire.module.css": [
+    "gap: 12px",
+    "gap: 20px",
+    "gap: 2px",
+    "gap: 6px",
+    "gap: 6px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px",
+    "margin-top: 4px",
+    "margin-top: 8px",
+    "padding: 12px 16px",
+    "padding: 14px 16px",
+    "padding: 24px"
+  ],
+  "src/components/ui/Resizable.module.css": [
+    "gap: 2px"
+  ],
+  "src/components/ui/Sidebar.module.css": [
+    "gap: 10px",
+    "gap: 10px",
+    "gap: 2px",
+    "gap: 4px",
+    "gap: 8px",
+    "gap: 8px",
+    "margin: -1px",
+    "margin: 2px 0 2px 20px",
+    "margin: 8px",
+    "margin: 8px 12px",
+    "padding-left: 10px",
+    "padding: 0 6px",
+    "padding: 16px 12px",
+    "padding: 16px 8px",
+    "padding: 4px 0",
+    "padding: 4px 10px",
+    "padding: 4px 10px",
+    "padding: 4px 10px",
+    "padding: 6px",
+    "padding: 6px 10px",
+    "padding: 6px 10px",
+    "padding: 8px"
+  ],
+  "src/components/ui/Toast/Toast.module.css": [
+    "margin-top: 2px",
+    "margin: -6px -6px 0 0"
+  ],
+  "src/components/ui/Typography/Typography.module.css": [
+    "margin-top: 4px",
+    "margin-top: 8px",
+    "padding-left: 16px",
+    "padding-left: 22px",
+    "padding: 2px 6px"
+  ],
+  "src/components/ui/charts/Chart.module.css": [
+    "gap: 12px",
+    "gap: 2px",
+    "gap: 6px",
+    "gap: 8px",
+    "gap: 8px",
+    "gap: 8px 16px",
+    "padding: 10px 12px"
+  ],
+  "src/components/ui/code-block/CodeBlock.module.css": [
+    "gap: 4px",
+    "gap: 8px",
+    "gap: 8px",
+    "margin-right: 8px",
+    "padding-right: 12px",
+    "padding: 10px 12px",
+    "padding: 14px 16px",
+    "padding: 4px 6px 4px 12px",
+    "padding: 6px 12px",
+    "padding: 6px 8px 6px 14px"
+  ],
+  "src/components/ui/date-picker/Calendar.module.css": [
+    "gap: 4px",
+    "gap: 8px"
+  ],
+  "src/components/ui/date-picker/DatePicker.module.css": [
+    "gap: 12px",
+    "gap: 2px",
+    "gap: 8px",
+    "padding-right: 12px",
+    "padding-right: 4px",
+    "padding: 0 16px",
+    "padding: 0 8px",
+    "padding: 16px",
+    "padding: 16px"
+  ],
+  "src/styles/global.css": [
+    "margin: -1px"
+  ]
+}

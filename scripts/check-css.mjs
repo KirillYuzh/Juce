@@ -8,7 +8,7 @@ const THEME_FILES = new Set([
   'src/styles/structure.css',
   'src/styles/motion.css',
 ]);
-const LITERAL_FILES = new Set(['src/styles/utilities.css']);
+const LITERAL_FILES = new Set(['src/styles/utilities.css', 'src/styles/global.css']);
 const VENDOR_CSS = [
   'src/patterns/using-other-libs/react-bits/Animations/',
   'src/patterns/using-other-libs/react-bits/Components/',
@@ -30,6 +30,11 @@ const ZERO_TIME = /\b0(?:\.0+)?m?s\b/gi;
 const ZERO_STEP = /\b0(?:\.0+)?m?s\s+linear\b/gi;
 const TRANSITION_ALL = /\ball\b/i;
 const REDUCED_MOTION = /prefers-reduced-motion/;
+const SIZE_PROP =
+  /^(?:gap|grid-gap|row-gap|column-gap|padding|margin)(?:-(?:top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))*$/i;
+const ABSOLUTE_LENGTH = /\d(?:px|rem)\b/i;
+const SIZE_VALUE_OK = new Set(['1px']);
+const BASELINE_FILE = path.join('tools', 'css-token-baseline.json');
 
 function cssFiles(directory) {
   if (!fs.existsSync(directory)) return [];
@@ -268,6 +273,114 @@ export function analyze(file, scope = scopesFor(file)) {
   return problems;
 }
 
+function isSizeLiteral(value) {
+  return ABSOLUTE_LENGTH.test(value) && !SIZE_VALUE_OK.has(value.toLowerCase());
+}
+
+// Чистый детектор правила размеров: baseline читает вызывающий, не эта функция.
+function sizeLiterals(file, scope = scopesFor(file)) {
+  if (!scope.literals) return [];
+  const relative = file.split(path.sep).join('/');
+  const source = blankComments(fs.readFileSync(file, 'utf8'));
+  const masked = maskLiterals(source);
+  const found = [];
+
+  for (const rule of blocks(masked, source)) {
+    if (rule.prelude.startsWith('@') || rule.body.includes('{')) continue;
+
+    for (const { property, value } of declarations(rule.body)) {
+      if (SIZE_PROP.test(property) && isSizeLiteral(value)) {
+        found.push({ file: relative, line: rule.line, property, value });
+      }
+    }
+  }
+
+  return found;
+}
+
+function sizeMessage({ file, line, property, value }) {
+  return `${file}:${line}: «${property}: ${value}» задан литералом, нужен --tb-space-*`;
+}
+
+function readBaseline() {
+  return fs.existsSync(BASELINE_FILE) ? JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8')) : null;
+}
+
+function keyCounts(keys) {
+  const counts = new Map();
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return counts;
+}
+
+function treeOccurrences() {
+  const current = new Map();
+
+  for (const file of cssFiles(ROOT)) {
+    const found = sizeLiterals(file);
+    if (found.length > 0) current.set(found[0].file, found);
+  }
+
+  return current;
+}
+
+function baselineShape(current) {
+  const next = {};
+
+  for (const relative of [...current.keys()].sort()) {
+    next[relative] = current
+      .get(relative)
+      .map(({ property, value }) => `${property}: ${value}`)
+      .sort();
+  }
+
+  return next;
+}
+
+function writeBaseline() {
+  const next = baselineShape(treeOccurrences());
+  const baseline = readBaseline();
+  const growth = [];
+
+  if (baseline !== null) {
+    for (const [relative, keys] of Object.entries(next)) {
+      const allowed = keyCounts(baseline[relative] ?? []);
+      for (const [key, count] of keyCounts(keys)) {
+        const before = allowed.get(key) ?? 0;
+        if (count > before) growth.push(`  ${relative}: «${key}» было ${before}, стало ${count}`);
+      }
+    }
+  }
+
+  if (growth.length > 0 && !process.argv.includes('--force')) {
+    console.error(
+      `✗ baseline не перезаписан: долг вырос, ключей: ${growth.length}. Рост — осознанное решение, добавь --force:\n${growth.join('\n')}`
+    );
+    process.exit(1);
+  }
+
+  fs.writeFileSync(BASELINE_FILE, `${JSON.stringify(next, null, 2)}\n`);
+  console.log(`✓ css-токены: baseline перезаписан, ${Object.keys(next).length} файлов`);
+}
+
+function tokenRatchet() {
+  const baseline = readBaseline() ?? {};
+  const problems = [];
+
+  for (const [relative, found] of treeOccurrences()) {
+    const allowed = keyCounts(baseline[relative] ?? []);
+    const seen = new Map();
+
+    for (const item of found) {
+      const key = `${item.property}: ${item.value}`;
+      const count = (seen.get(key) ?? 0) + 1;
+      seen.set(key, count);
+      if (count > (allowed.get(key) ?? 0)) problems.push(sizeMessage(item));
+    }
+  }
+
+  return problems;
+}
+
 function selfTest() {
   const cases = [
     {
@@ -300,13 +413,30 @@ function selfTest() {
       ],
     },
     { name: 'syntax', bad: 'bad.css', good: 'good.css', expect: ['радиус задан числом'] },
+    {
+      name: 'sizes',
+      bad: 'bad.css',
+      good: 'good.css',
+      expect: [
+        '«padding: 7px» задан литералом',
+        '«gap: 2rem» задан литералом',
+        '«margin-bottom: 1.5rem» задан литералом',
+        '«padding-inline: calc(var(--tb-space-2) + 2px)» задан литералом',
+        '«margin: 9px» задан литералом',
+        '«row-gap: 0.5rem» задан литералом',
+        '«margin-inline-start: 12px» задан литералом',
+        '«grid-gap: 6px» задан литералом',
+      ],
+      detect: (file, scope) => sizeLiterals(file, scope).map(sizeMessage),
+    },
   ];
   let failed = 0;
 
   for (const testCase of cases) {
     const directory = path.join('tools', 'fixtures', 'css-check', testCase.name);
-    const bad = analyze(path.join(directory, testCase.bad), FULL_SCOPE);
-    const good = analyze(path.join(directory, testCase.good), FULL_SCOPE);
+    const detect = testCase.detect ?? analyze;
+    const bad = detect(path.join(directory, testCase.bad), FULL_SCOPE);
+    const good = detect(path.join(directory, testCase.good), FULL_SCOPE);
     const output = bad.join('\n');
 
     for (const expected of testCase.expect) {
@@ -325,13 +455,15 @@ function selfTest() {
   }
 
   if (failed > 0) process.exit(1);
-  console.log(`✓ css-правила: ${cases.length} проверки срабатывают на нарушении`);
+  console.log(`✓ css-правила: ${cases.length} проверок срабатывают на нарушении`);
 }
 
 if (process.argv.includes('--test')) {
   selfTest();
+} else if (process.argv.includes('--write-baseline')) {
+  writeBaseline();
 } else {
-  const problems = cssFiles(ROOT).flatMap((file) => analyze(file));
+  const problems = [...cssFiles(ROOT).flatMap((file) => analyze(file)), ...tokenRatchet()];
 
   if (problems.length > 0) {
     console.error(problems.join('\n'));
@@ -339,6 +471,6 @@ if (process.argv.includes('--test')) {
   }
 
   console.log(
-    '✓ css: hover под указателем, тема только данными, радиусы и цвета только токенами, движение на токенах, защита движения в одном месте'
+    '✓ css: hover под указателем, тема только данными, радиусы, цвета и отступы только токенами, движение на токенах, защита движения в одном месте'
   );
 }
