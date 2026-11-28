@@ -4,7 +4,6 @@ import {
   isValidElement,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type FormEvent,
@@ -14,6 +13,7 @@ import styles from './Questionnaire.module.css';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { cx } from '../../lib/cx';
+import { useDomId } from '../../lib/use-id';
 import { clamp } from '../../lib/clamp';
 
 export type QuestionnaireAnswers = Record<string, string | string[]>;
@@ -328,7 +328,7 @@ export interface QuestionnaireInputProps {
 export function QuestionnaireInput({ label, placeholder, className }: QuestionnaireInputProps) {
   const { active, answers, setInput } = useQuestionnaire('QuestionnaireInput');
   const configured = useContext(QuestionnaireItemContext);
-  const id = useId();
+  const id = useDomId();
   const item = configured ?? active;
   if (!item) return null;
   const value = answers[otherKey(item.name)];

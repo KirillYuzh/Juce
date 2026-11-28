@@ -8,55 +8,13 @@ export interface DismissOptions {
   escape?: boolean;
 }
 
-export interface UseDismissOptions {
-  onDismiss: () => void;
-  enabled?: boolean;
-  escape?: boolean;
-  pointer?: boolean;
-}
-
-interface ResolvedDismiss {
-  ref: RefObject<HTMLElement | null>;
-  open: boolean;
-  onDismiss: () => void;
-  outside: boolean;
-  escape: boolean;
-}
-
-function resolve(
-  first: DismissOptions | RefObject<HTMLElement | null>,
-  second?: UseDismissOptions
-): ResolvedDismiss {
-  if (second) {
-    return {
-      ref: first as RefObject<HTMLElement | null>,
-      open: second.enabled ?? true,
-      onDismiss: second.onDismiss,
-      outside: second.pointer ?? true,
-      escape: second.escape ?? true,
-    };
-  }
-
-  const options = first as DismissOptions;
-  return {
-    ref: options.ref,
-    open: options.open,
-    onDismiss: options.onDismiss,
-    outside: options.outside ?? true,
-    escape: options.escape ?? true,
-  };
-}
-
-export function useDismiss(options: DismissOptions): void;
-export function useDismiss<T extends HTMLElement>(
-  ref: RefObject<T | null>,
-  options: UseDismissOptions
-): void;
-export function useDismiss(
-  first: DismissOptions | RefObject<HTMLElement | null>,
-  second?: UseDismissOptions
-): void {
-  const { ref, open, onDismiss, outside, escape } = resolve(first, second);
+export function useDismiss({
+  open,
+  onDismiss,
+  ref,
+  outside = true,
+  escape = true,
+}: DismissOptions): void {
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
 

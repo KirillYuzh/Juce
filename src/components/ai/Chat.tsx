@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useId, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, type ReactNode } from 'react';
 import styles from './Chat.module.css';
 import { MessageScroller } from './MessageScroller';
 import { Bubble, BubbleContent, Message, MessageContent, MessageReactions } from './Message';
@@ -9,6 +9,7 @@ import { Sources, type SourceItem } from './Sources';
 import { Markdown } from './Markdown';
 import { Avatar } from '../ui/Display';
 import { cx } from '../../lib/cx';
+import { useDomId } from '../../lib/use-id';
 
 export interface ChatMessage {
   id: string;
@@ -81,7 +82,7 @@ export function Chat({
   authorInitials = 'Дж',
   conversationKey,
 }: ChatProps) {
-  const emptyKey = useId();
+  const emptyKey = useDomId();
   const scrollKey =
     conversationKey !== undefined ? String(conversationKey) : (messages[0]?.id ?? emptyKey);
   const anyStreaming = messages.some((message) => message.streaming);

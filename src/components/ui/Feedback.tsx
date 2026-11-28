@@ -1,18 +1,12 @@
-import {
-  cloneElement,
-  isValidElement,
-  useId,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import styles from './Feedback.module.css';
 import { Button } from './Button';
 import { cx } from '../../lib/cx';
+import { useDomId } from '../../lib/use-id';
 
 export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const id = useId();
+  const id = useDomId();
   const trigger =
     isValidElement(children) && typeof children.type !== 'symbol'
       ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {

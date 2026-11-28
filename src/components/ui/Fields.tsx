@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -11,6 +10,7 @@ import styles from './Fields.module.css';
 import { Chip } from './Display';
 import { Icon } from './Icon';
 import { cx } from '../../lib/cx';
+import { useDomId } from '../../lib/use-id';
 import { radiusStyle, type RadiusValue } from '../../lib/radius';
 import { useControllableState } from '../../lib/use-controllable-state';
 import { useDismiss } from '../../lib/use-dismiss';
@@ -107,7 +107,7 @@ function useTextField({
   placeholder,
   'aria-label': ariaLabel,
 }: TextFieldOptions) {
-  const generated = useId();
+  const generated = useDomId();
   const controlId = id ?? generated;
   const floating = !label && Boolean(placeholder);
 
@@ -317,7 +317,7 @@ export function Select({
   required,
   ...rest
 }: SelectProps) {
-  const generated = useId();
+  const generated = useDomId();
   const triggerId = id ?? generated;
   const listId = `${triggerId}-listbox`;
 
@@ -532,7 +532,7 @@ export function ChipSelect({
   fieldClassName,
   'aria-label': ariaLabel,
 }: ChipSelectProps) {
-  const controlId = useId();
+  const controlId = useDomId();
 
   const toggle = (option: string) => {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);

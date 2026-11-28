@@ -1,9 +1,10 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import styles from './FileUpload.module.css';
 import { Icon } from '../Icon';
 import { IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
 import { cx } from '../../../lib/cx';
+import { useDomId } from '../../../lib/use-id';
 
 export interface FileUploadProps {
   accept?: string;
@@ -64,7 +65,7 @@ export function FileUpload({
   onRemove,
   className,
 }: FileUploadProps) {
-  const generated = useId();
+  const generated = useDomId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [sizeError, setSizeError] = useState<string | null>(null);

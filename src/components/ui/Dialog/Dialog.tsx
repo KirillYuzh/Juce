@@ -1,15 +1,8 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './Dialog.module.css';
 import { Button, IconButton } from '../Button';
 import { cx } from '../../../lib/cx';
+import { useDomId } from '../../../lib/use-id';
 import { lockScroll } from '../../../lib/scroll-lock';
 
 export type DialogSize = 's' | 'm' | 'l';
@@ -161,7 +154,7 @@ export function DialogHeader({ children, className }: { children: ReactNode; cla
 
 export function DialogTitle({ children, className }: { children: ReactNode; className?: string }) {
   const { setTitleId } = useDialog('DialogTitle');
-  const id = useId();
+  const id = useDomId();
 
   useEffect(() => {
     setTitleId(id);
@@ -183,7 +176,7 @@ export function DialogDescription({
   className?: string;
 }) {
   const { setDescriptionId } = useDialog('DialogDescription');
-  const id = useId();
+  const id = useDomId();
 
   useEffect(() => {
     setDescriptionId(id);

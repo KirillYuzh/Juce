@@ -3,7 +3,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -14,7 +13,8 @@ import styles from './Sidebar.module.css';
 import { IconButton } from './Button';
 import { Skeleton } from './Display';
 import { cx } from '../../lib/cx';
-import { FOCUSABLE } from '../../lib/focus';
+import { useDomId } from '../../lib/use-id';
+import { FOCUSABLE, focusablesWithin } from '../../lib/focus';
 import { lockScroll } from '../../lib/scroll-lock';
 import { useControllableState } from '../../lib/use-controllable-state';
 
@@ -70,7 +70,7 @@ export function SidebarProvider({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasMobileOpen = useRef(false);
-  const sidebarId = useId();
+  const sidebarId = useDomId();
 
   const toggleSidebar = useCallback(() => {
     if (isMobile) setOpenMobile((current) => !current);
@@ -180,7 +180,7 @@ export function Sidebar({
   className,
 }: SidebarProps) {
   const { state, openMobile, setOpenMobile, isMobile, sidebarId } = useSidebar();
-  const titleId = useId();
+  const titleId = useDomId();
   const asideRef = useRef<HTMLElement>(null);
 
   const dataState = isMobile ? (openMobile ? 'expanded' : 'collapsed') : state;
@@ -198,7 +198,7 @@ export function Sidebar({
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (!isMobile || !openMobile || event.key !== 'Tab') return;
-    const focusable = Array.from(asideRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
+    const focusable = focusablesWithin(asideRef.current);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];

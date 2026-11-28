@@ -3,13 +3,13 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import styles from './Popover.module.css';
 import { cx } from '../../../lib/cx';
+import { useDomId } from '../../../lib/use-id';
 import { focusablesWithin } from '../../../lib/focus';
 import { useDismiss } from '../../../lib/use-dismiss';
 
@@ -51,7 +51,7 @@ export function Popover({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const contentId = useId();
+  const contentId = useDomId();
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -70,7 +70,7 @@ export function Popover({
   }, [open]);
 
   const close = useCallback(() => setOpen(false), [setOpen]);
-  useDismiss(wrapperRef, { onDismiss: close, enabled: open });
+  useDismiss({ open, onDismiss: close, ref: wrapperRef });
 
   const wasOpen = useRef(false);
   useEffect(() => {

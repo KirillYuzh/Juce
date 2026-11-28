@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './Calendar.module.css';
 import { Icon } from '../Icon';
 import {
@@ -25,6 +25,7 @@ import {
   type DateRange,
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
+import { useDomId } from '../../../lib/use-id';
 
 export type CalendarMode = 'single' | 'range';
 
@@ -101,7 +102,7 @@ export function Calendar({
     setFocusedDay(startOfDay(new Date(selectedTime)));
   }, [selectedTime]);
 
-  const titleId = useId();
+  const titleId = useDomId();
   const dayRefs = useRef(new Map<string, HTMLButtonElement>());
   const wantFocus = useRef(true);
 
@@ -124,7 +125,9 @@ export function Calendar({
   }, [rovingDay, autoFocus]);
 
   const goMonth = (amount: number) => {
-    setFocusedDay(shiftFocusedDay(rovingDay ?? startOfMonth(visibleMonth), amount, safeMin, safeMax));
+    setFocusedDay(
+      shiftFocusedDay(rovingDay ?? startOfMonth(visibleMonth), amount, safeMin, safeMax)
+    );
     setMonth(addMonths(visibleMonth, amount));
   };
 

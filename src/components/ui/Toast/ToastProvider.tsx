@@ -3,7 +3,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -14,6 +13,7 @@ import styles from './Toast.module.css';
 import { Icon, type IconName } from '../Icon';
 import { Button, IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
+import { useDomId } from '../../../lib/use-id';
 
 export type ToastTone = 'neutral' | 'success' | 'error' | 'warning';
 export type ToastPosition = 'top-right' | 'bottom-right' | 'bottom-center';
@@ -133,7 +133,7 @@ export function ToastProvider({
   max = DEFAULT_MAX,
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const baseId = useId();
+  const baseId = useDomId();
   const nextIndex = useRef(0);
   const limit = Math.max(1, max);
 

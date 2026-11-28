@@ -1,0 +1,18 @@
+id: no-raw-useid
+language: Tsx
+severity: error
+message: >-
+  Сырой useId из React даёт двоеточия в id, и querySelector('#...'), CSS-селекторы
+  и getElementById такой id уже не находят.
+note: >-
+  Используй useDomId из src/lib/use-id: он срезает двоеточия и оставляет id
+  валидным селектором. Не обходи правило переименованием: причина — символы в id,
+  а не имя функции.
+ignores:
+  - 'src/lib/use-id.ts'
+  - 'src/patterns/**'
+rule:
+  kind: call_expression
+  has:
+    field: function
+    regex: '^(React\.)?useId$'
