@@ -19,9 +19,9 @@
 - Назначение: строительные блоки AI-интерфейсов (сообщения, ввод, цитаты, трейсы, markdown).
 - Каталог: `src/components/ai/`.
 - Файлы: `Chat.tsx`, `ChatLayout.tsx`, `ChatList.tsx`, `InlineCitation.tsx`, `Markdown.tsx`, `Message.tsx`, `MessageScroller.tsx`, `PromptInput.tsx`, `Reasoning.tsx`, `Sources.tsx`, `StackTrace.tsx`, `Suggestion.tsx`, `Task.tsx`, `Trace.tsx`; демо/хелперы `chat-demo.ts`, `chat-retry.ts` (`planRetry` возвращает `{ messages: messages.slice(0, index) }`, без поля `prompt`).
-- Точки входа: реэкспорт в `src/index.ts` глубокими путями (`./components/ai/Chat` и т.д.). **Своего `index.ts` у слоя нет** (см. пробел №8 в `HARNESS_AUDIT.md`).
+- Точки входа: реэкспорт в `src/index.ts` глубокими путями (`./components/ai/Chat` и т.д.). **Своего `index.ts` у слоя нет** (см. открытый пункт в разделе 5 `HARNESS_AUDIT.md`).
 - Основные типы: `ChatProps`/`ChatMessage`, `ChatListProps`/`ChatListItem`, `ChatLayoutProps`/`ChatSidebarSide`, `PromptInputProps`/`PromptInputPayload`/`PromptInputStatus`, `MarkdownProps`/`MarkdownComponents`, `MessageAlign`/`BubbleVariant`, `CitationSource`/`InlineCitationSourceProps`, `TraceStatus`, `TaskStatus`/`TaskStep`, `StackFrame`/`StackTraceProps`.
-- Тесты: `Chat.test.tsx`, `ChatList.test.tsx`, `Markdown.test.tsx`, `Message.test.tsx`, `MessageScroller.test.tsx`, `InlineCitation.test.tsx`, `PromptInput.test.tsx`, `Sources.test.tsx`, `StackTrace.test.tsx`, `chat-retry.test.ts`. Property-тест чата — `npm run test:bombadil` (нужен живой Storybook + браузер, в `check` не входит).
+- Тесты: `Chat.test.tsx`, `ChatList.test.tsx`, `Markdown.test.tsx`, `Message.test.tsx`, `MessageScroller.test.tsx`, `InlineCitation.test.tsx`, `PromptInput.test.tsx`, `Reasoning.test.tsx`, `Sources.test.tsx`, `StackTrace.test.tsx`, `Task.test.tsx`, `chat-retry.test.ts`. Property-тест чата — `npm run test:bombadil` (нужен живой Storybook + браузер, в `check` не входит).
 
 ## `prebuilt` — готовые композиции карточек
 
@@ -52,10 +52,10 @@
 ## `lib` — утилиты и хуки
 
 - Назначение: общие примитивы без React-компонентов.
-- Каталог: `src/lib/` (25 файлов).
-- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts`, `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts`, `use-roving-focus.ts`.
+- Каталог: `src/lib/` (26 файлов).
+- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts`, `focusable.ts` (`FOCUSABLE_SELECTOR`/`focusables`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts`, `use-roving-focus.ts`.
 - Точки входа: `radiusStyle`/`RadiusValue` и `LinkRenderer`/`LinkRendererProps` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
-- Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельного `cx.test.ts` нет — `cx` проверяется через компоненты.
+- Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельных `cx.test.ts` и `focusable.test.ts` нет — проверяются через потребителей.
 
 ## `pages` — демо-страницы (шаблоны)
 
@@ -95,6 +95,6 @@
 
 ## Сводка по тестам и сторис
 
-- Тестовые файлы: 65 (`find src -name '*.test.ts*'`), сторис: 68 (`find src -name '*.stories.tsx'`).
-- Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 436 тестов / 914 проверок.
+- Тестовые файлы: 70 (`find src -name '*.test.ts*'`), сторис: 68 (`find src -name '*.stories.tsx'`).
+- Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 515 тестов / 1084 проверок.
 - Рантайм, порты и драйвер Chrome — `docs/runtime.md`; карта фич — `docs/features.md`.

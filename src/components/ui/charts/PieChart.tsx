@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import styles from './Chart.module.css';
 import { CHART_TABLE_ROW_LIMIT, ChartDataTable, ChartLegend, ChartTooltip } from './ChartParts';
 import { cx } from '../../../lib/cx';
@@ -48,6 +48,10 @@ export function PieChart({
   const colors = seriesColors(
     data.map((row) => ({ key: String(row[nameKey]), label: String(row[nameKey]) }))
   );
+
+  useEffect(() => {
+    setHover(null);
+  }, [data]);
 
   const slices = useMemo(() => {
     const values = data.map((row) => toNumber(row[valueKey]));

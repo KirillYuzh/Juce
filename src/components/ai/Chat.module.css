@@ -78,12 +78,6 @@
   color: var(--tb-text-secondary);
 }
 
-@keyframes tb-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 .empty {
   display: flex;
   flex: 1;

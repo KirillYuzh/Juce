@@ -26,4 +26,23 @@ describe('Tooltip', () => {
     expect(tooltip().getAttribute('aria-hidden')).toBe('true');
     expect(document.activeElement).toBe(button);
   });
+
+  it('показывает подсказку при фокусе на вложенной кнопке', () => {
+    const { container } = render(
+      <Tooltip text="Подсказка">
+        <button type="button">Кнопка</button>
+      </Tooltip>
+    );
+    const tip = container.querySelector('[role="tooltip"]');
+
+    expect(tip?.getAttribute('aria-hidden')).toBe('true');
+
+    fireEvent.focus(screen.getByRole('button', { name: 'Кнопка' }));
+    expect(tip?.hasAttribute('aria-hidden')).toBe(false);
+
+    fireEvent.blur(screen.getByRole('button', { name: 'Кнопка' }), {
+      relatedTarget: document.body,
+    });
+    expect(tip?.getAttribute('aria-hidden')).toBe('true');
+  });
 });

@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import styles from './Fields.module.css';
 import { Chip } from './Display';
 import { Icon } from './Icon';
@@ -326,11 +334,11 @@ export function Select({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const wasOpen = useRef(false);
-  const restoreFocusRef = useRef(false);
+  const restoreFocus = useRef(false);
 
   const openSelect = () => {
     if (disabled || !options.length) return;
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
     setOpen(true);
   };
 
@@ -338,8 +346,19 @@ export function Select({
     const option = options[index];
     if (!option) return;
     setCurrent(option.value);
+    restoreFocus.current = true;
     setOpen(false);
   };
+
+  const dismissWithFocus = useCallback(() => {
+    restoreFocus.current = true;
+    setOpen(false);
+  }, []);
+
+  const dismissKeepingFocus = useCallback(() => setOpen(false), []);
+
+  useDismiss({ open, onDismiss: dismissWithFocus, ref: wrapperRef, outside: false });
+  useDismiss({ open, onDismiss: dismissKeepingFocus, ref: wrapperRef, escape: false });
 
   useEffect(() => {
     if (value !== undefined || current === '') return;
@@ -351,26 +370,19 @@ export function Select({
   }, [options.length]);
 
   useEffect(() => {
-    if (open) {
-      wasOpen.current = true;
-      setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
-      listRef.current?.focus();
-      return;
-    }
-    if (wasOpen.current) {
-      wasOpen.current = false;
-      const restore = restoreFocusRef.current;
-      restoreFocusRef.current = false;
-      if (restore) triggerRef.current?.focus();
-    }
-  }, [open, selectedIndex]);
+    if (open) listRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (open || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    triggerRef.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     document.getElementById(`${triggerId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
   }, [open, activeIndex, triggerId]);
-
-  useDismiss({ open, onDismiss: () => setOpen(false), ref: wrapperRef, escape: false });
 
   const onListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     if (!options.length) return;
@@ -394,12 +406,7 @@ export function Select({
       case 'Enter':
       case ' ':
         event.preventDefault();
-        restoreFocusRef.current = true;
         choose(activeIndex);
-        break;
-      case 'Escape':
-        restoreFocusRef.current = true;
-        setOpen(false);
         break;
       case 'Tab':
         setOpen(false);

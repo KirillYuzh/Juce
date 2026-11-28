@@ -19,6 +19,9 @@ describe('Markdown', () => {
     expect(container.querySelector('h1')?.textContent).toBe('Заголовок');
     expect(container.querySelectorAll('ul li')).toHaveLength(2);
     expect(container.querySelector('table th')?.textContent).toBe('a');
+    expect(screen.getByRole('heading', { name: 'Заголовок' })).toBeTruthy();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('table')).toBeTruthy();
   });
 
   it('loads images lazily and without a referrer', () => {
@@ -37,7 +40,8 @@ describe('Markdown', () => {
 
   it('drops javascript: links', () => {
     render(<Markdown>[опасно](javascript:alert(1))</Markdown>);
-    expect(screen.getByText('опасно').closest('a')?.getAttribute('href')).toBeNull();
+    const link = screen.getByText('опасно').closest('a');
+    expect(link?.getAttribute('href')).toBeNull();
   });
 
   it('renders links through a custom link component', () => {

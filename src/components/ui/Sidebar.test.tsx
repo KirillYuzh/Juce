@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -53,6 +53,17 @@ function CollapsedIconSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </Sidebar>
+    </SidebarProvider>
+  );
+}
+
+function Demo() {
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarRail />
+      </Sidebar>
+      <SidebarTrigger />
     </SidebarProvider>
   );
 }
@@ -132,6 +143,40 @@ describe('SidebarRail', () => {
   it('держит хитзону не уже 24px при видимых 10px', () => {
     const inset = -px(ruleBody('.rail::before'), 'left');
     expect(px(ruleBody('.rail'), 'width') + 2 * inset).toBeGreaterThanOrEqual(24);
+  });
+});
+
+describe('Sidebar', () => {
+  it('переключает панель по триггеру и меняет подпись rail', () => {
+    render(<Demo />);
+    const trigger = screen.getByRole('button', { name: 'Переключить панель' });
+    const rail = screen.getByRole('button', { name: 'Свернуть панель' });
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(trigger);
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(rail.getAttribute('aria-label')).toBe('Развернуть панель');
+    expect(screen.queryByRole('button', { name: 'Свернуть панель' })).toBeNull();
+
+    fireEvent.click(rail);
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(rail.getAttribute('aria-label')).toBe('Свернуть панель');
+  });
+
+  it('применяет два переключения в одном тике друг за другом', () => {
+    render(<Demo />);
+    const trigger = screen.getByRole('button', { name: 'Переключить панель' });
+
+    act(() => {
+      fireEvent.click(trigger);
+      fireEvent.click(trigger);
+    });
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Свернуть панель' })).toBeTruthy();
   });
 });
 

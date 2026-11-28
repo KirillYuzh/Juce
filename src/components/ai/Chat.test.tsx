@@ -2,17 +2,26 @@ import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Chat, type ChatMessage } from './Chat';
+import type { MessageReactionsProps } from './Message';
 
-const { messageContentSpy } = vi.hoisted(() => ({ messageContentSpy: vi.fn() }));
+const { messageContentSpy, reactionsSpy } = vi.hoisted(() => ({
+  messageContentSpy: vi.fn(),
+  reactionsSpy: vi.fn(),
+}));
 
 vi.mock('./Message', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./Message')>();
+  function SpyReactions(props: MessageReactionsProps) {
+    reactionsSpy(props);
+    return actual.MessageReactions(props);
+  }
   return {
     ...actual,
     MessageContent: (props: ComponentProps<typeof actual.MessageContent>) => {
       messageContentSpy();
       return <actual.MessageContent {...props} />;
     },
+    MessageReactions: SpyReactions,
   };
 });
 
@@ -87,7 +96,7 @@ describe('Chat', () => {
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Ассистент');
   });
 
-  it('labels every message as an article', () => {
+  it('marks every message as an article named after its author', () => {
     render(
       <Chat
         messages={[
@@ -97,8 +106,10 @@ describe('Chat', () => {
         onSend={noop}
       />
     );
+    expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.getByRole('article', { name: 'Ваше сообщение' })).toBeTruthy();
     expect(screen.getByRole('article', { name: 'Джупсик' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Джупсик' })).toBeTruthy();
   });
 
   it('marks the log busy while streaming and clears it afterwards', () => {
@@ -132,6 +143,34 @@ describe('Chat', () => {
     expect(retryButtons).toHaveLength(1);
     fireEvent.click(retryButtons[0]);
     expect(onRetry).toHaveBeenCalledWith('a2');
+  });
+
+  it('offers retry only on the last message when the thread ends with a question', () => {
+    render(
+      <Chat
+        messages={[
+          { id: 'a1', role: 'assistant', content: 'Первый' },
+          { id: 'u1', role: 'user', content: 'Ещё' },
+          { id: 'a2', role: 'assistant', content: 'Второй' },
+        ]}
+        onSend={noop}
+        onRetry={noop}
+      />
+    );
+    expect(screen.getAllByLabelText('Повторить ответ')).toHaveLength(1);
+  });
+
+  it('calls retry with the message id', () => {
+    const onRetry = vi.fn();
+    render(
+      <Chat
+        messages={[{ id: 'a1', role: 'assistant', content: 'Ответ' }]}
+        onSend={noop}
+        onRetry={onRetry}
+      />
+    );
+    fireEvent.click(screen.getByLabelText('Повторить ответ'));
+    expect(onRetry).toHaveBeenCalledWith('a1');
   });
 
   it('renders extra instead of markdown and without a streaming caret', () => {
@@ -206,13 +245,25 @@ describe('Chat', () => {
 
   it('does not re-render the message history when the chat re-renders', () => {
     messageContentSpy.mockClear();
-    const { rerender } = render(<Chat title="Ассистент" messages={[message]} onSend={noop} />);
-    const initial = messageContentSpy.mock.calls.length;
-    expect(initial).toBeGreaterThan(0);
+    reactionsSpy.mockClear();
+    const { rerender } = render(
+      <Chat title="Ассистент" messages={[message]} onSend={noop} onRetry={noop} />
+    );
+    const contentCalls = messageContentSpy.mock.calls.length;
+    const reactionCalls = reactionsSpy.mock.calls.length;
+    expect(contentCalls).toBeGreaterThan(0);
+    expect(reactionCalls).toBeGreaterThan(0);
 
     rerender(
-      <Chat title="Ассистент" subtitle="Другая подпись" messages={[message]} onSend={noop} />
+      <Chat
+        title="Ассистент"
+        subtitle="Другая подпись"
+        messages={[message]}
+        onSend={noop}
+        onRetry={noop}
+      />
     );
-    expect(messageContentSpy.mock.calls.length).toBe(initial);
+    expect(messageContentSpy.mock.calls.length).toBe(contentCalls);
+    expect(reactionsSpy.mock.calls.length).toBe(reactionCalls);
   });
 });

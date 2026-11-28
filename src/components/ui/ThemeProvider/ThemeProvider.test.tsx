@@ -28,8 +28,9 @@ function stubThemeTokens() {
     return {
       get color() {
         const declared = (element as HTMLElement).style.color;
-        const role = /var\((--tb-\w+)\)/.exec(declared)?.[1];
-        return role ? document.documentElement.style.getPropertyValue(role) : 'rgb(0, 0, 0)';
+        const [, role, fallback] = /var\((--tb-\w+)(?:,\s*(.*?))?\)$/.exec(declared) ?? [];
+        if (!role) return 'rgb(0, 0, 0)';
+        return document.documentElement.style.getPropertyValue(role) || fallback || 'rgb(0, 0, 0)';
       },
       get colorScheme() {
         return '';

@@ -1,8 +1,8 @@
-import { Fragment, memo, useId, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useId, type ReactNode } from 'react';
 import styles from './Chat.module.css';
 import { MessageScroller } from './MessageScroller';
 import { Bubble, BubbleContent, Message, MessageContent, MessageReactions } from './Message';
-import { PromptInput, type PromptInputPayload } from './PromptInput';
+import { PromptInput, type PromptInputPayload, type PromptInputStatus } from './PromptInput';
 import { Suggestions, Suggestion } from './Suggestion';
 import { Reasoning } from './Reasoning';
 import { Sources, type SourceItem } from './Sources';
@@ -31,6 +31,7 @@ export interface ChatProps {
   onSend: (payload: PromptInputPayload) => void;
   onStop?: () => void;
   onRetry?: (id: string) => void;
+  status?: PromptInputStatus;
   suggestions?: readonly (string | ReactNode)[];
   title?: string;
   titleLevel?: 2 | 3 | 4;
@@ -58,6 +59,7 @@ export function Chat({
   onSend,
   onStop,
   onRetry,
+  status,
   suggestions = [],
   title = 'Джупсик',
   titleLevel = 2,
@@ -83,6 +85,8 @@ export function Chat({
   const scrollKey =
     conversationKey !== undefined ? String(conversationKey) : (messages[0]?.id ?? emptyKey);
   const anyStreaming = messages.some((message) => message.streaming);
+  const composerStatus = status ?? (anyStreaming ? 'streaming' : 'ready');
+  const retry = useCallback((id: string) => onRetry?.(id), [onRetry]);
   const lastIndex = messages.length - 1;
   const Heading = `h${titleLevel}` as 'h2' | 'h3' | 'h4';
 
@@ -103,10 +107,7 @@ export function Chat({
         <MessageScroller.Provider autoScroll defaultScrollPosition="end" resetKey={scrollKey}>
           <MessageScroller.Root className={styles.scroller}>
             <MessageScroller.Viewport className={styles.viewport}>
-              <MessageScroller.Content
-                className={styles.content}
-                aria-busy={anyStreaming || undefined}
-              >
+              <MessageScroller.Content className={styles.content} busy={anyStreaming}>
                 {messages.length === 0 ? (
                   emptyState !== undefined ? (
                     emptyState
@@ -134,7 +135,7 @@ export function Chat({
                           showReasoning={showReasoning}
                           showSources={showSources}
                           onRetry={
-                            onRetry && (message.error || index === lastIndex) ? onRetry : undefined
+                            onRetry && (message.error || index === lastIndex) ? retry : undefined
                           }
                           messageActions={messageActions}
                           authorName={authorName}
@@ -159,7 +160,7 @@ export function Chat({
                 <Suggestion
                   key={`${index}-${suggestion}`}
                   onClick={() => onSend({ text: suggestion, files: [] })}
-                  disabled={anyStreaming}
+                  disabled={composerStatus !== 'ready'}
                 >
                   {suggestion}
                 </Suggestion>
@@ -172,7 +173,7 @@ export function Chat({
         <PromptInput
           onSubmit={onSend}
           onStop={onStop}
-          status={anyStreaming ? 'streaming' : 'ready'}
+          status={composerStatus}
           placeholder={placeholder}
         />
         {footnote && <p className={styles.footnote}>{footnote}</p>}

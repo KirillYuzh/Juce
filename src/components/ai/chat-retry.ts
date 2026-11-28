@@ -2,6 +2,7 @@ import type { ChatMessage } from './Chat';
 
 export interface RetryPlan {
   messages: ChatMessage[];
+  message: ChatMessage;
 }
 
 export function planRetry(messages: ChatMessage[], id: string): RetryPlan | null {
@@ -9,8 +10,11 @@ export function planRetry(messages: ChatMessage[], id: string): RetryPlan | null
   if (index === -1) return null;
 
   const history = messages.slice(0, index);
-  const hasQuestion = history.some((message) => message.role === 'user' && message.content?.trim());
+  const message = messages[index];
+  if (!message) return null;
+
+  const hasQuestion = history.some((item) => item.role === 'user' && item.content?.trim());
   if (!hasQuestion) return null;
 
-  return { messages: history };
+  return { messages: history, message };
 }

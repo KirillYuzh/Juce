@@ -89,14 +89,13 @@ export function AssistantPage() {
       const plan = planRetry(messagesRef.current, id);
       if (!plan) return;
       busyRef.current = true;
-      const replyId = nextId('a');
       setMessages([
         ...plan.messages,
-        { id: replyId, role: 'assistant', content: '', streaming: true },
+        { id: plan.message.id, role: 'assistant', content: '', streaming: true },
       ]);
-      startReply(replyId);
+      startReply(plan.message.id);
     },
-    [nextId, startReply]
+    [startReply]
   );
 
   return (

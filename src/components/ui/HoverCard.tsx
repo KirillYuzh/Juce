@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import styles from './HoverCard.module.css';
 import { cx } from '../../lib/cx';
 import { FOCUSABLE } from '../../lib/focus';
@@ -41,28 +50,31 @@ export function HoverCard({
   const closeTimer = useRef<number | null>(null);
   const restoreFocus = useRef(false);
 
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     if (openTimer.current) window.clearTimeout(openTimer.current);
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     openTimer.current = null;
     closeTimer.current = null;
-  };
+  }, []);
 
-  useEffect(() => clearTimers, []);
+  useEffect(() => clearTimers, [clearTimers]);
 
-  const openWithDelay = () => {
+  const openWithDelay = useCallback(() => {
     clearTimers();
     openTimer.current = window.setTimeout(() => setOpen(true), delay);
-  };
-  const scheduleClose = () => {
+  }, [clearTimers, delay]);
+
+  const scheduleClose = useCallback(() => {
     clearTimers();
     closeTimer.current = window.setTimeout(() => setOpen(false), closeDelay);
-  };
+  }, [clearTimers, closeDelay]);
+
   const openOnFocus = () => {
     if (restoreFocus.current) return;
     clearTimers();
     setOpen(true);
   };
+
   const closeAndFocusTrigger = () => {
     clearTimers();
     setOpen(false);
@@ -132,7 +144,8 @@ export function HoverCardTrigger({ children }: { children: ReactNode }) {
   const localRef = useRef<HTMLSpanElement>(null);
   const [ownsFocus, setOwnsFocus] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
     setOwnsFocus(Boolean(localRef.current?.querySelector(FOCUSABLE)));
   }, [children]);
 
@@ -159,7 +172,6 @@ export function HoverCardTrigger({ children }: { children: ReactNode }) {
           : (event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                cancelClose();
                 setOpen(!open);
               }
             }

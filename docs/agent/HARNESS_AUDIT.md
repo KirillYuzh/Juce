@@ -1,13 +1,13 @@
 # HARNESS_AUDIT — фаза 0
 
-Дата: 2026-11-28. Источник всех фактов — вывод команд в репозитории `experimental` на ветке `develop` (HEAD `0dd79a5`). Ничего не выдумано: числа ниже взяты из фактического прогона гейтов.
+Дата: 2026-11-28. Источник всех фактов — вывод команд в репозитории `experimental` на ветке `develop` (HEAD `04df8b0`, после merge `origin/main` 0.6.0; версия 0.6.1). Ничего не выдумано: числа ниже взяты из фактического прогона гейтов.
 
 ## 1. Инвентарь
 
-- Один npm-пакет: `name = juce-ui`, `version 0.5.0`, `"type": "module"` (ESM); `engines.node = ^22.12.0 || ^24.0.0 || >=26.0.0`; `packageManager = npm@10.9.0`; в devDependencies `@types/node ^22.20.7`, в `bugs` задан `url`.
-- Публичные точки входа (`exports`): `.`, `./styles.css`, `./reset.css`, `./package.json`.
-- Сборка библиотеки: `build:lib` = `vite build --config vite.lib.config.ts` + `tsc -p tsconfig.lib.json` + `scripts/fix-declarations.mjs` + `scripts/copy-reset.mjs`; в `vite.lib.config.ts` `sourcemap: false` (в `dist` нет `.map`, `sourceMappingURL` в `juce-ui.js` — 0). Демо-сборка: `build` = `tsc -b && vite build`.
-- Тесты: vitest через обёртку `scripts/run-tests.mjs` (ratchet по baseline). 65 файлов `*.test.{ts,tsx}`.
+- Один npm-пакет: `name = juce-ui`, `version 0.6.1`, `"type": "module"` (ESM); `engines.node = ^22.12.0 || ^24.0.0 || >=26.0.0`; `packageManager = npm@10.9.0`; в devDependencies `@types/node ^22.20.7`, в `bugs` задан `url`.
+- Публичные точки входа (`exports`): `.`, `./styles.css`, `./styles-core.css`, `./fonts.css`, `./reset.css`, `./package.json`. Четыре CSS-энтрипоинта: всё, без `@font-face`, только `@font-face`, ресет.
+- Сборка библиотеки: `build:lib` = `vite build --config vite.lib.config.ts` + `tsc -p tsconfig.lib.json` + `scripts/fix-declarations.mjs` + `scripts/copy-reset.mjs` + `scripts/split-fonts.mjs`; `split-fonts` режет стили на `juce-ui-core.css`/`juce-ui-fonts.css` — 10 `@font-face` в fonts, 0 в core, 10 woff2 в `dist/assets`; в `vite.lib.config.ts` `sourcemap: false` (в `dist` нет `.map`, `sourceMappingURL` в `juce-ui.js` — 0). Демо-сборка: `build` = `tsc -b && vite build`.
+- Тесты: vitest через обёртку `scripts/run-tests.mjs` (ratchet по baseline). 70 файлов `*.test.{ts,tsx}`.
 - Storybook 10 (`storybook`, `build-storybook`), 68 файлов `*.stories.tsx`.
 - OpenSpec: `openspec/` (`config.yaml`, `specs/{components,examples,forms,motion,theming}`), гейт `spec:validate`.
 - Слои и правила импортов — `eslint.config.js`, плагин `eslint-plugin-boundaries`, правило `boundaries/dependencies` (default `disallow`):
@@ -27,7 +27,7 @@
 
 ## 2. Гейты и фактический результат
 
-CI — `.github/workflows/check.yml`: checkout → setup-node (Node 22, cache npm) → `npm ci` → `npm run check` → `npm run build`. Дублирующих `npm run build:lib` и ad-hoc `node -e` нет — их покрывает `check`.
+CI — `.github/workflows/check.yml`: checkout → guard от закоммиченного `.npmrc` → setup-node (матрица Node **22 и 24**, cache npm) → `npm ci` → `npm run check` → `npm run build` → `npm pack --dry-run --ignore-scripts`. Отдельный `.github/workflows/release.yml`: публикация по тегу с `--provenance`, проверка `npm whoami` и шаг «версия должна совпадать с тегом».
 
 `npm run check` = `typecheck && lint && lint:rules && rules:test && lint:css && build:lib && check:pack && test && spec:validate`.
 
@@ -38,16 +38,16 @@ CI — `.github/workflows/check.yml`: checkout → setup-node (Node 22, cache np
 - `npm run lint:rules` — чисто (`ast-grep scan --config sgconfig.yml --error src`).
 - `npm run rules:test`:
   ```
-  ✓ правила: 4 правил ast-grep с фикстурами, 27 проверок срабатывают на нарушении и молчат на корректном коде
+  ✓ правила: 7 правил ast-grep с фикстурами, 39 проверок срабатывают на нарушении и молчат на корректном коде
   ```
 - `npm run lint:css`:
   ```
   ✓ css: hover под указателем, тема только данными, радиусы, цвета и отступы только токенами, движение на токенах, защита движения в одном месте
-  ✓ css-правила: 6 проверок срабатывают на нарушении
+  ✓ css-правила: 8 проверок срабатывают на нарушении
   ```
 - `npm run test`:
   ```
-  ✓ тесты: 436 (минимум 436), проверок 914 (минимум 914)
+  ✓ тесты: 515 (минимум 515), проверок 1084 (минимум 1084)
   ```
 - `npm run spec:validate`:
   ```
@@ -59,16 +59,7 @@ CI — `.github/workflows/check.yml`: checkout → setup-node (Node 22, cache np
   Totals: 5 passed, 0 failed (5 items)
   ```
 
-Расхождения с ожиданиями из задания — писать фактическое:
-
-| Показатель       | Ожидалось | Фактически                                                                                                                                          |
-| ---------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Тесты            | 434       | **436**                                                                                                                                             |
-| Проверки         | 911       | **914**                                                                                                                                             |
-| ast-grep-правила | 4         | **4** (`no-direct-clipboard`, `no-local-cx`, `no-workaround-comment`, `no-workaround-comment-css`; фикстуры `tools/rules/fixtures/<id>/{bad,good}`) |
-| CSS-правила      | 5         | **6**                                                                                                                                               |
-
-Baseline `tools/test-baseline.json` = `{"tests": 436, "assertions": 914}` — совпадает с фактическим прогоном.
+Итог после merge `origin/main` (0.6.0) и выпуска 0.6.1: ast-grep — **7 правил / 39 проверок**, CSS — **8 кейсов**, baseline отступов — **31 файл / 219 записей**, тесты — **515 / 1084**. Baseline `tools/test-baseline.json` = `{"tests": 515, "assertions": 1084}` и совпадает с фактическим прогоном.
 
 ## 3. Pattern census (только проверенное)
 
@@ -76,7 +67,7 @@ Baseline `tools/test-baseline.json` = `{"tests": 436, "assertions": 914}` — с
 
 - Источник истины структуры: `src/styles/structure.css` — `--tb-space-1…32` (строки 23–35), `--tb-radius-*` (строки 3–15), `--tb-font-*` (строки 37–42), движение `--tb-ease-*`/`--tb-duration-*` (строки 48–55).
 - Цвет: `src/styles/tokens.css` (например `--tb-bg` строка 5, `--tb-text-primary` строка 15) и `src/styles/themes-presets.css`.
-- Область CSS-ratchet (`SIZE_PROP` в `scripts/check-css.mjs`) — **только отступы**: `gap`, `row-gap`, `column-gap`, `padding*`, `margin*` против `--tb-space-*`. Цвет, hover, тема, радиусы и движение проверяются тем же скриптом отдельными правилами, но в baseline не входят.
+- Область CSS-ratchet (`SIZE_PROP` в `scripts/check-css.mjs`) — **только отступы**: `gap`, `grid-gap`, `row-gap`, `column-gap`, `padding*`, `margin*` (без учёта регистра) против `--tb-space-*`. Цвет, hover, тема, радиусы и движение проверяются тем же скриптом отдельными правилами, но в baseline не входят.
 - `tools/css-token-baseline.json` — **31 файл / 219 записей**, все ключи — отступы (напр. `Chat.module.css`, `ChatList.module.css`, `InlineCitation.module.css`): `gap` — **97**, `padding` — **77** шорткатом + 20 вариантов (`padding-left/top/right/bottom/block/inline-start`), `margin` — **7** + 18 вариантов. Режим `--write-baseline`; ratchet только вниз.
 - Область отступов: `src/components/**` и `src/pages/**` плюс закреплённые литеральные файлы (`src/styles/utilities.css`, теперь и `src/styles/global.css` — упакованный CSS с единственной записью `margin: -1px`). `src/patterns/**` в область не входит (витрина/вендор, в пакет не уезжает).
 - Типографика **намеренно вне правила**: токенов размера шрифта в ките нет, `--tb-font-*` — только семейства. Литеральные `font:` — **130** всего, **126** вне `using-other-libs` — не проверяются; для закрытия нужен токен размера и решение по канонической шкале (см. вопросы).
@@ -84,8 +75,8 @@ Baseline `tools/test-baseline.json` = `{"tests": 436, "assertions": 914}` — с
 ### id: `useDomId` против сырого `useId()`
 
 - `src/lib/use-id.ts:3-5` — `useDomId()` = `useId().replace(/:/g, '')`.
-- Сырой `useId()`: **15** вхождений вне `lib` плюс 1 в самом `use-id.ts` (`grep -rn "useId()" src`) — файлы: `SwipeRow.tsx:146`, `FileUpload.tsx:67`, `Fields.tsx:102,312,528`, `Questionnaire.tsx:308`, `Toast/ToastProvider.tsx:136`, `Dialog/Dialog.tsx:164,186`, `date-picker/Popover.tsx:54`, `date-picker/Calendar.tsx:78`, `Sidebar.tsx:73,183`, `Feedback.tsx:15`, `Chat.tsx:82`.
-- `useDomId`: **19** использований (`grep -rn useDomId src | grep -v use-id.ts | wc -l`).
+- Сырой `useId()`: **15** вхождений вне `lib` плюс 1 в самом `use-id.ts` (`grep -rn "useId()" src`) — файлы: `SwipeRow.tsx:146`, `FileUpload.tsx:67`, `Fields.tsx:110,320,535`, `Questionnaire.tsx:331`, `Toast/ToastProvider.tsx:136`, `Dialog/Dialog.tsx:164,186`, `date-picker/Popover.tsx:54`, `date-picker/Calendar.tsx:104`, `Sidebar.tsx:73,183`, `Feedback.tsx:15`, `Chat.tsx:84`.
+- `useDomId`: **20** использований (`grep -rn useDomId src | grep -v use-id.ts | wc -l`).
 - Итог: две параллельные стратегии генерации id; сырой `useId()` оставляет `:` в id, что ломает CSS/`aria-controls`-селекторы и расходится с `useDomId`.
 
 ### Цветовые парсеры / canvas-зонд
@@ -136,38 +127,46 @@ Baseline `tools/test-baseline.json` = `{"tests": 436, "assertions": 914}` — с
 
 1. **Отступы: ratchet есть, долг не уменьшается** — 219 литералов отступов в 31 файле узаконены baseline (`tools/css-token-baseline.json`), ratchet держит только «не расти». Отдельно **типографика без токена размера**: 126 литеральных `font:` вне вендора не проверяются вовсе.
 2. **Две шкалы типографики** — `.tb-h1…xs`/`.tb-text-*` в `src/styles/global.css` и компонент `Typography` (`src/components/ui/Typography`) сосуществуют; не зафиксировано, какая каноническая.
-3. **Две стратегии id** — 15 сырых `useId()` против 19 `useDomId`; сырые оставляют `:` и ломают селекторы/`aria-*`.
+3. **Две стратегии id** — 15 сырых `useId()` против 20 `useDomId`; сырые оставляют `:` и ломают селекторы/`aria-*`.
 4. **Расползшийся разбор цвета** — canvas-зонд в `use-theme-tokens.ts`, `normalizeHex` в `ColorPicker` и собственный парсинг в каждом вендорном компоненте/сторис; нет единой точки.
 5. **`StateMessage` не используется** — три локальных пустых состояния (`Chat`, `ChatList`, `Table`) при готовом экспортируемом компоненте.
 6. **Дублирование `AreaChart`/`LineChart`** — 298/253 строки с идентичными импортами и почти идентичным каркасом.
-7. **Расхождение веток `main`/`develop`** — на `origin/main` есть `.github/workflows/release.yml` и `scripts/split-fonts.mjs`, которых нет в `develop`; публичные подпути расходятся (см. вопросы).
-8. **`ai` без `index.ts`** — `src/components/ai` импортируется в `src/index.ts` глубокими путями, тогда как `ui`/`prebuilt` дают `index.ts`; несогласованность точки входа слоя.
+7. **Два модуля фокуса** — `src/lib/focus.ts` и `src/lib/focusable.ts` сосуществуют (`focusable.ts` экспортирует `FOCUSABLE_SELECTOR`/`focusables`); не решено, какой канонический.
+8. **`useDismiss` с двумя сигнатурами** — объект `DismissOptions` и `(ref, options)` (`src/lib/use-dismiss.ts:50-59`); обе живут публично.
+9. **`ai` без `index.ts`** — `src/components/ai` импортируется в `src/index.ts` глубокими путями, тогда как `ui`/`prebuilt` дают `index.ts`; несогласованность точки входа слоя.
 
 ## 6. Вопросы к пользователю
 
-1. **Стратегия веток `main` vs `develop`.** `git --no-pager ls-tree --name-only origin/main .github/workflows/ scripts/` показал на `main` `release.yml` и `split-fonts.mjs`; в `develop` их нет. В `main` также подпути `./fonts.css`/`./styles-core.css` (по заданию), в `develop` `package.json` `exports` их не содержит. Какая ветка источник истины для протоколов и куда должны идти правки упаковки?
-2. **Каноническая шкала типографики.** `.tb-*`-классы в `src/styles/global.css` или компонент `Typography`? От этого зависит, что считать допустимым и что удалять.
+1. **Каноническая шкала типографики.** `.tb-*`-классы в `src/styles/global.css` или компонент `Typography`? От этого зависит, что считать допустимым и что удалять. Токена размера шрифта в ките нет, `font`/`font-size` вне ратчета.
+2. **Фокус и dismiss.** Какой модуль фокуса канонический — `focus.ts` или `focusable.ts`? Сводить ли две сигнатуры `useDismiss` (объект и `(ref, options)`) к одной?
 3. **Можно ли вводить `knip`** как гейт неиспользуемых экспортов? Сейчас `StateMessage` — ровно такой случай, и статический детектор поймал бы его сам.
 
 ## 7. Статус на 2026-11-28
 
-Закрыто после правок в рабочем дереве (сверено с фактическим состоянием):
+Закрыто после merge `origin/main` (0.6.0) и выпуска 0.6.1:
 
-- **Упаковка**: `engines.node = ^22.12.0 || ^24.0.0 || >=26.0.0`, `packageManager = npm@10.9.0`, `@types/node ^22.20.7`, `bugs.url`; `package-lock.json` синхронизирован, peerDependencies react/react-dom `>=18` → `>=19`.
-- **CI**: `check.yml` сокращён до checkout → setup-node (22, cache npm) → `npm ci` → `npm run check` → `npm run build`; дубли `build:lib` и `node -e` убраны.
-- **Sourcemap**: `vite.lib.config.ts` → `sourcemap: false`; в `dist` 0 `.map`, `sourceMappingURL` — 0.
-- **TS-окружение**: `tsconfig.app.json` `types = ["vite/client", "node"]`.
-- **CSS-ratchet по отступам**: `SIZE_PROP` = `gap`/`grid-gap`/`row-gap`/`column-gap`/`padding*`/`margin*` (без учёта регистра) против `--tb-space-*`; baseline 31 файл / 219 записей (включая упакованный `src/styles/global.css`; `src/patterns/**` вне области), `--write-baseline` только вниз, при росте отказ без `--force`; `--test` — 6 кейсов, фикстуры закрепляют `margin: 9px`, `row-gap: 0.5rem`, `margin-inline-start: 12px`, `grid-gap: 6px`.
-- **Два логических бага**: `planRetry` (`src/components/ai/chat-retry.ts`) делает `messages.slice(0, index)`, мёртвое поле `prompt` удалено (модуль не в публичном `src/index.ts`); `src/lib/use-controllable-state.ts` синхронизирует `inner` с контролируемым `value` через `useEffect`. Закрыты регрессионными тестами; baseline 434 → 436 тестов (911 → 914 проверок).
+- **Ветки**: `develop` содержит `origin/main`; версия `0.6.1`; релизный контур больше не расходится.
+- **Пакет**: 4 CSS-энтрипоинта (`./styles.css`, `./styles-core.css`, `./fonts.css`, `./reset.css`); `build:lib` включает `split-fonts.mjs` — 10 `@font-face` в fonts, 0 в core, 10 woff2 в `dist/assets`.
+- **CI**: `check.yml` — матрица Node **22/24**, guard от закоммиченного `.npmrc`, `npm run check`, `npm run build`, `npm pack --dry-run --ignore-scripts`; `release.yml` — публикация по тегу с `--provenance`, `npm whoami` и шагом «версия = тег».
+- **Упаковка**: `check-pack.mjs` требует `juce-ui-core.css`/`juce-ui-fonts.css`, отсутствие `.map` и демо-артефактов, `"use client"` в бандле, отсутствие глобальных ресетов, `.d.ts` с `.js`-импортами без side-effect CSS; бюджет `dist` без `.map` — 1.45 МБ, сейчас **1.40 МБ**.
+- **Упаковка (0.5.x)**: `engines.node = ^22.12.0 || ^24.0.0 || >=26.0.0`, `packageManager = npm@10.9.0`, `@types/node ^22.20.7`, `bugs.url`; `package-lock.json` синхронизирован, peerDependencies react/react-dom `>=18` → `>=19`.
+- **Sourcemap/TS**: `vite.lib.config.ts` → `sourcemap: false`; `tsconfig.app.json` `types = ["vite/client", "node"]`.
+- **CSS-ratchet по отступам**: `SIZE_PROP` = `gap`/`grid-gap`/`row-gap`/`column-gap`/`padding*`/`margin*` (без учёта регистра) против `--tb-space-*`; baseline **31 файл / 219 записей** (включая упакованный `src/styles/global.css`; `src/patterns/**` вне области), `--write-baseline` только вниз, при росте отказ без `--force`; `--test` — **8 кейсов**, фикстуры закрепляют `margin: 9px`, `row-gap: 0.5rem`, `margin-inline-start: 12px`, `grid-gap: 6px`.
+- **Логические баги**: `planRetry` (`src/components/ai/chat-retry.ts`) делает `messages.slice(0, index)`, мёртвое поле `prompt` удалено (модуль не в публичном `src/index.ts`); `src/lib/use-controllable-state.ts` синхронизирует `inner` с контролируемым `value` через `useEffect`. Закрыты регрессионными тестами; после merge baseline — **515 / 1084**.
+
+Решения:
+
+- ReactBits **не публикуем** — только примеры (лицензия MIT + Commons Clause запрещает redistribution).
+- `juce-ui-fonts`/`juce-ui-extras` как отдельные пакеты в 0.6.1 **не вводим**.
 
 Открыто:
 
-- Merge `main`/`develop`: на `main` есть `release.yml` и `split-fonts.mjs`, в `develop` — нет.
-- Версия расходится: `0.5.0` против `0.6.0`.
-- Публичные подпути `./fonts.css`/`./styles-core.css` — есть только на `main`.
-- Типографика без токенов размера шрифта и без решения по канонической шкале (`.tb-*` vs `Typography`).
-- Дублирование `AreaChart`/`LineChart`.
-- `useId` (15) против `useDomId` (19).
+- `src/lib/focus.ts` и `src/lib/focusable.ts` сосуществуют.
+- `useDismiss` поддерживает две сигнатуры (объект и `(ref, options)`).
+- `ChatProps.status` сохранён как override (`Chat.tsx:34,88`).
+- Типографика без токена размера (`font`/`font-size` вне ратчета).
+- Дубли графиков `AreaChart`/`LineChart`.
+- `useId` (15) против `useDomId` (20).
 - `StateMessage` без потребителей.
 - `knip` как гейт неиспользуемых экспортов не введён.
 

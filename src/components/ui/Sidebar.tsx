@@ -74,8 +74,8 @@ export function SidebarProvider({
 
   const toggleSidebar = useCallback(() => {
     if (isMobile) setOpenMobile((current) => !current);
-    else setOpen(!open);
-  }, [isMobile, open, setOpen]);
+    else setOpen((current) => !current);
+  }, [isMobile, setOpen]);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 767px)');
@@ -188,8 +188,7 @@ export function Sidebar({
 
   useEffect(() => {
     if (!isMobile || !openMobile) return;
-    const first = asideRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-    first?.focus();
+    asideRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
   }, [isMobile, openMobile]);
 
   useEffect(() => {
