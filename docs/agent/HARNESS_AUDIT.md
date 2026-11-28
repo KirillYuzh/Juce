@@ -27,7 +27,7 @@
 
 ## 2. Гейты и фактический результат
 
-CI — `.github/workflows/check.yml`: checkout → guard от закоммиченного `.npmrc` → setup-node (матрица Node **22 и 24**, cache npm) → `npm ci` → `npm run check` → `npm run build` → `npm pack --dry-run --ignore-scripts`. Отдельный `.github/workflows/release.yml`: публикация по тегу с `--provenance`, проверка `npm whoami` и шаг «версия должна совпадать с тегом».
+CI — `.github/workflows/check.yml`: checkout → guard от закоммиченного `.npmrc` → setup-node (матрица Node **22 и 24**, cache npm) → `npm ci` → `npm run check` → `npm run build` → `npm run build-storybook` → `npm pack --dry-run --ignore-scripts`. Отдельный `.github/workflows/release.yml`: публикация по тегу с `--provenance`, проверка `npm whoami` и шаг «версия должна совпадать с тегом».
 
 `npm run check` = `typecheck && lint && lint:rules && rules:test && lint:css && build:lib && check:pack && test && spec:validate`.
 
@@ -147,7 +147,7 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 
 - **Ветки**: `develop` содержит `origin/main`; версия `0.6.1`; релизный контур больше не расходится.
 - **Пакет**: 4 CSS-энтрипоинта (`./styles.css`, `./styles-core.css`, `./fonts.css`, `./reset.css`); `build:lib` включает `split-fonts.mjs` — 10 `@font-face` в fonts, 0 в core, 10 woff2 в `dist/assets`.
-- **CI**: `check.yml` — матрица Node **22/24**, guard от закоммиченного `.npmrc`, `npm run check`, `npm run build`, `npm pack --dry-run --ignore-scripts`; `release.yml` — публикация по тегу с `--provenance`, `npm whoami` и шагом «версия = тег».
+- **CI**: `check.yml` — матрица Node **22/24**, guard от закоммиченного `.npmrc`, `npm run check`, `npm run build`, `npm run build-storybook`, `npm pack --dry-run --ignore-scripts`; `release.yml` — публикация по тегу с `--provenance`, `npm whoami` и шагом «версия = тег».
 - **Упаковка**: `check-pack.mjs` требует `juce-ui-core.css`/`juce-ui-fonts.css`, отсутствие `.map` и демо-артефактов, `"use client"` в бандле, отсутствие глобальных ресетов, `.d.ts` с `.js`-импортами без side-effect CSS; бюджет `dist` без `.map` — 1.45 МБ, сейчас **1.40 МБ**.
 - **Упаковка (0.5.x)**: `engines.node = ^22.12.0 || ^24.0.0 || >=26.0.0`, `packageManager = npm@10.9.0`, `@types/node ^22.20.7`, `bugs.url`; `package-lock.json` синхронизирован, peerDependencies react/react-dom `>=18` → `>=19`.
 - **Волна дедупликации (не-UI)**: графики `Area`/`Line`/`Bar` переведены на общий `ChartSurface`/`ChartFrame` (DOM идентичен, `PieChart` отдельный — нет осей/сетки); дубли глобальных настроек Storybook убраны — `autodocs` и `layout: 'centered'` заданы в `.storybook/preview.tsx`, из 66 файлов сторис снято 120 строк (`fullscreen`/`padded` оставлены осознанно).
