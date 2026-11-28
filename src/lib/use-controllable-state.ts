@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export interface ControllableStateOptions<T> {
   value?: T;
@@ -16,6 +16,10 @@ export function useControllableState<T>({
   const [inner, setInner] = useState(defaultValue);
   const controlled = value !== undefined;
   const current = controlled ? value : inner;
+
+  useEffect(() => {
+    if (value !== undefined) setInner(value);
+  }, [value]);
 
   const set = useCallback(
     (next: T) => {

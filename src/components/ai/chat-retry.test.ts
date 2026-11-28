@@ -9,27 +9,35 @@ const messages: ChatMessage[] = [
 ];
 
 describe('planRetry', () => {
-  it('returns the previous question and drops the broken answer', () => {
+  it('truncates the thread before the retried answer', () => {
     const plan = planRetry(messages, 'broken');
-    expect(plan).toEqual({
-      prompt: 'Почему утекает горутина?',
-      messages: messages.filter((message) => message.id !== 'broken'),
-    });
+    expect(plan).toEqual({ messages: messages.slice(0, 2) });
   });
 
-  it('uses the nearest user message and keeps the rest of the thread', () => {
+  it('ends on the nearest user message and drops the errored answer', () => {
     const thread: ChatMessage[] = [
       { id: 'q1', role: 'user', content: 'Первый вопрос' },
       { id: 'a1', role: 'assistant', content: 'Ответ' },
       { id: 'q2', role: 'user', content: 'Второй вопрос' },
       { id: 'a2', role: 'assistant', content: '', error: true },
     ];
-    expect(planRetry(thread, 'a2')?.prompt).toBe('Второй вопрос');
     expect(planRetry(thread, 'a2')?.messages.map((message) => message.id)).toEqual([
       'q1',
       'a1',
       'q2',
     ]);
+  });
+
+  it('truncates at the retried message, not just at the tail', () => {
+    const thread: ChatMessage[] = [
+      { id: 'q1', role: 'user', content: 'Первый вопрос' },
+      { id: 'a1', role: 'assistant', content: '', error: true },
+      { id: 'q2', role: 'user', content: 'Второй вопрос' },
+      { id: 'a2', role: 'assistant', content: 'Ответ' },
+    ];
+    const plan = planRetry(thread, 'a1');
+    expect(plan?.messages.map((message) => message.id)).toEqual(['q1']);
+    expect(plan?.messages.at(-1)?.role).toBe('user');
   });
 
   it('returns null for an unknown id or a thread without a question', () => {
