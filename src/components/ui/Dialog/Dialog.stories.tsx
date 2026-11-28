@@ -16,8 +16,6 @@ import { Input } from '../Fields';
 const meta = {
   title: 'Primitives/Dialog',
   component: Dialog,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof Dialog>;
 
 export default meta;

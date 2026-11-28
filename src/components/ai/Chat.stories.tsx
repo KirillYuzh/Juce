@@ -15,8 +15,6 @@ import { Table, type TableColumn } from '../ui/Table';
 
 const meta: Meta = {
   title: 'Chat/Conversation',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

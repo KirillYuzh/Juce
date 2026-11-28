@@ -4,8 +4,6 @@ import { MediaPanel } from './MediaPanel';
 const meta = {
   title: 'Prebuilt/Media panel',
   component: MediaPanel,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof MediaPanel>;
 
 export default meta;

@@ -5,7 +5,6 @@ import { Badge } from '../Display';
 const meta: Meta = {
   title: 'Primitives/Description list',
   parameters: { layout: 'padded' },
-  tags: ['autodocs'],
 };
 
 export default meta;

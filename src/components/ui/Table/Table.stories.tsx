@@ -115,7 +115,6 @@ const meta = {
   title: 'Primitives/Table',
   component: Table,
   parameters: { layout: 'padded' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof Table>;
 
 export default meta;

@@ -3,8 +3,6 @@ import { Task, type TaskStep } from './Task';
 
 const meta: Meta = {
   title: 'Chat/Task',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

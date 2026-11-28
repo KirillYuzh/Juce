@@ -1,14 +1,6 @@
 import { useMemo, useState } from 'react';
 import styles from './Chart.module.css';
-import {
-  CHART_TABLE_ROW_LIMIT,
-  ChartDataTable,
-  ChartGrid,
-  ChartLegend,
-  ChartTooltip,
-  ChartXAxis,
-} from './ChartParts';
-import { cx } from '../../../lib/cx';
+import { ChartGrid, ChartSurface, ChartTooltip, ChartXAxis } from './ChartParts';
 import {
   bandIndex,
   labelStep,
@@ -151,98 +143,21 @@ export function BarChart({
   const hoveredRow = hover === null ? undefined : data[hover.index];
 
   return (
-    <div className={cx(styles.chart, className)}>
-      <div ref={plotRef} className={styles.plot} style={{ height }}>
-        {width > 0 && (
-          <svg
-            className={styles.svg}
-            width={width}
-            height={height}
-            role="img"
-            aria-label={label}
-            onPointerMove={onPointerMove}
-            onPointerLeave={() => setHover(null)}
-          >
-            {grid && (
-              <ChartGrid
-                ticks={geometry.tickValues}
-                format={valueFormat}
-                position={geometry.center}
-                start={horizontal ? geometry.padding.top : geometry.padding.left}
-                end={horizontal ? height - geometry.padding.bottom : width - geometry.padding.right}
-                orientation={horizontal ? 'horizontal' : 'vertical'}
-                labelGap={horizontal ? 18 : 8}
-              />
-            )}
-
-            {horizontal &&
-              data.map((row, index) => (
-                <text
-                  key={`${String(row[xKey])}-${index}`}
-                  x={geometry.padding.left - 12}
-                  y={
-                    geometry.padding.top +
-                    geometry.band * index +
-                    geometry.band * 0.16 +
-                    geometry.barSize / 2
-                  }
-                  textAnchor="end"
-                  dominantBaseline="middle"
-                  className={styles.tick}
-                >
-                  {String(row[xKey])}
-                </text>
-              ))}
-
-            {!horizontal && (
-              <ChartXAxis
-                items={xLabels.map((label) => ({ label }))}
-                x={(index) => geometry.padding.left + geometry.band * index + geometry.band * 0.5}
-                y={height - 6}
-                every={every}
-                anchor="middle"
-              />
-            )}
-
-            {series.map((item, seriesIndex) =>
-              geometry.bars[seriesIndex]?.map((bar, pointIndex) => (
-                <rect
-                  key={`${item.key}-${pointIndex}`}
-                  className={horizontal ? styles.barHorizontal : styles.barVertical}
-                  style={{ animationDelay: `${pointIndex * 24}ms`, fill: colors[seriesIndex] }}
-                  x={horizontal ? bar.start : bar.offset}
-                  y={horizontal ? bar.offset : bar.start}
-                  width={horizontal ? bar.size : geometry.barSize}
-                  height={horizontal ? geometry.barSize : bar.size}
-                  rx={4}
-                  pointerEvents="none"
-                />
-              ))
-            )}
-
-            {labels &&
-              singleSeries !== undefined &&
-              geometry.bars[0]?.map((bar, pointIndex) => {
-                const row = data[pointIndex];
-                if (row === undefined) return null;
-                return (
-                  <text
-                    key={`label-${pointIndex}`}
-                    x={horizontal ? bar.start + bar.size + 6 : bar.offset + geometry.barSize / 2}
-                    y={horizontal ? bar.offset + geometry.barSize / 2 : bar.start - 6}
-                    textAnchor={horizontal ? 'start' : 'middle'}
-                    dominantBaseline={horizontal ? 'middle' : 'auto'}
-                    className={styles.tick}
-                    style={{ fill: 'var(--tb-text-secondary)' }}
-                  >
-                    {valueFormat(toNumber(row[singleSeries.key]))}
-                  </text>
-                );
-              })}
-          </svg>
-        )}
-
-        {tooltip && hover !== null && hoveredRow !== undefined && (
+    <ChartSurface
+      plotRef={plotRef}
+      width={width}
+      height={height}
+      label={label}
+      data={data}
+      series={series}
+      xKey={xKey}
+      valueFormat={valueFormat}
+      legend={legend}
+      className={className}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setHover(null)}
+      overlay={
+        tooltip && hover !== null && hoveredRow !== undefined ? (
           <ChartTooltip
             left={flipTooltip ? hover.x - 14 : hover.x + 14}
             flip={flipTooltip}
@@ -255,28 +170,85 @@ export function BarChart({
               color: item.color ?? paletteColor(index),
             }))}
           />
-        )}
-      </div>
-
-      {legend && (
-        <ChartLegend
-          items={series.map((item, index) => ({
-            label: item.label,
-            color: item.color ?? paletteColor(index),
-          }))}
+        ) : undefined
+      }
+    >
+      {grid && (
+        <ChartGrid
+          ticks={geometry.tickValues}
+          format={valueFormat}
+          position={geometry.center}
+          start={horizontal ? geometry.padding.top : geometry.padding.left}
+          end={horizontal ? height - geometry.padding.bottom : width - geometry.padding.right}
+          orientation={horizontal ? 'horizontal' : 'vertical'}
+          labelGap={horizontal ? 18 : 8}
         />
       )}
 
-      <ChartDataTable
-        caption={label}
-        rowHeader={xKey}
-        columns={series.map((item) => item.label)}
-        rows={data.slice(0, CHART_TABLE_ROW_LIMIT).map((row, rowIndex) => ({
-          key: `${String(row[xKey])}-${rowIndex}`,
-          header: String(row[xKey]),
-          cells: series.map((item) => valueFormat(toNumber(row[item.key]))),
-        }))}
-      />
-    </div>
+      {horizontal &&
+        data.map((row, index) => (
+          <text
+            key={`${String(row[xKey])}-${index}`}
+            x={geometry.padding.left - 12}
+            y={
+              geometry.padding.top +
+              geometry.band * index +
+              geometry.band * 0.16 +
+              geometry.barSize / 2
+            }
+            textAnchor="end"
+            dominantBaseline="middle"
+            className={styles.tick}
+          >
+            {String(row[xKey])}
+          </text>
+        ))}
+
+      {!horizontal && (
+        <ChartXAxis
+          items={xLabels.map((label) => ({ label }))}
+          x={(index) => geometry.padding.left + geometry.band * index + geometry.band * 0.5}
+          y={height - 6}
+          every={every}
+          anchor="middle"
+        />
+      )}
+
+      {series.map((item, seriesIndex) =>
+        geometry.bars[seriesIndex]?.map((bar, pointIndex) => (
+          <rect
+            key={`${item.key}-${pointIndex}`}
+            className={horizontal ? styles.barHorizontal : styles.barVertical}
+            style={{ animationDelay: `${pointIndex * 24}ms`, fill: colors[seriesIndex] }}
+            x={horizontal ? bar.start : bar.offset}
+            y={horizontal ? bar.offset : bar.start}
+            width={horizontal ? bar.size : geometry.barSize}
+            height={horizontal ? geometry.barSize : bar.size}
+            rx={4}
+            pointerEvents="none"
+          />
+        ))
+      )}
+
+      {labels &&
+        singleSeries !== undefined &&
+        geometry.bars[0]?.map((bar, pointIndex) => {
+          const row = data[pointIndex];
+          if (row === undefined) return null;
+          return (
+            <text
+              key={`label-${pointIndex}`}
+              x={horizontal ? bar.start + bar.size + 6 : bar.offset + geometry.barSize / 2}
+              y={horizontal ? bar.offset + geometry.barSize / 2 : bar.start - 6}
+              textAnchor={horizontal ? 'start' : 'middle'}
+              dominantBaseline={horizontal ? 'middle' : 'auto'}
+              className={styles.tick}
+              style={{ fill: 'var(--tb-text-secondary)' }}
+            >
+              {valueFormat(toNumber(row[singleSeries.key]))}
+            </text>
+          );
+        })}
+    </ChartSurface>
   );
 }

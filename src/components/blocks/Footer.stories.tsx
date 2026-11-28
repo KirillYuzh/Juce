@@ -5,7 +5,6 @@ const meta = {
   title: 'Blocks/Footer',
   component: Footer,
   parameters: { layout: 'fullscreen' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof Footer>;
 
 export default meta;

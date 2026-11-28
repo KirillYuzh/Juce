@@ -14,8 +14,6 @@ import { Image } from '../Image';
 const meta = {
   title: 'Primitives/Card',
   component: Card,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof Card>;
 
 export default meta;

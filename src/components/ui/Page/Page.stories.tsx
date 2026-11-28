@@ -17,7 +17,6 @@ import { Heading, Text } from '../Typography';
 const meta: Meta = {
   title: 'Primitives/Page',
   parameters: { layout: 'fullscreen' },
-  tags: ['autodocs'],
 };
 
 export default meta;

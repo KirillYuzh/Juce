@@ -4,8 +4,6 @@ import { Checkbox, ChipSelect, Input, Radio, Select, Switch, Textarea } from './
 
 const meta: Meta = {
   title: 'Primitives/Forms',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

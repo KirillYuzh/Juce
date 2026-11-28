@@ -5,8 +5,6 @@ import { Icon } from '../Icon';
 const meta = {
   title: 'Primitives/Timeline',
   component: Timeline,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof Timeline>;
 
 export default meta;

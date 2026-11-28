@@ -12,7 +12,6 @@ import styles from './ReactBitsAnimations.module.css';
 const meta: Meta = {
   title: 'Patterns/Using other libs/react-bits/Text and motion',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -20,7 +19,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

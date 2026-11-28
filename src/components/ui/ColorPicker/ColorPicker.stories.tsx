@@ -3,8 +3,6 @@ import { ColorPicker } from './ColorPicker';
 
 const meta: Meta = {
   title: 'Primitives/Color picker',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

@@ -4,8 +4,6 @@ import { ThemeProvider } from '../ThemeProvider';
 
 const meta: Meta = {
   title: 'Primitives/Theme picker',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

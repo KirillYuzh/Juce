@@ -12,8 +12,6 @@ import {
 
 const meta: Meta = {
   title: 'Primitives/Typography',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

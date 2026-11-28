@@ -14,6 +14,15 @@
 - Основные типы: `ButtonProps`, `CardProps`/`CardTone`/`CardMediaPosition`, `InputProps`/`SelectProps`/`TextareaProps` (`Fields`), `TableColumn`/`TableProps`/`TableValueColumn`, `StateMessageProps`/`StateMessageTone`, `TextProps`/`TextSize`/`TextTone`, `DialogProps`/`DialogSize`, `ToastOptions`/`ToastTone`, `RadiusValue` (`lib/radius`).
 - Тесты: colocated `*.test.tsx`. Примеры: `Table/Table.test.tsx:223` (пустое состояние), `ColorPicker/ColorPicker.test.tsx`, `charts/*.test.tsx`, `clipboard.test.tsx`.
 
+## `ui/charts` — графики
+
+- Назначение: SVG-графики на общем каркасе.
+- Каталог: `src/components/ui/charts/`.
+- Общий каркас — `ChartParts.tsx` (519 строк): `ChartSurface` (поверхность) и `ChartFrame` (оси/сетка/легенда/тултип). Его используют `AreaChart` (153 строки), `LineChart` (91), `BarChart` (254).
+- `PieChart` (155 строк) — отдельный: у него нет осей и сетки, общий каркас не подходит.
+- Точки входа: `src/components/ui/charts/index.ts` → `export *` в `src/index.ts`; сторис `*.stories.tsx` рядом.
+- Тесты: `AreaChart.test.tsx`, `LineChart.test.tsx`, `BarChart.test.tsx`, `PieChart.test.tsx`, `chartUtils.test.ts`.
+
 ## `ai` — паттерны ассистента/чата
 
 - Назначение: строительные блоки AI-интерфейсов (сообщения, ввод, цитаты, трейсы, markdown).
@@ -97,4 +106,5 @@
 
 - Тестовые файлы: 70 (`find src -name '*.test.ts*'`), сторис: 68 (`find src -name '*.stories.tsx'`).
 - Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 515 тестов / 1084 проверок.
+- Глобальные настройки Storybook (`tags: ['autodocs']`, `layout: 'centered'`) заданы один раз в `.storybook/preview.tsx`; в файлах `*.stories.tsx` их не дублируют. Исключения по вёрстке — `layout: 'fullscreen'` (11) и `layout: 'padded'` (9) — остаются локально.
 - Рантайм, порты и драйвер Chrome — `docs/runtime.md`; карта фич — `docs/features.md`.

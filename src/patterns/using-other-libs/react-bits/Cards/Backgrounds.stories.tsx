@@ -16,7 +16,6 @@ import styles from './Backgrounds.module.css';
 const meta: Meta = {
   title: 'Patterns/Using other libs/react-bits/Cards/Backgrounds',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -24,7 +23,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

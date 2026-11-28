@@ -3,8 +3,6 @@ import { Bubble, BubbleContent, Message, MessageContent, MessageReactions } from
 
 const meta: Meta = {
   title: 'Chat/Message',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

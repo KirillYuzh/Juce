@@ -3,8 +3,6 @@ import { Accordion, Tabs } from './Navigation';
 
 const meta: Meta = {
   title: 'Primitives/Navigation',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

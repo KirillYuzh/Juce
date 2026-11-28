@@ -15,8 +15,6 @@ const UPLOAD_SOURCE = `const [files, setFiles] = useState<File[]>([]);
 
 const meta: Meta = {
   title: 'Primitives/File upload',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

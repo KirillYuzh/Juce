@@ -27,8 +27,6 @@ const chats: ChatListItem[] = [
 const meta: Meta<typeof ChatList> = {
   title: 'Chat/Sidebar',
   component: ChatList,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ height: 520, width: 280 }}>

@@ -9,7 +9,6 @@ import { ThemeScope } from '../ThemeScope';
 const meta = {
   title: 'Foundations/Theme provider',
   component: ThemeProvider,
-  parameters: { layout: 'centered' },
 } satisfies Meta<typeof ThemeProvider>;
 
 export default meta;

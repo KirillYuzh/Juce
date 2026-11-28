@@ -5,8 +5,6 @@ import { Text } from '../Typography';
 
 const meta: Meta = {
   title: 'Primitives/Layout',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

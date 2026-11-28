@@ -16,8 +16,6 @@ toast({
 
 const meta: Meta = {
   title: 'Primitives/Toast',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

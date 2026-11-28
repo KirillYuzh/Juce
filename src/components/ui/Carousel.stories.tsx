@@ -13,8 +13,6 @@ import {
 const meta: Meta<typeof Carousel> = {
   title: 'Primitives/Carousel',
   component: Carousel,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ width: 520 }}>

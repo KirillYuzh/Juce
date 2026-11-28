@@ -3,8 +3,6 @@ import { Suggestion, Suggestions } from './Suggestion';
 
 const meta: Meta = {
   title: 'Chat/Suggestions',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

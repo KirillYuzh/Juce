@@ -6,8 +6,6 @@ import { Stack } from '../Layout';
 const meta: Meta<typeof Image> = {
   title: 'Primitives/Image',
   component: Image,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

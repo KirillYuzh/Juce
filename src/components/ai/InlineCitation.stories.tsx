@@ -12,8 +12,6 @@ import {
 
 const meta: Meta = {
   title: 'Chat/Inline citation',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

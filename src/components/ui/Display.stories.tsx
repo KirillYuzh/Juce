@@ -5,8 +5,6 @@ import { Stack } from './Layout';
 
 const meta: Meta = {
   title: 'Primitives/Display',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

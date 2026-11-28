@@ -5,8 +5,6 @@ import { Icon } from './Icon';
 
 const meta: Meta = {
   title: 'Primitives/Collapsible',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

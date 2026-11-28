@@ -3,8 +3,6 @@ import { StackTrace } from './StackTrace';
 
 const meta: Meta = {
   title: 'Chat/Stack trace',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

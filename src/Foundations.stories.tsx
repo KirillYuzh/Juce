@@ -6,7 +6,6 @@ import { THEMES } from './styles/themes';
 const meta: Meta = {
   title: 'Foundations/Tokens',
   parameters: { layout: 'fullscreen' },
-  tags: ['autodocs'],
 };
 
 export default meta;

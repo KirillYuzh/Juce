@@ -3,8 +3,6 @@ import { Sources } from './Sources';
 
 const meta: Meta = {
   title: 'Chat/Sources',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

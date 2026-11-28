@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import styles from './Chart.module.css';
 import { cx } from '../../../lib/cx';
 import {
@@ -209,6 +209,85 @@ export function ChartXAxis({ items, x, y, every, anchor = 'edges' }: ChartXAxisP
   );
 }
 
+export interface ChartSurfaceProps {
+  plotRef: Ref<HTMLDivElement>;
+  width: number;
+  height: number;
+  label: string;
+  data: ChartRow[];
+  series: ChartSeries[];
+  xKey: string;
+  valueFormat: (value: number) => string;
+  legend?: boolean;
+  className?: string;
+  onPointerMove?: (event: React.PointerEvent<SVGSVGElement>) => void;
+  onPointerLeave?: () => void;
+  /** Всплывающий слой внутри области графика: тултип. */
+  overlay?: ReactNode;
+  /** Содержимое svg: сетка, оси, слои данных, перекрестие. */
+  children: ReactNode;
+}
+
+/** Каркас графика: обёртки, svg, легенда и таблица данных. */
+export function ChartSurface({
+  plotRef,
+  width,
+  height,
+  label,
+  data,
+  series,
+  xKey,
+  valueFormat,
+  legend,
+  className,
+  onPointerMove,
+  onPointerLeave,
+  overlay,
+  children,
+}: ChartSurfaceProps) {
+  return (
+    <div className={cx(styles.chart, className)}>
+      <div ref={plotRef} className={styles.plot} style={{ height }}>
+        {width > 0 && (
+          <svg
+            className={styles.svg}
+            width={width}
+            height={height}
+            role="img"
+            aria-label={label}
+            onPointerMove={onPointerMove}
+            onPointerLeave={onPointerLeave}
+          >
+            {children}
+          </svg>
+        )}
+
+        {overlay}
+      </div>
+
+      {legend && (
+        <ChartLegend
+          items={series.map((item, index) => ({
+            label: item.label,
+            color: item.color ?? paletteColor(index),
+          }))}
+        />
+      )}
+
+      <ChartDataTable
+        caption={label}
+        rowHeader={xKey}
+        columns={series.map((item) => item.label)}
+        rows={data.slice(0, CHART_TABLE_ROW_LIMIT).map((row, rowIndex) => ({
+          key: `${String(row[xKey])}-${rowIndex}`,
+          header: String(row[xKey]),
+          cells: series.map((item) => valueFormat(toNumber(row[item.key]))),
+        }))}
+      />
+    </div>
+  );
+}
+
 export interface ChartBand {
   key: string;
   path: string;
@@ -359,68 +438,21 @@ export function ChartFrame({
   const flipTooltip = width - tooltipX < 190 && tooltipX > 190;
 
   return (
-    <div className={cx(styles.chart, className)}>
-      <div ref={plotRef} className={styles.plot} style={{ height }}>
-        {width > 0 && (
-          <svg
-            className={styles.svg}
-            width={width}
-            height={height}
-            role="img"
-            aria-label={label}
-            onPointerMove={onPointerMove}
-            onPointerLeave={() => setHovered(null)}
-          >
-            {defs}
-
-            {grid && (
-              <ChartGrid
-                ticks={geometry.tickValues}
-                format={valueFormat}
-                position={geometry.y}
-                start={geometry.padding.left}
-                end={width - geometry.padding.right}
-              />
-            )}
-
-            <ChartXAxis
-              items={labels.map((label) => ({ label }))}
-              x={geometry.x}
-              y={height - 6}
-              every={every}
-            />
-
-            {layer({ bands: geometry.bands, colors })}
-
-            {active !== null && (
-              <g pointerEvents="none">
-                <line
-                  x1={geometry.x(active)}
-                  x2={geometry.x(active)}
-                  y1={geometry.padding.top}
-                  y2={height - geometry.padding.bottom}
-                  style={{ stroke: 'var(--tb-border-strong)' }}
-                />
-                {geometry.bands.map((band, index) => {
-                  const point = band.points[active];
-                  if (point === undefined) return null;
-                  return (
-                    <circle
-                      key={`hover-${band.key}`}
-                      cx={point[0]}
-                      cy={point[1]}
-                      r={4}
-                      strokeWidth={2}
-                      style={{ fill: colors[index], stroke: 'var(--tb-surface)' }}
-                    />
-                  );
-                })}
-              </g>
-            )}
-          </svg>
-        )}
-
-        {tooltip && active !== null && activeRow !== undefined && (
+    <ChartSurface
+      plotRef={plotRef}
+      width={width}
+      height={height}
+      label={label}
+      data={data}
+      series={series}
+      xKey={xKey}
+      valueFormat={valueFormat}
+      legend={legend}
+      className={className}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setHovered(null)}
+      overlay={
+        tooltip && active !== null && activeRow !== undefined ? (
           <ChartTooltip
             left={flipTooltip ? tooltipX - 14 : tooltipX + 14}
             flip={flipTooltip}
@@ -433,28 +465,55 @@ export function ChartFrame({
             }))}
             top={8}
           />
-        )}
-      </div>
+        ) : undefined
+      }
+    >
+      {defs}
 
-      {legend && (
-        <ChartLegend
-          items={series.map((item, index) => ({
-            label: item.label,
-            color: item.color ?? paletteColor(index),
-          }))}
+      {grid && (
+        <ChartGrid
+          ticks={geometry.tickValues}
+          format={valueFormat}
+          position={geometry.y}
+          start={geometry.padding.left}
+          end={width - geometry.padding.right}
         />
       )}
 
-      <ChartDataTable
-        caption={label}
-        rowHeader={xKey}
-        columns={series.map((item) => item.label)}
-        rows={data.slice(0, CHART_TABLE_ROW_LIMIT).map((row, rowIndex) => ({
-          key: `${String(row[xKey])}-${rowIndex}`,
-          header: String(row[xKey]),
-          cells: series.map((item) => valueFormat(toNumber(row[item.key]))),
-        }))}
+      <ChartXAxis
+        items={labels.map((label) => ({ label }))}
+        x={geometry.x}
+        y={height - 6}
+        every={every}
       />
-    </div>
+
+      {layer({ bands: geometry.bands, colors })}
+
+      {active !== null && (
+        <g pointerEvents="none">
+          <line
+            x1={geometry.x(active)}
+            x2={geometry.x(active)}
+            y1={geometry.padding.top}
+            y2={height - geometry.padding.bottom}
+            style={{ stroke: 'var(--tb-border-strong)' }}
+          />
+          {geometry.bands.map((band, index) => {
+            const point = band.points[active];
+            if (point === undefined) return null;
+            return (
+              <circle
+                key={`hover-${band.key}`}
+                cx={point[0]}
+                cy={point[1]}
+                r={4}
+                strokeWidth={2}
+                style={{ fill: colors[index], stroke: 'var(--tb-surface)' }}
+              />
+            );
+          })}
+        </g>
+      )}
+    </ChartSurface>
   );
 }

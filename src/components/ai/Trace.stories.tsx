@@ -15,8 +15,6 @@ import { Spinner } from '../ui/Display';
 
 const meta: Meta = {
   title: 'Chat/Trace',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

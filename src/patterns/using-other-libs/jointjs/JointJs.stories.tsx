@@ -6,7 +6,6 @@ import { dia, shapes } from '@joint/core';
 const meta: Meta = {
   title: 'Patterns/Using other libs/jointjs',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -14,7 +13,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

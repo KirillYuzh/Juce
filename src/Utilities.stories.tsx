@@ -4,8 +4,6 @@ import { Shimmer } from './components/ui/Shimmer';
 
 const meta: Meta = {
   title: 'Utilities/Effects',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

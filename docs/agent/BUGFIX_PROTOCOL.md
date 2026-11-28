@@ -39,7 +39,7 @@
 
 1. **Тип** — сделать ошибку невыразимой (например, `radius` принимает только токен, а не число; `useDomId` вместо сырого `useId`).
 2. **Линтер** — `eslint.config.js` (`no-explicit-any`, `no-restricted-imports`, boundaries, запрет `skip`/`only`).
-3. **ast-grep** — правило в `tools/rules/*.yml` + фикстуры `tools/rules/fixtures/<id>/{bad,good}`; проверка `npm run rules:test` (сейчас **7 правил, 39 проверок**). Новое правило без `bad`/`good` не принимается.
+3. **ast-grep** — правило в `tools/rules/*.yml` + фикстуры `tools/rules/fixtures/<id>/{bad,good}`; проверка `npm run rules:test` (сейчас **8 правил, 42 проверки**). Новое правило без `bad`/`good` не принимается.
 4. **CSS-ratchet** — `scripts/check-css.mjs` и `tools/css-token-baseline.json`: ратчет покрывает **только отступы** (`gap`, `grid-gap`, `row-gap`, `column-gap`, `padding*`, `margin*`, без учёта регистра) против `--tb-space-*`; baseline = 31 файл / 219 записей, `--test` — **8 кейсов**. `--write-baseline` по умолчанию **откажет** при росте долга (`exit 1`, печатает выросшие ключи); рост — только осознанно с `--force`, иначе долг держится только вниз. Тот же скрипт отдельными правилами проверяет hover вне `@media (hover: hover)`, ветвление по теме, радиусы, цвета и движение на токенах. Типографика в ратчет не входит — токенов размера шрифта в ките нет.
 5. **Runtime/тест** — то, что статикой не ловится.
 
@@ -65,7 +65,7 @@
 ## Привязка к репозиторию
 
 - Общий гейт: `npm run check`.
-- **7 правил ast-grep**: `no-direct-clipboard`/`no-direct-clipboard-ts`, `no-local-cx`/`no-local-cx-ts`, `no-workaround-comment`/`no-workaround-comment-ts`/`no-workaround-comment-css` в `tools/rules/*.yml`; фикстуры — `tools/rules/fixtures/`; проверка — `npm run rules:test` (39 проверок).
+- **8 правил ast-grep**: `no-direct-clipboard`/`no-direct-clipboard-ts`, `no-local-cx`/`no-local-cx-ts`, `no-raw-useid`, `no-workaround-comment`/`no-workaround-comment-ts`/`no-workaround-comment-css` в `tools/rules/*.yml`; фикстуры — `tools/rules/fixtures/`; проверка — `npm run rules:test` (42 проверки).
 - Тестовый baseline: `tools/test-baseline.json` (`{"tests": 515, "assertions": 1084}` на 2026-11-28); обновление — `npm run test:update`.
 - CSS-ratchet: `tools/css-token-baseline.json` (31 файл / 219 записей, только отступы) и `scripts/check-css.mjs` (`--write-baseline` держит только вниз: при росте откажет без `--force`); проверка — `npm run lint:css`.
 - Спецификации поведения: `openspec/specs/*`; проверка — `npm run spec:validate`. Меняешь наблюдаемое поведение — обнови спеку в том же изменении.

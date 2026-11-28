@@ -6,7 +6,6 @@ import { Graph, type Cell, type EdgeMetadata, type Node, type NodeMetadata } fro
 const meta: Meta = {
   title: 'Patterns/Using other libs/antv',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -14,7 +13,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

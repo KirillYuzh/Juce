@@ -18,7 +18,6 @@ import styles from './ReactFlow.module.css';
 const meta: Meta = {
   title: 'Patterns/Using other libs/reactflow',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -26,7 +25,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

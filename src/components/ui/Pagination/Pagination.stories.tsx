@@ -5,7 +5,6 @@ import { Pagination } from './Pagination';
 const meta: Meta = {
   title: 'Primitives/Pagination',
   parameters: { layout: 'padded' },
-  tags: ['autodocs'],
 };
 
 export default meta;

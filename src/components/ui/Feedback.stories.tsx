@@ -4,8 +4,6 @@ import { Button } from './Button';
 
 const meta: Meta = {
   title: 'Primitives/Feedback',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

@@ -38,7 +38,7 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 - `npm run lint:rules` — чисто (`ast-grep scan --config sgconfig.yml --error src`).
 - `npm run rules:test`:
   ```
-  ✓ правила: 7 правил ast-grep с фикстурами, 39 проверок срабатывают на нарушении и молчат на корректном коде
+  ✓ правила: 8 правил ast-grep с фикстурами, 42 проверок срабатывают на нарушении и молчат на корректном коде
   ```
 - `npm run lint:css`:
   ```
@@ -59,7 +59,7 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
   Totals: 5 passed, 0 failed (5 items)
   ```
 
-Итог после merge `origin/main` (0.6.0) и выпуска 0.6.1: ast-grep — **7 правил / 39 проверок**, CSS — **8 кейсов**, baseline отступов — **31 файл / 219 записей**, тесты — **515 / 1084**. Baseline `tools/test-baseline.json` = `{"tests": 515, "assertions": 1084}` и совпадает с фактическим прогоном.
+Итог после merge `origin/main` (0.6.0) и выпуска 0.6.1: ast-grep — **8 правил / 42 проверки**, CSS — **8 кейсов**, baseline отступов — **31 файл / 219 записей**, тесты — **515 / 1084**. Baseline `tools/test-baseline.json` = `{"tests": 515, "assertions": 1084}` и совпадает с фактическим прогоном.
 
 ## 3. Pattern census (только проверенное)
 
@@ -94,11 +94,12 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
   - `src/components/ui/Table/Table.tsx:50,95,286-287` — пропс `empty = 'Нет данных'`, рендер `td.empty`; тест `Table.test.tsx:223,230`.
 - Итог: три локальных варианта пустого состояния против уже существующего `StateMessage`.
 
-### Графики: `AreaChart` / `LineChart`
+### Графики: общий каркас `ChartSurface`/`ChartFrame`
 
-- `src/components/ui/charts/AreaChart.tsx` — 298 строк; `LineChart.tsx` — 253.
-- Оба импортируют идентичный набор из `ChartParts` (`CHART_TABLE_ROW_LIMIT`, `ChartDataTable`, `ChartGrid`, `ChartLegend`, `ChartTooltip`, `ChartXAxis`) и из `chartUtils` (`labelStep`, `linePath`, `lineScale`, `paletteColor`, `plotSize`, `pointerIndex`, `seriesColors`, `toNumber`, `usePlotWidth`, `valueExtent`, `valueTicks`, `xAxisMinGap`, типы). Отличия — `fill`/`AreaFill` и `stacked` у Area, `dots` у Line.
-- Итог: почти одинаковый каркас; пересечение блоков высокое, `AreaChart` ≈ `LineChart` + заливка/стек.
+- `src/components/ui/charts/ChartParts.tsx` (519 строк) — общий каркас: `ChartSurface` (поверхность графика) и `ChartFrame` (оси, сетка, легенда, тултип).
+- `AreaChart.tsx` — 153 строки, `LineChart.tsx` — 91, `BarChart.tsx` — 254: все три на общем каркасе (`Area`/`Line` через `ChartFrame`, `Bar` — напрямую через `ChartSurface`). DOM идентичен прежнему: снимки innerHTML на 19 конфигурациях × 8 состояниях, включая Area/Line после переноса.
+- `PieChart.tsx` — 155 строк, отдельный: у него нет осей и сетки, поэтому общий каркас не подходит.
+- Итог: дублирование Area/Line закрыто — один каркас на три графика; `PieChart` остаётся самостоятельным.
 
 ## 4. Smell census
 
@@ -130,10 +131,9 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 3. **Две стратегии id** — 15 сырых `useId()` против 20 `useDomId`; сырые оставляют `:` и ломают селекторы/`aria-*`.
 4. **Расползшийся разбор цвета** — canvas-зонд в `use-theme-tokens.ts`, `normalizeHex` в `ColorPicker` и собственный парсинг в каждом вендорном компоненте/сторис; нет единой точки.
 5. **`StateMessage` не используется** — три локальных пустых состояния (`Chat`, `ChatList`, `Table`) при готовом экспортируемом компоненте.
-6. **Дублирование `AreaChart`/`LineChart`** — 298/253 строки с идентичными импортами и почти идентичным каркасом.
-7. **Два модуля фокуса** — `src/lib/focus.ts` и `src/lib/focusable.ts` сосуществуют (`focusable.ts` экспортирует `FOCUSABLE_SELECTOR`/`focusables`); не решено, какой канонический.
-8. **`useDismiss` с двумя сигнатурами** — объект `DismissOptions` и `(ref, options)` (`src/lib/use-dismiss.ts:50-59`); обе живут публично.
-9. **`ai` без `index.ts`** — `src/components/ai` импортируется в `src/index.ts` глубокими путями, тогда как `ui`/`prebuilt` дают `index.ts`; несогласованность точки входа слоя.
+6. **Два модуля фокуса** — `src/lib/focus.ts` и `src/lib/focusable.ts` сосуществуют (`focusable.ts` экспортирует `FOCUSABLE_SELECTOR`/`focusables`); не решено, какой канонический.
+7. **`useDismiss` с двумя сигнатурами** — объект `DismissOptions` и `(ref, options)` (`src/lib/use-dismiss.ts:50-59`); обе живут публично.
+8. **`ai` без `index.ts`** — `src/components/ai` импортируется в `src/index.ts` глубокими путями, тогда как `ui`/`prebuilt` дают `index.ts`; несогласованность точки входа слоя.
 
 ## 6. Вопросы к пользователю
 
@@ -150,6 +150,7 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 - **CI**: `check.yml` — матрица Node **22/24**, guard от закоммиченного `.npmrc`, `npm run check`, `npm run build`, `npm pack --dry-run --ignore-scripts`; `release.yml` — публикация по тегу с `--provenance`, `npm whoami` и шагом «версия = тег».
 - **Упаковка**: `check-pack.mjs` требует `juce-ui-core.css`/`juce-ui-fonts.css`, отсутствие `.map` и демо-артефактов, `"use client"` в бандле, отсутствие глобальных ресетов, `.d.ts` с `.js`-импортами без side-effect CSS; бюджет `dist` без `.map` — 1.45 МБ, сейчас **1.40 МБ**.
 - **Упаковка (0.5.x)**: `engines.node = ^22.12.0 || ^24.0.0 || >=26.0.0`, `packageManager = npm@10.9.0`, `@types/node ^22.20.7`, `bugs.url`; `package-lock.json` синхронизирован, peerDependencies react/react-dom `>=18` → `>=19`.
+- **Волна дедупликации (не-UI)**: графики `Area`/`Line`/`Bar` переведены на общий `ChartSurface`/`ChartFrame` (DOM идентичен, `PieChart` отдельный — нет осей/сетки); дубли глобальных настроек Storybook убраны — `autodocs` и `layout: 'centered'` заданы в `.storybook/preview.tsx`, из 66 файлов сторис снято 120 строк (`fullscreen`/`padded` оставлены осознанно).
 - **Sourcemap/TS**: `vite.lib.config.ts` → `sourcemap: false`; `tsconfig.app.json` `types = ["vite/client", "node"]`.
 - **CSS-ratchet по отступам**: `SIZE_PROP` = `gap`/`grid-gap`/`row-gap`/`column-gap`/`padding*`/`margin*` (без учёта регистра) против `--tb-space-*`; baseline **31 файл / 219 записей** (включая упакованный `src/styles/global.css`; `src/patterns/**` вне области), `--write-baseline` только вниз, при росте отказ без `--force`; `--test` — **8 кейсов**, фикстуры закрепляют `margin: 9px`, `row-gap: 0.5rem`, `margin-inline-start: 12px`, `grid-gap: 6px`.
 - **Логические баги**: `planRetry` (`src/components/ai/chat-retry.ts`) делает `messages.slice(0, index)`, мёртвое поле `prompt` удалено (модуль не в публичном `src/index.ts`); `src/lib/use-controllable-state.ts` синхронизирует `inner` с контролируемым `value` через `useEffect`. Закрыты регрессионными тестами; после merge baseline — **515 / 1084**.
@@ -165,7 +166,6 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 - `useDismiss` поддерживает две сигнатуры (объект и `(ref, options)`).
 - `ChatProps.status` сохранён как override (`Chat.tsx:34,88`).
 - Типографика без токена размера (`font`/`font-size` вне ратчета).
-- Дубли графиков `AreaChart`/`LineChart`.
 - `useId` (15) против `useDomId` (20).
 - `StateMessage` без потребителей.
 - `knip` как гейт неиспользуемых экспортов не введён.

@@ -6,8 +6,6 @@ import { Button } from '../Button';
 const meta = {
   title: 'Primitives/Alert dialog',
   component: AlertDialog,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof AlertDialog>;
 
 export default meta;

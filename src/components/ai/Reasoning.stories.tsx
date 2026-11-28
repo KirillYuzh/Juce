@@ -4,8 +4,6 @@ import { Reasoning } from './Reasoning';
 
 const meta: Meta = {
   title: 'Chat/Reasoning',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

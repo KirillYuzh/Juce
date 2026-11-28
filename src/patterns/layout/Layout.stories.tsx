@@ -9,7 +9,6 @@ import { Icon } from '../../components/ui/Icon';
 const meta: Meta = {
   title: 'Patterns/Layout',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -17,7 +16,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;
@@ -29,8 +27,6 @@ const doc = (...blocks: string[]) => blocks.join('\n\n');
 
 const DOC_META = `const meta: Meta = {
   title: 'Patterns/Layout',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

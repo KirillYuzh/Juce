@@ -4,8 +4,6 @@ import { PhotoGallery, type PhotoGalleryItem } from './PhotoGallery';
 const meta = {
   title: 'Primitives/Photo gallery',
   component: PhotoGallery,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof PhotoGallery>;
 
 export default meta;

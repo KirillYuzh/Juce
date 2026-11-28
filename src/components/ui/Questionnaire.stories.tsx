@@ -21,8 +21,6 @@ import {
 
 const meta: Meta = {
   title: 'Primitives/Questionnaire',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ width: 520 }}>

@@ -4,7 +4,6 @@ import { Breadcrumbs } from './Page';
 const meta: Meta = {
   title: 'Primitives/Breadcrumbs',
   parameters: { layout: 'padded' },
-  tags: ['autodocs'],
 };
 
 export default meta;

@@ -6,8 +6,6 @@ import type { LinkRendererProps } from '../../lib/link';
 const meta: Meta<typeof Markdown> = {
   title: 'Chat/Markdown',
   component: Markdown,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ width: 640 }}>

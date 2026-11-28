@@ -4,8 +4,6 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from './HoverCard';
 
 const meta: Meta = {
   title: 'Primitives/Hover card',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;
