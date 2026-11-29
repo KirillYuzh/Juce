@@ -225,6 +225,16 @@ export function ChatList({
     ? chats.filter((chat) => `${chat.title} ${chat.preview ?? ''}`.toLowerCase().includes(needle))
     : chats;
 
+  const liveText = loading
+    ? ''
+    : needle
+      ? filtered.length > 0
+        ? `Найдено ${filtered.length}`
+        : 'Ничего не найдено'
+      : filtered.length === 0
+        ? emptyText
+        : '';
+
   const focusSearch = useCallback(() => {
     searchRef.current?.querySelector('input')?.focus();
   }, []);
@@ -314,6 +324,10 @@ export function ChatList({
       aria-label={ariaLabel}
       aria-busy={loading || undefined}
     >
+      <div role="status" aria-live="polite" className="tb-visually-hidden">
+        {liveText}
+      </div>
+
       {(searchable || onCreate) && (
         <div className={styles.toolbar}>
           {searchable && (
@@ -351,7 +365,9 @@ export function ChatList({
             ))}
           </ul>
         ) : filtered.length === 0 ? (
-          <StateMessage title={needle ? 'Ничего не найдено' : emptyText} />
+          <div aria-hidden="true">
+            <StateMessage title={needle ? 'Ничего не найдено' : emptyText} />
+          </div>
         ) : (
           <ul className={styles.items}>
             {filtered.map((chat, index) => (

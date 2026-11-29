@@ -49,10 +49,41 @@ describe('ChatList', () => {
     expect(screen.getByRole('status').textContent).toContain('Ничего не найдено');
   });
 
+  it('keeps one live region and announces the result count', () => {
+    render(<ChatList chats={chats} />);
+    const region = screen.getByRole('status');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent).toBe('');
+
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'матриц' },
+    });
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('Найдено 1');
+
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'квант' },
+    });
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('Ничего не найдено');
+
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), { target: { value: '' } });
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('');
+  });
+
   it('shows the empty text when there are no chats', () => {
     render(<ChatList chats={[]} />);
 
-    expect(screen.getByRole('status').textContent).toContain('Здесь будут диалоги с помощником');
+    const regions = screen.getAllByRole('status');
+    expect(regions).toHaveLength(1);
+    expect(regions[0].textContent).toBe('Здесь будут диалоги с помощником');
+  });
+
+  it('keeps the live region mounted for a custom empty text', () => {
+    render(<ChatList chats={[]} emptyText="Пока пусто" />);
+
+    expect(screen.getByRole('status').textContent).toBe('Пока пусто');
   });
 
   it('opens the actions menu and copies a chat', () => {

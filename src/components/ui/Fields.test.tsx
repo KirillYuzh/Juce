@@ -331,6 +331,28 @@ describe('Select', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it('вызывает onChange только при выборе, не на монтировании и обновлении опций', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Select label="Язык" options={options} onChange={onChange} />);
+
+    expect(onChange).not.toHaveBeenCalled();
+
+    rerender(
+      <Select
+        label="Язык"
+        options={[...options, { value: 'rust', label: 'Rust' }]}
+        onChange={onChange}
+      />
+    );
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Язык' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Rust' }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('rust');
+  });
+
   it('не пишет в родителя, если controlled value отсутствует в опциях', () => {
     const onChange = vi.fn();
     render(<Select label="Язык" options={options} value="rust" onChange={onChange} />);

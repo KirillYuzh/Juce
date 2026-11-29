@@ -325,9 +325,6 @@ export function Select({
   const [current, setCurrent] = useControllableState<string | undefined>({
     value,
     defaultValue,
-    onChange: (next) => {
-      if (next !== undefined) onChange?.(next);
-    },
   });
   const selectedIndex = options.findIndex((option) => option.value === current);
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
@@ -349,6 +346,7 @@ export function Select({
     const option = options[index];
     if (!option) return;
     setCurrent(option.value);
+    onChange?.(option.value);
     restoreFocus.current = true;
     setOpen(false);
   };
