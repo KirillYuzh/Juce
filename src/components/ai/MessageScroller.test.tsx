@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRef, type ReactNode } from 'react';
+import { createRef, useLayoutEffect, type ReactNode } from 'react';
 import { MessageScroller, useMessageScroller } from './MessageScroller';
 
 function Provider({ resetKey = 'a', children }: { resetKey?: string; children: ReactNode }) {
@@ -283,5 +283,50 @@ describe('MessageScroller autoScroll', () => {
     await act(async () => {
       vi.advanceTimersByTime(64);
     });
+  });
+
+  it('applies a preserve change before the resize handler runs in the same commit', () => {
+    function ResizeProbe({ size }: { size: number }) {
+      useLayoutEffect(() => {
+        for (const callback of callbacks) callback([], {} as ResizeObserver);
+      }, [size]);
+      return null;
+    }
+
+    let height = 0;
+    const view = (preserve: boolean, ids: string[], size: number) => (
+      <MessageScroller.Provider autoScroll={false}>
+        <MessageScroller.Viewport preserveScrollOnPrepend={preserve}>
+          <MessageScroller.Content>
+            {ids.map((id) => (
+              <MessageScroller.Item key={id} messageId={id}>
+                {id}
+              </MessageScroller.Item>
+            ))}
+          </MessageScroller.Content>
+        </MessageScroller.Viewport>
+        <ResizeProbe size={size} />
+      </MessageScroller.Provider>
+    );
+
+    const { rerender, getByRole } = render(view(false, ['one'], 0));
+    const viewport = getByRole('region', { name: 'Сообщения' });
+    Object.defineProperty(viewport, 'scrollTo', { configurable: true, value: vi.fn() });
+    Object.defineProperty(viewport, 'scrollHeight', { configurable: true, get: () => height });
+    Object.defineProperty(viewport, 'clientHeight', { configurable: true, get: () => 100 });
+    flush();
+
+    height = 400;
+    act(() => {
+      for (const callback of callbacks) callback([], {} as ResizeObserver);
+    });
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    height = 600;
+    rerender(view(true, ['old', 'one'], 1));
+
+    expect(viewport.scrollTop).toBe(350);
   });
 });

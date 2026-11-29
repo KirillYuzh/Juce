@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -489,7 +490,7 @@ function ScrollerViewport({
     },
     [ref, registerViewport]
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     setPreserveScrollOnPrepend(preserveScrollOnPrepend);
   }, [preserveScrollOnPrepend, setPreserveScrollOnPrepend]);
   return (

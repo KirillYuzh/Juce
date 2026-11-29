@@ -218,6 +218,46 @@ describe('ChatList', () => {
     expect(document.activeElement).toBe(remaining[0]);
   });
 
+  it('focuses the previous chat when the last row is deleted', () => {
+    function Deletable() {
+      const [list, setList] = useState(chats);
+      return (
+        <ChatList
+          chats={list}
+          onDelete={(id) => setList((current) => current.filter((chat) => chat.id !== id))}
+        />
+      );
+    }
+
+    render(<Deletable />);
+    fireEvent.click(screen.getByLabelText('Действия с чатом «Второй диалог»'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Удалить/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+
+    expect(items()).toHaveLength(1);
+    expect(document.activeElement).toBe(items()[0]);
+  });
+
+  it('returns focus to the search when the last chat is deleted', () => {
+    function Deletable() {
+      const [list, setList] = useState([chats[0]]);
+      return (
+        <ChatList
+          chats={list}
+          onDelete={(id) => setList((current) => current.filter((chat) => chat.id !== id))}
+        />
+      );
+    }
+
+    render(<Deletable />);
+    fireEvent.click(screen.getByLabelText('Действия с чатом «Первый диалог»'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Удалить/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+
+    expect(items()).toHaveLength(0);
+    expect(document.activeElement).toBe(screen.getByLabelText('Поиск по диалогам'));
+  });
+
   it('sanitizes the download file name', () => {
     vi.useFakeTimers();
     const downloads: string[] = [];
