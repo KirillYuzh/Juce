@@ -10,7 +10,7 @@
 | Storybook      | `npm run storybook`                                    | http://localhost:6006 |
 | Собранное демо | `npm run build && npx vite preview --outDir dist-demo` | http://localhost:4173 |
 
-Маршруты демо: `#/` — главная, `#/assistant` — ассистент. Учётных записей, бэкенда и тестовых пользователей нет. Весь контент лежит в `src/data`, изображения — в `public`. Storybook: `Prebuilt` — готовые к использованию композиции из публичного API (`Detail card`, `Media panel`); `Patterns` (`Layout`, `Using other libs`) — сочетания примитивов.
+Маршруты демо: `#/` — главная, `#/assistant` — ассистент. Учётных записей, бэкенда и тестовых пользователей нет. Весь контент лежит в `src/data`, изображения — в `public`. Storybook: `Prebuilt` — готовые композиции из публичного API (`Detail card`, `Media panel`, `Layout`, `Using other libs`).
 
 ## Темы
 
@@ -18,7 +18,7 @@
 
 Движение: защита `prefers-reduced-motion` объявлена один раз в `src/styles/motion.css`. Проверить — DevTools → Rendering → Emulate CSS `prefers-reduced-motion: reduce`.
 
-Фоны и графы: фоны и компоненты react-bits получают цвета темы через `getComputedStyle` и пересчитывают их при смене `data-theme`; примеры графов (X6, JointJS, React Flow) делают то же самое. Проверить — Storybook `Patterns/Using other libs/react-bits`, `Patterns/Using other libs/antv`, `Patterns/Using other libs/jointjs` и `Patterns/Using other libs/reactflow`, переключатель темы в тулбаре; `AeroShards` требует WebGPU и без него показывает сцену без фона, `PixelCard`/`ProfileCard`/`SwipeRow`/`TargetCursor` работают без WebGL.
+Фоны и графы: фоны и компоненты react-bits получают цвета темы через `getComputedStyle` и пересчитывают их при смене `data-theme`; примеры графов (X6, JointJS, React Flow) делают то же самое. Проверить — Storybook `Prebuilt/Using other libs/react-bits`, `Prebuilt/Using other libs/antv`, `Prebuilt/Using other libs/jointjs` и `Prebuilt/Using other libs/reactflow`, переключатель темы в тулбаре; `AeroShards` требует WebGPU и без него показывает сцену без фона, `PixelCard`/`ProfileCard`/`SwipeRow`/`TargetCursor` работают без WebGL.
 
 ## Драйвер
 
