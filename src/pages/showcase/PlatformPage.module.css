@@ -1,0 +1,150 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--tb-bg);
+  color: var(--tb-text-primary);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 540px;
+  background: var(--tb-bg);
+  border-bottom: 1px solid var(--tb-border);
+}
+
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--tb-bg) 42%, transparent 78%);
+}
+
+@media (max-width: 48rem) {
+  .scrim {
+    background: var(--tb-bg);
+  }
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.content {
+  display: grid;
+  gap: var(--tb-space-12);
+  padding-block: var(--tb-space-12);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tb-space-4);
+}
+
+.interop,
+.values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tb-space-4);
+}
+
+.flowLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--tb-space-6);
+  align-items: start;
+}
+
+.flowCard {
+  min-width: 0;
+}
+
+.flowSide {
+  display: grid;
+  gap: var(--tb-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.flowScene {
+  width: 100%;
+  height: 440px;
+  overflow: hidden;
+  background: var(--tb-bg-secondary);
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius-control);
+  color: var(--tb-text-primary);
+  --xy-handle-background-color: var(--tb-text-primary);
+  --xy-handle-border-color: var(--tb-surface);
+}
+
+/* у .react-flow свой color-scheme: light dark — без этого тёмные пресеты проваливаются в системную тему */
+.flowScene :global(.react-flow) {
+  color-scheme: inherit;
+}
+
+/* reset.css держит svg в display: block и max-width: 100%, поэтому слой рёбер нуждается в явном боксе */
+.flowScene :global(.react-flow__edges) {
+  inset: 0;
+}
+
+.flowLabel {
+  display: grid;
+  justify-items: start;
+  gap: var(--tb-space-1);
+}
+
+.flowTitle {
+  font-weight: 600;
+}
+
+.flowCaption {
+  font-size: var(--tb-type-size-xs);
+  line-height: var(--tb-type-line-xs);
+  color: var(--tb-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .flowLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats,
+  .interop,
+  .values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .stats,
+  .interop,
+  .values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    min-height: 480px;
+  }
+
+  .content {
+    gap: var(--tb-space-10);
+    padding-block: var(--tb-space-8);
+  }
+}
