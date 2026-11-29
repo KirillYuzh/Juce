@@ -11,6 +11,24 @@ npm run docs:build
 npm run docs:preview
 ```
 
+## Деплой
+
+Сайт живёт на GitHub Pages как project site: `https://kirillyuzh.github.io/Juce/`.
+Поэтому сборка для прода берёт base из окружения, локально base — `/`.
+
+```bash
+DOCS_BASE=/Juce npm run docs:build
+DOCS_BASE=/Juce npm run docs:preview   # http://localhost:4321/Juce/
+```
+
+Абсолютные ссылки в тексте (`/ru/...`) и `href` у MDX-компонентов дописывает
+`remark-base-links.mjs`; без него они уезжают мимо подпапки. Ссылки внутри
+Astro-компонентов (hero) берут `import.meta.env.BASE_URL`.
+
+Воркфлоу — `.github/workflows/docs.yml`, запускается на push в `main` (и вручную).
+Один раз в настройках репозитория нужно выбрать **Settings → Pages →
+Source: GitHub Actions**.
+
 ## Устройство
 
 - `src/content/docs/ru/**`, `src/content/docs/en/**` — страницы. Языки живут в

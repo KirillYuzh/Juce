@@ -2,13 +2,23 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { fileURLToPath } from 'node:url';
+import remarkBaseLinks from './remark-base-links.mjs';
 
 const kit = fileURLToPath(new URL('../src', import.meta.url));
 const docs = fileURLToPath(new URL('./src', import.meta.url));
 
+// GitHub Pages отдаёт project site из подпапки, поэтому base приходит из
+// окружения: локально `/`, в CI — `/Juce`.
+const base = process.env.DOCS_BASE ?? '/';
+
 export default defineConfig({
+  site: 'https://kirillyuzh.github.io',
+  base,
   redirects: {
-    '/': '/ru/',
+    '/': `${base === '/' ? '' : base}/ru/`,
+  },
+  markdown: {
+    remarkPlugins: [[remarkBaseLinks, { base }]],
   },
   integrations: [
     react(),
@@ -65,6 +75,7 @@ export default defineConfig({
         '@kit': kit,
         '@docs': docs,
       },
+      dedupe: ['react', 'react-dom'],
     },
   },
 });

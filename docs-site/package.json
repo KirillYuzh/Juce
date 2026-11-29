@@ -18,6 +18,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }
