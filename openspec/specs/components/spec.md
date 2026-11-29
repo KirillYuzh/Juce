@@ -219,9 +219,9 @@ The system SHALL provide exactly one image primitive `Image` with `fallback` and
 #### Scenario: `fallback` с элементом
 
 - **WHEN** после ошибки загрузки `fallback` содержит элемент (кнопку, ссылку, иконку) и задан `alt`
-- **THEN** контейнер не получает `role="img"` и `aria-label`, чтобы интерактив и вложенная семантика остались видны скринридеру по своей роли
-- **AND** `alt` рендерится рядом с `fallback` как визуально скрытый текст, поэтому имя не теряется в дереве доступности
-- **AND** `role="img"` с `alt` в качестве имени ставится на контейнер только когда `fallback` нет или он текст
+- **THEN** контейнер не получает `role="img"`, чтобы интерактив и вложенная семантика остались видны скринридеру по своей роли
+- **AND** имя `alt` живёт на обёртке fallback: `role="img"` с `aria-label` для неинтерактивного содержимого и `role="group"` с `aria-label` для интерактивного
+- **AND** `role="img"` с `alt` в качестве имени ставится на контейнер только когда `fallback` нет или он текст, а висячего визуально скрытого текста рядом нет
 
 #### Scenario: Загрузка
 
@@ -380,7 +380,7 @@ The system SHALL preserve the visible message when older messages are prepended 
 #### Scenario: `preserveScrollOnPrepend` после монтирования
 
 - **WHEN** `preserveScrollOnPrepend` на `Viewport` изменён после монтирования
-- **THEN** новое значение учитывается при следующей подгрузке сверху без перемонтирования
+- **THEN** новое значение применяется до следующего колбэка наблюдателя размера в том же коммите, поэтому ближайшая подгрузка сверху уже учитывает его без перемонтирования
 
 #### Scenario: Новые сообщения и авто-скролл
 
@@ -403,8 +403,10 @@ The system SHALL render every Markdown, Sources and InlineCitation link through 
 
 #### Scenario: Внутренняя и внешняя цель
 
-- **WHEN** задан `linkTarget`
-- **THEN** правило цели одинаково для всех ссылок: внутренние не открывают новую вкладку, внешние открываются в новой с доступным пояснением
+- **WHEN** у ссылки есть абсолютный `http(s)` адрес или явный флаг `external`
+- **THEN** правило цели одинаково для всех ссылок: относительные не открывают новую вкладку, абсолютные открываются в новой с доступным пояснением
+- **AND** признак внешности не зависит от `window.location.origin`, поэтому сервер и клиент дают одинаковый `target` без расхождения гидратации
+- **AND** `linkTarget` у `Markdown` — явный оверрайд, а `Sources` и `InlineCitation` выводят признак из самого адреса, а не из отсутствия `onOpen`
 
 #### Scenario: Поля источника
 
@@ -425,7 +427,12 @@ The system SHALL render every Markdown, Sources and InlineCitation link through 
 #### Scenario: Второй рендер ссылки
 
 - **WHEN** в компоненте появляется собственная ветка разбора `href`
-- **THEN** это нарушение контракта: разбор живёт в `lib/link` и общем `LinkRenderer`
+- **THEN** это нарушение контракта: разбор живёт в `lib/link` (`linkProps`, `isExternalHref`) и общем `LinkRenderer`
+
+#### Scenario: Отклонённый href у кнопки и текстовой ссылки
+
+- **WHEN** `Button` или `TextLink` получает `href`, который отбросил `safeHref`
+- **THEN** `Button` рендерится нативной `<button type="button" disabled>`, а `TextLink` — `<span>`; в разметке нет `<a>` без `href`, `aria-disabled`-ссылки или `tabIndex={-1}`
 
 ### Requirement: Страница, секция и состояния
 
@@ -527,7 +534,7 @@ The system SHALL build `Dialog` on one native-dialog base with focus restore, Es
 
 ### Requirement: Обратная связь и загрузка
 
-The system SHALL deliver transient messages through `ToastProvider`/`useToast` and file input through `FileUpload`, without new notification or upload components.
+The system SHALL deliver transient messages through `ToastProvider`/`useToast` and file input through the single `FileField` primitive used by `FileUpload` and `PromptInput`, without new notification or upload components. File size SHALL be formatted by one `lib/format-bytes` function.
 
 #### Scenario: Тост
 
@@ -549,6 +556,7 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 - **WHEN** файл брошен в зону, а его MIME или расширение не подходит под `accept`
 - **THEN** drop проверяется тем же `accept`, что и диалог выбора: файл не попадает в `onFiles`, а сообщение называет его имя
 - **AND** подходящий по `accept` файл из drop отдаётся так же, как выбранный в диалоге
+- **AND** `accept="*/*"` или пустой `accept` пропускает любой файл, `type/*` проверяется по префиксу, а расширения — по суффиксу имени
 
 #### Scenario: Зона загрузки
 
@@ -562,10 +570,10 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 
 #### Scenario: Доступное поле
 
-- **WHEN** `FileUpload` отрисован
-- **THEN** видимая зона — нативный `<label htmlFor>`, связанный с одним `<input type="file">`, и это единственный контрол загрузки
+- **WHEN** `FileUpload` или `PromptInput` отрисован
+- **THEN** видимая зона — нативный `<label htmlFor>`, связанный с одним `<input type="file">` из общего `FileField`, и это единственный контрол загрузки
 - **AND** input доступен AT и получает фокус с клавиатуры, оставаясь визуально скрытым, а зона не несёт собственной роли, `tabIndex` и ручной эмуляции клавиатуры: нажатие, фокус и выбор файла идут через input
-- **AND** фокус-ринг рисуется на зоне через `:focus-visible` у соседнего input
+- **AND** фокус-ринг рисуется на зоне через `:focus-visible` у соседнего input, а `disabled` приглушает зону через соседний селектор
 - **AND** подпись, форматы и сообщение об ошибке связаны с input через `aria-labelledby`/`aria-describedby`, а `aria-invalid` отражает `error`
 
 ### Requirement: Время и тема на уровне приложения
@@ -659,6 +667,12 @@ The system SHALL provide exactly one `ColorPicker` that renders a radiogroup of 
 - **WHEN** выбран цвет вне палитры и фокус переходит стрелкой на пресет
 - **THEN** выбранный цвет остаётся единственным tab-стопом, порядок свотчей не меняется, а фокус переезжает на пресет
 
+#### Scenario: Невалидные пресеты и пустая палитра
+
+- **WHEN** в `colors` есть значения, которые не приводятся к HEX, или палитра пуста
+- **THEN** невалидные пресеты отбрасываются, при пустой палитре свотчи не рендерятся, а чёрный цвет не подставляется
+- **AND** выбранное значение, которое не парсится, не заменяется другим цветом или литералом: ни один свотч не отмечен
+
 ### Requirement: Выбор темы по основному цвету
 
 The system SHALL provide exactly one `ThemePicker` that reads themes from `useTheme`, shows each theme's primary color as a swatch resolved inside that theme's own `data-theme` scope, and switches the theme through `setTheme` without writing `data-theme`, `--tb-accent` or storage itself.
@@ -699,11 +713,11 @@ The system SHALL drive the desktop navigation submenu from a real `button` trigg
 #### Scenario: Открытие подменю
 
 - **WHEN** пользователь кликает или тапает по триггеру
-- **THEN** подменю переключается: первый клик открывает, повторный закрывает, а Enter и Space работают нативно через кнопку
+- **THEN** подменю открывается; повторный клик закрывает только подменю, открытое кликом, а клик сразу после наведения мышью оставляет его открытым
 
 #### Scenario: Наведение только мышью
 
-- **WHEN** указатель с `pointerType: 'mouse'` входит в пункт, а при пустом `pointerType` браузер сообщает `(hover: hover)`
+- **WHEN** указатель с `pointerType: 'mouse'` входит в пункт
 - **THEN** подменю открывается; при `pointerType: 'touch'` наведение его не открывает и открытие происходит только по тапу
 
 #### Scenario: Клавиатура
@@ -715,3 +729,27 @@ The system SHALL drive the desktop navigation submenu from a real `button` trigg
 
 - **WHEN** подменю открыто и пользователь нажимает `Escape`, кликает или фокусируется снаружи, либо уводит мышь из пункта, не держа в нём фокус
 - **THEN** подменю закрывается, а после `Escape` фокус возвращается на триггер
+
+#### Scenario: Ссылка на панель
+
+- **WHEN** подменю закрыто
+- **THEN** у триггера `aria-expanded="false"` и нет `aria-controls`, потому что панели в DOM нет; ссылка появляется одновременно с панелью
+
+### Requirement: Вкладки не подменяют активное значение
+
+The system SHALL keep `Tabs` active id as `string | undefined`, SHALL NOT auto-select the first item, and SHALL NOT replace a controlled `value` that is missing from `items`.
+
+#### Scenario: Контролируемое значение вне items
+
+- **WHEN** `value` передан, но такого `id` нет в `items`
+- **THEN** ни у одной вкладки нет `aria-selected="true"`, ни одна панель не видима, активный индекс равен `-1`, а чужой `id` в состояние не записывается
+
+#### Scenario: Клавиатура без выбора
+
+- **WHEN** активного id нет и фокус на списке вкладок
+- **THEN** `ArrowRight`/`ArrowDown` выбирают первую вкладку, `ArrowLeft`/`ArrowUp` — последнюю, `Home`/`End` — первую и последнюю
+
+#### Scenario: Неуправляемые вкладки
+
+- **WHEN** `Tabs` без `value` и `defaultValue`
+- **THEN** первая вкладка не выбирается сама: стартовое состояние пустое, а tablist остаётся достижимым с клавиатуры

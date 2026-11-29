@@ -57,3 +57,27 @@ The system SHALL expose an accessible name from `label`, then `aria-label`, then
 
 - **WHEN** передан `aria-label`
 - **THEN** он остаётся доступным именем, даже если placeholder короче или содержит подсказку
+
+### Requirement: Значение Select не подменяется
+
+The system SHALL keep the `Select` value as `string | undefined`, SHALL treat an absent value as the placeholder state, and SHALL NOT replace a controlled value that is missing from `options` with another value or write it back to the parent.
+
+#### Scenario: Опции пришли позже
+
+- **WHEN** `options` обновляются и выбранного значения пока нет в списке
+- **THEN** выбор сохраняется, `onChange` сам по себе не вызывается, а после появления опции то же значение снова отображается
+
+#### Scenario: Контролируемое значение вне options
+
+- **WHEN** `value` передан, но его нет в `options`
+- **THEN** ни одна опция не отмечена, показывается placeholder, и в родителя ничего не пишется
+
+#### Scenario: Пустой выбор
+
+- **WHEN** пользователь ничего не выбрал
+- **THEN** состояние — `undefined`, а не пустая строка; hidden input сериализует `''` только для формы
+
+#### Scenario: Закрытие списка
+
+- **WHEN** список открыт и пользователь нажимает `Escape` или кликает снаружи
+- **THEN** список закрывается; после `Escape` фокус возвращается на триггер, а после клика снаружи остаётся там, куда его перенёс браузер
