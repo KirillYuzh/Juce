@@ -11,11 +11,7 @@ import {
 describe('InlineCitationSource', () => {
   it('renders the description', () => {
     render(
-      <InlineCitationSource
-        url="https://go.dev/"
-        title="go.dev"
-        description="Документация по Go"
-      />
+      <InlineCitationSource url="https://go.dev/" title="go.dev" description="Документация по Go" />
     );
     expect(screen.getByText('Документация по Go')).toBeTruthy();
   });
@@ -36,6 +32,14 @@ describe('InlineCitationSource', () => {
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('/docs/go');
     expect(link.hasAttribute('target')).toBe(false);
+  });
+
+  it('opens an absolute url in a new tab and says so, without needing a missing prop', () => {
+    render(<InlineCitationSource url="https://example.com/doc" title="go.dev" />);
+    const link = screen.getByRole('link', { name: /go\.dev/ });
+    expect(link.getAttribute('href')).toBe('https://example.com/doc');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
   });
 
   it('закрывает карточку по Escape, когда фокус на внутренней кнопке', () => {

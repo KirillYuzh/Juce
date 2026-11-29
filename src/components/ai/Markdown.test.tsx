@@ -28,6 +28,7 @@ describe('Markdown', () => {
     const { container } = render(<Markdown>![схема](https://go.dev/logo.png)</Markdown>);
     const img = container.querySelector('img');
     expect(img?.getAttribute('src')).toBe('https://go.dev/logo.png');
+    expect(img?.getAttribute('alt')).toBe('схема');
     expect(img?.getAttribute('loading')).toBe('lazy');
     expect(img?.getAttribute('decoding')).toBe('async');
     expect(img?.getAttribute('referrerpolicy')).toBe('no-referrer');
@@ -35,6 +36,11 @@ describe('Markdown', () => {
 
   it('drops images with an unsafe source', () => {
     const { container } = render(<Markdown>![схема](javascript:alert(1))</Markdown>);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('drops images with a protocol-relative source', () => {
+    const { container } = render(<Markdown>![схема](//evil.example/logo.png)</Markdown>);
     expect(container.querySelector('img')).toBeNull();
   });
 

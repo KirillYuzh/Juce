@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Button } from './Button';
+import { Button, TextLink } from './Button';
 
 describe('Button', () => {
   it('делает недоступную ссылку некликабельной', () => {
@@ -28,14 +28,36 @@ describe('Button', () => {
         Открыть
       </Button>
     );
-    const label = screen.getByText('Открыть');
-    const link = label.closest('a');
 
-    expect(link).not.toBeNull();
-    expect(link?.getAttribute('href')).toBeNull();
-    expect(link?.getAttribute('aria-disabled')).toBe('true');
-    expect(fireEvent.click(label)).toBe(false);
+    expect(screen.queryByRole('link')).toBeNull();
+
+    const button = screen.getByRole('button', { name: 'Открыть' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.hasAttribute('disabled')).toBe(true);
+    expect(button.hasAttribute('tabindex')).toBe(false);
+
+    fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('не оставляет в tab-порядке TextLink с опасным href', () => {
+    render(
+      <TextLink href="javascript:alert(1)" id="safe-link" data-kind="cta" aria-label="Открыть">
+        Открыть
+      </TextLink>
+    );
+
+    expect(screen.queryByRole('link')).toBeNull();
+
+    const text = screen.getByText('Открыть');
+    expect(text.tagName).toBe('SPAN');
+    expect(text.hasAttribute('href')).toBe(false);
+    expect(text.hasAttribute('tabindex')).toBe(false);
+    expect(text.hasAttribute('aria-disabled')).toBe(false);
+    expect(text.getAttribute('id')).toBe('safe-link');
+    expect(text.getAttribute('data-kind')).toBe('cta');
+    expect(text.getAttribute('aria-label')).toBe('Открыть');
   });
 
   it('сохраняет относительную ссылку', () => {

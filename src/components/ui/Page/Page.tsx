@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './Page.module.css';
 import { Stack } from '../Layout';
 import { Heading, Text } from '../Typography';
-import type { LinkRenderer } from '../../../lib/link';
+import { linkProps, type LinkRenderer } from '../../../lib/link';
 import { cx } from '../../../lib/cx';
 
 export interface PageProps {
@@ -93,6 +93,9 @@ export function Breadcrumbs({
       <ol className={styles.crumbs}>
         {items.map((item, index) => {
           const current = index === items.length - 1;
+          const link = item.href
+            ? linkProps(item.href, { onClick: item.onClick ? () => item.onClick?.() : undefined })
+            : undefined;
           let content: ReactNode;
 
           if (current) {
@@ -101,20 +104,13 @@ export function Breadcrumbs({
                 {item.label}
               </span>
             );
-          } else if (item.href) {
-            const handleClick = item.onClick
-              ? (event: React.MouseEvent<HTMLAnchorElement>) => {
-                  event.preventDefault();
-                  item.onClick?.();
-                }
-              : undefined;
-
+          } else if (link) {
             content = LinkComponent ? (
-              <LinkComponent href={item.href} onClick={handleClick} className={styles.link}>
+              <LinkComponent {...link} className={styles.link}>
                 {item.label}
               </LinkComponent>
             ) : (
-              <a className={styles.link} href={item.href} onClick={handleClick}>
+              <a {...link} className={styles.link}>
                 {item.label}
               </a>
             );

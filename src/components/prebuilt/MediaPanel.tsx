@@ -3,7 +3,6 @@ import styles from './Prebuilt.module.css';
 import { Button } from '../ui/Button';
 import type { IconName } from '../ui/Icon';
 import { Card, CardBody, CardDescription, CardMedia, CardTitle } from '../ui/Card';
-import { safeHref } from '../../lib/url';
 
 export interface MediaPanelLink {
   label: string;
@@ -31,7 +30,7 @@ export function MediaPanel({ title, text, media, mediaWidth, links, className }:
             {links.map((link, index) => (
               <Button
                 key={`${link.href}-${link.label}-${index}`}
-                href={safeHref(link.href)}
+                href={link.href}
                 iconLeft={link.icon}
               >
                 {link.label}

@@ -62,7 +62,14 @@ export function Button({
 
   if (href) {
     const destination = safeHref(href);
-    const blocked = unavailable || destination === undefined;
+    if (destination === undefined) {
+      return (
+        <button {...rest} ref={ref} className={classes} type="button" disabled>
+          {content}
+        </button>
+      );
+    }
+
     const anchorRest = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
     return (
       <a
@@ -70,10 +77,10 @@ export function Button({
         ref={ref as React.Ref<HTMLAnchorElement>}
         className={classes}
         href={destination}
-        aria-disabled={blocked || undefined}
-        tabIndex={blocked ? -1 : anchorRest.tabIndex}
+        aria-disabled={unavailable || undefined}
+        tabIndex={unavailable ? -1 : anchorRest.tabIndex}
         onClick={(event) => {
-          if (blocked) {
+          if (unavailable) {
             event.preventDefault();
             return;
           }
@@ -132,15 +139,41 @@ export interface TextLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
   children: ReactNode;
 }
 
+const ANCHOR_ONLY_PROPS = new Set([
+  'href',
+  'target',
+  'rel',
+  'download',
+  'ping',
+  'referrerPolicy',
+  'hrefLang',
+  'type',
+  'onClick',
+]);
+
+function withoutAnchorProps(
+  props: React.AnchorHTMLAttributes<HTMLAnchorElement>
+): React.HTMLAttributes<HTMLSpanElement> {
+  return Object.fromEntries(
+    Object.entries(props).filter(([key]) => !ANCHOR_ONLY_PROPS.has(key))
+  ) as React.HTMLAttributes<HTMLSpanElement>;
+}
+
 export function TextLink({ arrow, children, className, href, ...rest }: TextLinkProps) {
+  const classes = cx(styles.link, arrow && styles.linkArrow, className);
   const destination = href === undefined ? undefined : safeHref(href);
+
+  if (href !== undefined && destination === undefined) {
+    return (
+      <span className={classes} {...withoutAnchorProps(rest)}>
+        {children}
+        {arrow && <Icon name="arrowRight" size={16} />}
+      </span>
+    );
+  }
+
   return (
-    <a
-      className={cx(styles.link, arrow && styles.linkArrow, className)}
-      href={destination}
-      aria-disabled={href !== undefined && destination === undefined ? true : undefined}
-      {...rest}
-    >
+    <a className={classes} href={destination} {...rest}>
       {children}
       {arrow && <Icon name="arrowRight" size={16} />}
     </a>

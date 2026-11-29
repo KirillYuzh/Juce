@@ -46,6 +46,38 @@ describe('Sources', () => {
     expect(link.hasAttribute('target')).toBe(false);
   });
 
+  it('treats an absolute http(s) href as external by the data, not by a missing prop', () => {
+    render(
+      <Sources
+        defaultOpen
+        sources={[{ url: 'https://go.dev/', title: 'go.dev', href: 'https://example.com/doc' }]}
+      />
+    );
+    const link = screen.getByRole('link', { name: /go\.dev/ });
+    expect(link.getAttribute('href')).toBe('https://example.com/doc');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+  });
+
+  it('opens an absolute url in a new tab and says so', () => {
+    render(<Sources defaultOpen sources={[{ url: 'https://go.dev/', title: 'go.dev' }]} />);
+    const link = screen.getByRole('link', { name: /go\.dev/ });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+    expect(link.textContent).toContain('(открывается в новой вкладке)');
+  });
+
+  it('does not announce a new tab for the onOpen button', () => {
+    render(
+      <Sources
+        defaultOpen
+        sources={[{ url: 'https://go.dev/', title: 'go.dev', onOpen: vi.fn() }]}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'go.dev' });
+    expect(button.textContent).not.toContain('(открывается в новой вкладке)');
+  });
+
   it('drops an unsafe explicit href and keeps the plain text', () => {
     render(
       <Sources

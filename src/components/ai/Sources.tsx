@@ -10,8 +10,8 @@ import {
   TraceTitle,
 } from './Trace';
 import { Icon } from '../ui/Icon';
-import { hostOf, safeHref } from '../../lib/url';
-import type { LinkRenderer } from '../../lib/link';
+import { hostOf } from '../../lib/url';
+import { linkProps, type LinkRenderer } from '../../lib/link';
 
 export interface SourceItem {
   url: string;
@@ -68,13 +68,13 @@ export function Sources({
         <TraceCollapsibleContent>
           <Trace>
             {unique.map((source) => {
-              const target = safeHref(source.href ?? source.url);
               const onOpen = source.onOpen;
-              const external = source.href === undefined && onOpen === undefined;
+              const link = onOpen ? undefined : linkProps(source.href ?? source.url);
+              const opensInNewTab = link?.target === '_blank';
               const label = (
                 <>
                   {source.title ?? hostOf(source.url)}
-                  {external && target && (
+                  {opensInNewTab && (
                     <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>
                   )}
                 </>
@@ -88,24 +88,14 @@ export function Sources({
                       <button type="button" className={styles.link} onClick={() => onOpen(source)}>
                         {label}
                       </button>
-                    ) : !target ? (
+                    ) : !link ? (
                       <span className={styles.link}>{label}</span>
                     ) : Link ? (
-                      <Link
-                        className={styles.link}
-                        href={target}
-                        target={external ? '_blank' : undefined}
-                        rel={external ? 'noreferrer noopener' : undefined}
-                      >
+                      <Link {...link} className={styles.link}>
                         {label}
                       </Link>
                     ) : (
-                      <a
-                        className={styles.link}
-                        href={target}
-                        target={external ? '_blank' : undefined}
-                        rel={external ? 'noreferrer noopener' : undefined}
-                      >
+                      <a {...link} className={styles.link}>
                         {label}
                       </a>
                     )}
@@ -113,7 +103,7 @@ export function Sources({
                       <span className={styles.description}>{source.description}</span>
                     )}
                   </span>
-                  {external && target && (
+                  {opensInNewTab && (
                     <TraceIcon className={styles.external}>
                       <Icon name="arrowUpRight" size={14} />
                     </TraceIcon>

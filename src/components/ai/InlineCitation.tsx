@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import styles from './InlineCitation.module.css';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../ui/HoverCard';
 import { cx } from '../../lib/cx';
-import { hostOf, safeHref } from '../../lib/url';
-import type { LinkRenderer } from '../../lib/link';
+import { hostOf } from '../../lib/url';
+import { linkProps, type LinkRenderer } from '../../lib/link';
 
 export interface CitationSource {
   url: string;
@@ -88,17 +88,15 @@ export function InlineCitationSource({
   linkComponent: Link,
 }: InlineCitationSourceProps) {
   const source: CitationSource = { url, title, host, description, icon, href, onOpen };
-  const target = safeHref(href ?? url);
-  const external = href === undefined && onOpen === undefined;
+  const link = onOpen ? undefined : linkProps(href ?? url);
+  const opensInNewTab = link?.target === '_blank';
   const label = title ?? sourceHost({ url, host });
 
   const content = (
     <>
       {icon !== undefined && <span className={styles.sourceIcon}>{icon}</span>}
       {label}
-      {external && target && (
-        <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>
-      )}
+      {opensInNewTab && <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>}
     </>
   );
 
@@ -108,24 +106,14 @@ export function InlineCitationSource({
         <button type="button" className={styles.sourceLink} onClick={() => onOpen(source)}>
           {content}
         </button>
-      ) : !target ? (
+      ) : !link ? (
         <span className={styles.sourceLink}>{content}</span>
       ) : Link ? (
-        <Link
-          className={styles.sourceLink}
-          href={target}
-          target={external ? '_blank' : undefined}
-          rel={external ? 'noreferrer noopener' : undefined}
-        >
+        <Link {...link} className={styles.sourceLink}>
           {content}
         </Link>
       ) : (
-        <a
-          className={styles.sourceLink}
-          href={target}
-          target={external ? '_blank' : undefined}
-          rel={external ? 'noreferrer noopener' : undefined}
-        >
+        <a {...link} className={styles.sourceLink}>
           {content}
         </a>
       )}
