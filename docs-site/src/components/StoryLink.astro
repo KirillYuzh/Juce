@@ -6,6 +6,9 @@ interface Props {
 }
 
 const { id } = Astro.props;
+const href = storyUrl(id);
 ---
 
-<a href={storyUrl(id)}><slot /></a>
+<a href={href} class="story-link" title={`Storybook: ${id}`} target="_blank" rel="noreferrer">
+  <slot />
+</a>

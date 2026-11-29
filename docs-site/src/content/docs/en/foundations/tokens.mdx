@@ -1,17 +1,15 @@
 ---
 title: Tokens
-description: Token groups, scales, and the rules enforced by lint:css.
+description: Colour roles and the spacing, radius, type and motion scales.
 ---
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-Tokens are the only source of colour, spacing, radius, type and motion. A component never
-writes a literal: it asks for a `--tb-*` role, so themes and structural settings change without
-touching the component.
+A component takes colour, spacing, radius, type and motion from `--tb-*` roles. Literals in CSS are banned, so a theme or a structural change lands without touching components.
 
 ## Colour and roles
 
-Neutrals are declared once through `light-dark()` and carry no hue. A theme sets accents only.
+Neutrals are declared once through `light-dark()` and carry no hue; a theme sets accents.
 
 | Role                                                           | Purpose                            |
 | -------------------------------------------------------------- | ---------------------------------- |
@@ -22,17 +20,13 @@ Neutrals are declared once through `light-dark()` and carry no hue. A theme sets
 | `--tb-primary`                                                 | main accent (button, active state) |
 | `--tb-accent`, `--tb-accent-soft`, `--tb-accent-text`          | semantic accent and its backing    |
 
-Roles are not named after colours (`--tb-blue`): the name describes the purpose, and the value
-comes from the theme. Full set: <StoryLink id="foundations-tokens--colors">Colors</StoryLink>.
+A role name describes a purpose, and the value comes from the theme, so `--tb-blue` never exists. Full set in Storybook: <StoryLink id="foundations-tokens--colors">Colors</StoryLink>.
 
 ## Spacing
 
-The `--tb-space-*` scale is a multiple of 4px: `--tb-space-1: 4px`, `2: 8px`, `3: 12px`,
-`4: 16px`, `5: 20px`, `6: 24px`, `8: 32px`, `10: 40px`, `12: 48px`, `16: 64px`, `20: 80px`,
-`24: 96px`, `32: 128px`. The key is a multiplier, not a pixel count.
+The `--tb-space-*` scale is a multiple of 4px: `--tb-space-1: 4px`, `2: 8px`, `3: 12px`, `4: 16px`, `5: 20px`, `6: 24px`, `8: 32px`, `10: 40px`, `12: 48px`, `16: 64px`, `20: 80px`, `24: 96px`, `32: 128px`. The key is a multiplier.
 
-`gap`, `padding` and `margin` come only from this scale. A literal in a component fails
-`npm run lint:css`. Live set: <StoryLink id="foundations-tokens--spacing">Spacing</StoryLink>.
+`gap`, `padding` and `margin` come only from this scale; a literal fails `npm run lint:css`. Live set in Storybook: <StoryLink id="foundations-tokens--spacing">Spacing</StoryLink>.
 
 ## Radii
 
@@ -47,25 +41,19 @@ The scale and roles live in `src/styles/structure.css`; shape does not depend on
 | `--tb-radius-l`    | 24px  |
 | `--tb-radius-pill` | 999px |
 
-Roles: `--tb-radius-control` (= `s`), `--tb-radius-surface` (= `l`), `--tb-radius-popover`
-(= `m`), `--tb-radius-chip` and `--tb-radius-switch` (= `pill`), `--tb-radius-avatar`
-(= `--tb-radius-circle`, 50%).
+Roles: `--tb-radius-control` (= `s`), `--tb-radius-surface` (= `l`), `--tb-radius-popover` (= `m`), `--tb-radius-chip` and `--tb-radius-switch` (= `pill`), `--tb-radius-avatar` (= `--tb-radius-circle`, 50%).
 
-The `radius` prop accepts only `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`; numbers are
-rejected. `radius="inset"` is the parent radius minus its padding, clamped at zero:
+The `radius` prop accepts only `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, never a number. `radius="inset"` is the parent radius minus its padding, clamped at zero:
 
 ```
 max(0px, calc(var(--tb-radius-parent, var(--tb-radius-fallback, var(--tb-radius-m))) - var(--tb-radius-parent-padding, 0px)))
 ```
 
-The parent sets `--tb-radius-parent` and `--tb-radius-parent-padding`; the component supplies
-the `--tb-radius-fallback`. Do not repeat this arithmetic by hand: use `radiusStyle` from
-`lib/radius`.
+The parent sets `--tb-radius-parent` and `--tb-radius-parent-padding`, the component supplies `--tb-radius-fallback`. `radiusStyle` from `lib/radius` does the arithmetic.
 
 ## Typography
 
-Families: `--tb-font-heading` and `--tb-font-text` (Manrope), `--tb-font-quote` (Linux
-Libertine), `--tb-font-mono` (JetBrains Mono). Size and leading scale:
+Families: `--tb-font-heading` and `--tb-font-text` (Manrope), `--tb-font-quote` (Linux Libertine), `--tb-font-mono` (JetBrains Mono).
 
 | Token                                     | Size / line |
 | ----------------------------------------- | ----------- |
@@ -75,29 +63,25 @@ Libertine), `--tb-font-mono` (JetBrains Mono). Size and leading scale:
 | `--tb-type-size-l` / `--tb-type-line-l`   | 17 / 24px   |
 | `--tb-type-size-xl` / `--tb-type-line-xl` | 20 / 28px   |
 
-Both `Text` and form fields use the scale. Example:
-
-<StoryLink id="foundations-tokens--typography">Typography</StoryLink>, icons:
-<StoryLink id="foundations-tokens--icons">Icons</StoryLink>.
+`Text` and form fields both use the scale. Examples in Storybook: <StoryLink id="foundations-tokens--typography">Typography</StoryLink>, <StoryLink id="foundations-tokens--icons">Icons</StoryLink>.
 
 ## Motion
 
-Durations: `--tb-duration-fast` (120ms), `--tb-duration-base` (180ms), `--tb-duration-slow`
-(280ms). Curves: `--tb-ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`) and `--tb-ease-out`.
-Separate tokens hold service cycles: `spin`, `blink`, `shimmer`, `ambient`, `ambient-slow`.
+Durations: `--tb-duration-fast` (120ms), `--tb-duration-base` (180ms), `--tb-duration-slow` (280ms). Curves: `--tb-ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`) and `--tb-ease-out`. Service cycles have their own tokens: `spin`, `blink`, `shimmer`, `ambient`, `ambient-slow`.
 
-## What lint:css enforces
+## Bad practices
 
-- colour, spacing and radii come only from tokens; literals are rejected;
-- `:hover` is declared only inside `@media (hover: hover)`;
-- a component never branches on the theme name;
-- `transition` uses motion tokens, lists properties explicitly, and never uses `all`;
-- `prefers-reduced-motion` is declared once, in `src/styles/motion.css`;
-- vendor CSS under `src/patterns/using-other-libs` is exempt from kit rules.
+`npm run lint:css` catches all of these.
 
-## Debt ratchet
+- Write a colour literal, such as `#1f6feb`. The colour comes from a `--tb-*` role.
+- Style a component by theme name: `[data-theme='ocean'] .card`. A theme changes only the `--tb-*` roles.
+- Set spacing or a radius as a number. Take the value from the `--tb-space-*` or `--tb-radius-*` scale.
+- Declare `:hover` outside `@media (hover: hover)`. The linter accepts only that form.
+- Write `transition: all` or a duration without a token. List the property and take the time from `--tb-duration-*`.
+- Add a local `@media (prefers-reduced-motion: reduce)` in a CSS module. That rule lives in `src/styles/motion.css`.
 
-Spacing literals already present in the code are pinned in `tools/css-token-baseline.json`.
-The check fails on a new literal, and the baseline can only move down:
-`node scripts/check-css.mjs --write-baseline`. Growing the debt is a deliberate decision and
-requires an explicit `--force`.
+Vendor CSS under `src/patterns/using-other-libs` is exempt from the kit rules.
+
+## Spacing debt
+
+Spacing literals already in the code are pinned in `tools/css-token-baseline.json`. A new literal fails the linter, so the baseline only moves down: `node scripts/check-css.mjs --write-baseline` rewrites it when the debt did not grow. Growth needs an explicit `--force`.

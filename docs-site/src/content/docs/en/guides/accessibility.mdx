@@ -1,80 +1,77 @@
 ---
 title: Accessibility
-description: Focus, layers, forms, keyboard, motion and contrast in the kit.
+description: Focus, layers, forms, keyboard, motion and contrast.
 ---
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-Accessibility in the kit is part of a component's contract, not an example setting. This page lists what is already provided, where the boundary lies and how to verify it. The group catalog is on the [Components](/en/components/) page.
+Kit components already carry roles, accessible names and keyboard behaviour. Below is what each component does on its own and what to keep when you wrap it. The group catalog is on [Components](/en/components/).
 
 ## Focus
 
-The focus ring is declared once as `--tb-focus-ring: 2px solid var(--tb-text-link)` in `src/styles/structure.css`. Components draw it in `:focus-visible` through `outline: var(--tb-focus-ring)` and `outline-offset`, not on a mouse click.
+The focus ring is declared once: `--tb-focus-ring: 2px solid var(--tb-text-link)` in `src/styles/structure.css`. Components draw it in `:focus-visible` through `outline` and `outline-offset`.
 
-- Never remove `outline` without a replacement: a visible focus indicator is the only way to traverse the interface by keyboard.
-- In high-contrast mode (`forced-colors: active`) `src/styles/global.css` swaps the ring for `2px solid CanvasText`, so focus does not disappear together with the theme colour.
-- If an element is interactive, it has a semantic role, an accessible name and a focus state — regardless of how it looks in an example.
-- An icon-only `IconButton` requires `label`: it becomes `aria-label`, because the button has no visible text.
+Under `forced-colors: active`, `src/styles/global.css` swaps the ring for `2px solid CanvasText`, otherwise focus disappears with the theme colour.
+
+An interactive element gets a role, an accessible name and a visible focus state. `IconButton` needs `label`, which becomes `aria-label`.
 
 ## Dialogs and layers
 
-- `Dialog` and `AlertDialog` are built on the native `<dialog>` with `showModal()`, so the browser provides the focus trap and focus return. When closed, focus returns to the element that was active before opening.
-- `DialogContent` sets `aria-modal="true"` and links the title and description through `aria-labelledby`/`aria-describedby`.
-- `Escape` is handled by the native `cancel` event and closes the dialog only when `closable`. `AlertDialog` sets `role="alertdialog"` and `closable={false}`: it closes by buttons, not by an accidental key press.
-- On mobile, `Sidebar` is also a native `<dialog>` with `aria-modal`, so the overlay behaves as a modal layer.
-- `Popover` and `HoverCard` do not pretend to be modal: they have `role="dialog"` but no `aria-modal` and no focus trap. They are popovers, not windows.
-- `Toast` moves its host into the topmost modal layer via `lib/modal-layer`: if a dialog is open, the toast appears above it, otherwise it stays in `body`. Errors get `role="alert"`, other tones get `role="status"`.
+- `Dialog` and `AlertDialog` run on native `<dialog>` with `showModal()`, so the browser provides the focus trap and returns focus to the previous element.
+- `DialogContent` sets `aria-modal="true"` and links title and description through `aria-labelledby` and `aria-describedby`.
+- `Escape` goes through the native `cancel` event and closes the dialog only when `closable`. `AlertDialog` has `role="alertdialog"` and `closable={false}`, so its buttons close it.
+- `Sidebar` on mobile is also a native `<dialog>` with `aria-modal`.
+- `Popover` and `HoverCard` have `role="dialog"` without `aria-modal` and without a focus trap; they are popovers.
+- `Toast` moves to the top modal layer through `lib/modal-layer`, so it sits above an open dialog. Errors get `role="alert"`, other tones `role="status"`.
 
-<StoryLink id="primitives-dialog--default">Dialog</StoryLink> ·
+Examples in Storybook: <StoryLink id="primitives-dialog--default">Dialog</StoryLink> ·
+
 <StoryLink id="primitives-alert-dialog--default">AlertDialog</StoryLink> ·
 <StoryLink id="primitives-sidebar--default">Sidebar</StoryLink>
 
 ## Forms
 
 - The visible label is `placeholder` or `label`. The accessible name comes from `label`, then `aria-label`, then `placeholder`.
-- Hint and error are linked to the field through `aria-describedby`. When there is an error, the reference points to its text, otherwise to the hint.
-- The error is announced with `role="alert"`, and the field gets `aria-invalid`.
-- The required-field asterisk is decorative: it is marked `aria-hidden="true"`, while the `required` attribute itself conveys the requirement. `requiredMark={false}` removes the asterisk without dropping the requirement.
-- `Select` does not replace a controlled value that is not yet in `options` and never writes back to the parent on its own.
-- After `Escape` in `Select`, focus returns to the trigger; after an outside click it stays where the browser put it.
-- `Select` is exposed as a combobox: `aria-expanded`, `aria-controls`, a `role="listbox"` list and `role="option"` options; arrows and `Home`/`End` work inside the list.
-- `Checkbox`, `Radio` and `Switch` stay native `input`s; the visual layer is decorative and hidden from screen readers.
+- The asterisk is hidden with `aria-hidden="true"`. The `required` attribute conveys the requirement, and `requiredMark={false}` drops the asterisk.
+- Hint and error are linked through `aria-describedby`: the error when there is one, the hint otherwise.
+- The error gets `role="alert"`, the field gets `aria-invalid`.
+- `Select` does not replace a controlled value that is missing from `options`, and never writes to the parent on its own.
+- After `Escape` in `Select`, focus returns to the trigger. An outside click leaves focus where the browser put it.
+- `Select` is a combobox: `aria-expanded`, `aria-controls`, `role="listbox"`, `role="option"`, with arrows and `Home`/`End` inside the list.
+- `Checkbox`, `Radio` and `Switch` stay native `input`; the visual layer is hidden from screen readers.
 
-<StoryLink id="primitives-forms--whole-form">Whole form</StoryLink>
+Example in Storybook: <StoryLink id="primitives-forms--whole-form">Whole form</StoryLink>
 
 ## Keyboard
 
-- `Table` switches to grid mode when there is a row click or selection. Rows then get a roving `tabIndex`: `0` on the active row, `-1` on the rest. `aria-selected` appears only when selection is enabled.
-- Arrow keys, `Home` and `End` are handled by `lib/use-roving-focus.ts`, which is also used by `Tabs` with `role="tablist"` and `aria-selected` on the selected tab.
-- In navigation, the current item is marked with `aria-current="page"` — for example, the last `Breadcrumbs` item.
-- Tab order follows the document: components do not intercept `Tab` and add no traps of their own, except modal layers.
+- `Table` switches to grid mode on a row click or selection: roving `tabIndex` (`0` on the active row, `-1` on the rest), `aria-selected` only with selection.
+- `lib/use-roving-focus.ts` handles arrows, `Home` and `End`. `Tabs` uses it together with `role="tablist"` and `aria-selected` on the selected tab.
+- The current navigation item is marked with `aria-current="page"`, for example the last `Breadcrumbs`.
+- Tab order follows the document: `Tab` is not intercepted, except in modal layers.
 
-<StoryLink id="primitives-table--default">Table</StoryLink>
+Example in Storybook: <StoryLink id="primitives-table--default">Table</StoryLink>
 
 ## States
 
-`StateMessage` announces itself: an error gets `role="alert"`, other tones get `role="status"`. A screen reader learns about the change without moving focus. If the state changes after a user action, do not duplicate the announcement with your own `aria-live`.
+`StateMessage` announces errors through `role="alert"` and other tones through `role="status"`, so a screen reader learns about the change without moving focus.
 
 ## Motion
 
-The guard is declared in one place — `src/styles/motion.css`. Under `prefers-reduced-motion: reduce`, the `--tb-duration-*` tokens collapse to `0.01ms`, decorative animations are disabled, and indicators with the `tb-motion-essential` class keep spinning because they convey state.
-
-Do not declare `@media (prefers-reduced-motion: reduce)` in a component's CSS module: `npm run lint:css` fails and points to `motion.css`. A local copy means part of the interface will miss the guard.
-
-`transition: all` is forbidden too: properties are listed explicitly, otherwise the transition touches things it should not.
+Under `prefers-reduced-motion: reduce`, `src/styles/motion.css` collapses `--tb-duration-*` to `0.01ms` and disables decorative animations. `tb-motion-essential` indicators keep spinning because the motion conveys state.
 
 ## Contrast
 
-The token test `src/styles/contrast.test.ts` reads `tokens.css`, `structure.css` and `themes-presets.css` and checks every theme:
+`src/styles/contrast.test.ts` reads `tokens.css`, `structure.css` and `themes-presets.css` and runs them across every theme. Text on `--tb-bg`, `--tb-surface` and `--tb-bg-secondary` stays at 4.5:1 or above, `--tb-border-control` on surfaces at 3:1 or above, and accents keep contrast with the text on them. Neutrals are declared once and stay achromatic, so the accent does not spread over surfaces.
 
-- text on surfaces — at least 4.5:1;
-- control borders — at least 3:1;
-- accents — together with the text on them.
+## Bad practices
 
-Neutrals are declared once and do not depend on the theme; a theme changes accents only. The 60-30-10 rule rests on the same test: neutrals are checked for being achromatic, so accent stays accent instead of spreading across surfaces.
+- Remove `outline` without a replacement. Keyboard traversal depends on the focus ring.
+- Add your own `aria-live` next to `StateMessage`. It already announces the change.
+- Declare a local `@media (prefers-reduced-motion: reduce)` in a CSS module. `npm run lint:css` points to `src/styles/motion.css`.
+- Write `transition: all`. List the properties.
 
-## How to verify
+## Tools
 
-- `npm run test` — component unit tests and the token contrast test.
-- Storybook (`npm run storybook`) with `@storybook/addon-a11y` — the accessibility panel on every story.
-- `npm run test:bombadil` — property-based chat test against a live Storybook; requires a browser.
+- `npm run test` runs the component unit tests and the token contrast test.
+- Storybook (`npm run storybook`) with `@storybook/addon-a11y` shows the accessibility panel on every story.
+- `npm run test:bombadil` runs a property-based chat test in Storybook and needs a browser.

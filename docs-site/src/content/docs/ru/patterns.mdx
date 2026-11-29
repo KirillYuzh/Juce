@@ -5,79 +5,55 @@ description: Примеры композиции из примитивов и п
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-## Что такое Patterns
+`src/patterns` показывает, как собрать экран из кита и как подключить чужую библиотеку. В пакет эта папка не входит: сборка типов начинается с `src/index.ts`.
 
-`Patterns` — примеры того, как собрать экран или подключить чужую библиотеку. Это не публичный API: папка `src/patterns` лежит рядом с компонентами, но не входит в граф пакета. Сборка типов начинается с `src/index.ts`, а паттерны оттуда не экспортируются, поэтому в пакет они не уезжают.
-
-У раздела два смысла, третий не появляется:
-
-- `Prebuilt/Layout` — готовые компоновки из компонентов кита;
-- `Prebuilt/Using other libs` — сторонние библиотеки, вызванные напрямую.
-
-Отдельный показ одного компонента живёт в его истории, а не в паттернах. Паттерн не заменяет компонент: он показывает сочетание.
+Раздел из двух частей: `Prebuilt/Layout` и `Prebuilt/Using other libs`. Одиночный компонент живёт в своей истории Storybook.
 
 ## Layout
 
-`Prebuilt/Layout` собирает экраны из примитивов: полей, кнопок, карточек, таблиц и навигации. Здесь видно, как элементы ведут себя вместе, — это и есть причина существования паттернов.
+`Prebuilt/Layout` собирает экраны из полей, кнопок, карточек, таблиц и навигации и показывает, как элементы ведут себя рядом.
 
-- **Форма** — сетка полей с подписями, обязательными полями и действиями. Показывает контракт `placeholder`/`label` в контексте.
-- **Настройки** — секции с переключателями, выборами и сохранением; проверка плотности и ритма.
-- **Фильтры поиска** — панель условий рядом с результатами.
-- **Пустое состояние** — иконка, заголовок, текст и действия «Сбросить фильтры»/«Новая задача» там, где данных нет.
+- Форма: сетка полей с подписями, обязательными полями и действиями, контракт `placeholder`/`label` в контексте.
+- Настройки: секции с переключателями, выборами и сохранением.
+- Фильтры поиска: панель условий рядом с результатами.
+- Пустое состояние: иконка, заголовок, текст и действия «Сбросить фильтры»/«Новая задача» там, где данных нет.
 
-<StoryLink id="prebuilt-layout--form">Форма</StoryLink> ·
-<StoryLink id="prebuilt-layout--settings">Настройки</StoryLink> ·
-<StoryLink id="prebuilt-layout--empty-state">Пустое состояние</StoryLink>
+Примеры в Storybook: <StoryLink id="prebuilt-layout--form">Форма</StoryLink>, <StoryLink id="prebuilt-layout--settings">Настройки</StoryLink>, <StoryLink id="prebuilt-layout--empty-state">Пустое состояние</StoryLink>.
 
 ## Сторонние библиотеки
 
-Правило одно: библиотека вызывается напрямую в примере, без обёртки и без адаптера. Если компоненту нужны наши отступы, радиусы или соседство с нашими элементами, пример передаёт их пропсами и значениями `--tb-*` на месте. Обёртка над чужой библиотекой — нарушение контракта: она превращает пример в непубличный API и прячет настройку.
+Библиотеку вызывают напрямую, без обёртки и адаптера. Наши отступы, радиусы и соседство передаются пропсами и значениями `--tb-*` на месте: обёртка превратила бы пример в непубличный API.
 
 ### react-bits
 
-Фоны (`HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`) и компоненты (`TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor`) лежат вендорными исходниками рядом и вызываются напрямую.
+Фоны (`HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`) и компоненты (`TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor`) лежат рядом вендорными исходниками и вызываются напрямую.
 
-- Canvas и WebGL не понимают `var()`, а часть библиотек разбирает цвет через `fillStyle` и молча игнорирует `oklch`. Поэтому роли темы читает `getComputedStyle` и приводит их к hex; для этого есть хук `lib/use-theme-tokens.ts`.
-- Поверх фона и под контентом лежит скрим из `--tb-bg`, иначе текст нечитаем. Без скрима показан только `SideRays`, где лучи уходят от текста.
-- `AeroShards` рисует через WebGPU (`vgpu`, devDependency). Там, где WebGPU нет, `onError` убирает фон, и сцену держит подложка `--tb-bg`.
-- Компоненты react-bits применяются к нашим компонентам, а не заменяют их: `PixelCard` стоит в `media` у `DetailCard`, `ProfileCard` — поверх нашей карточки, `SwipeRow` — с нашим контентом.
+- Canvas и WebGL не понимают `var()`, часть библиотек игнорирует `oklch` через `fillStyle`. Роли темы читает `getComputedStyle` и приводит к hex, за это отвечает хук `lib/use-theme-tokens.ts`.
+- Поверх фона и под контентом лежит скрим из `--tb-bg`, иначе текст нечитаем. Скрим пропускает только `SideRays`, где лучи уходят от текста.
+- `AeroShards` рисует через WebGPU (`vgpu`, devDependency). Без WebGPU `onError` убирает фон, сцену держит подложка `--tb-bg`.
+- Компоненты react-bits ставят на наши: `PixelCard` в `media` у `DetailCard`, `ProfileCard` поверх нашей карточки, `SwipeRow` с нашим контентом.
 
-<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">
-  Галерея фонов
-</StoryLink>
-·
-<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">
-  SideRays
-</StoryLink>
-·
-<StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">
-  ProfileCard
-</StoryLink>
-·
-<StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">
-  SpecularButton
-</StoryLink>
-·
-<StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">
-  TargetCursor
-</StoryLink>
+Примеры в Storybook: <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Галерея фонов</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">SideRays</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">ProfileCard</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">SpecularButton</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">TargetCursor</StoryLink>.
 
 ### Графы
 
-AntV X6, JointJS и React Flow подключены примерами в `src/patterns/using-other-libs/{antv,jointjs,reactflow}`. Библиотеки вызываются напрямую, без обёрток.
+AntV X6, JointJS и React Flow подключены примерами в `src/patterns/using-other-libs/{antv,jointjs,reactflow}`, без обёрток.
 
-- SVG-атрибуты не понимают `var()`, поэтому цвета, шрифты и радиусы читаются через `getComputedStyle` от контейнера.
-- Тема контейнера задаётся через `data-theme`; при её смене граф пересоздаётся с новыми значениями.
-- Литеральный цвет в атрибутах графа — та же ошибка, что литерал в CSS: он не переживёт смену темы.
+- SVG-атрибуты не понимают `var()`. Цвета, шрифты и радиусы читает `getComputedStyle` от контейнера.
+- Тему контейнера задаёт `data-theme`. При смене темы граф пересоздаётся с новыми значениями.
+- Литеральный цвет в атрибутах графа не переживёт смену темы.
 
-<StoryLink id="prebuilt-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink> ·
-<StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink> ·
-<StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>
+Примеры в Storybook: <StoryLink id="prebuilt-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink>, <StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink>, <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>.
 
-## Лицензии
+## Лицензии и границы
 
-react-bits распространяется под MIT + Commons Clause. Поэтому его код живёт только в примерах: мы не публикуем его в пакете и не выдаём за часть API кита. Правообладатель, лицензия и файл с полным текстом перечислены в `THIRD-PARTY-NOTICES.md`.
+react-bits под MIT + Commons Clause, поэтому его код живёт только в примерах. В API кита он не входит. Правообладатель, лицензия и полный текст в `THIRD-PARTY-NOTICES.md`.
 
-## Границы
+`no-restricted-imports` валит `@antv/*` и `@joint/*` вне `src/patterns/using-other-libs`. В продукте библиотеку подключают примером в паттернах.
 
-Сторонней библиотеке не место в `components/**`: `no-restricted-imports` уже валит импорт `@antv/*` и `@joint/*` вне `src/patterns/using-other-libs`. Если библиотека нужна в продукте, её подключают так же — примером в паттернах, а не новой обёрткой в ките.
+## Плохие практики
+
+- Оборачивать стороннюю библиотеку в компонент кита. Пример вызывает библиотеку напрямую и передаёт `--tb-*` на месте.
+- Отдавать `var()` в canvas. Canvas и WebGL не понимают `var()`, цвет нужен готовым hex из `use-theme-tokens`.
+- Писать цвет атрибутом графа литералом. Цвет читает `getComputedStyle` от контейнера.
+- Импортировать `@antv/*` или `@joint/*` вне `src/patterns/using-other-libs`. Правило `no-restricted-imports` завалит сборку.

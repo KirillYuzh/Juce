@@ -1,6 +1,6 @@
 ---
 title: Juce
-description: 'The juce-ui React UI kit: primitives, AI patterns, blocks and pages. Documentation for installation, layers, tokens and themes.'
+description: 'The juce-ui React UI kit: primitives, AI patterns, blocks and pages.'
 template: splash
 hero:
   title: Juce
@@ -8,38 +8,36 @@ hero:
 
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Juce is a React UI kit written in TypeScript. The `juce-ui` package ships primitives, AI patterns, blocks and pages; the components target React 19 and work inside the application as well as in a separate project.
-
-The kit is built for teams delivering React product interfaces: it defines shared tokens, a theme contract and ready-made elements, so a screen is assembled from existing parts instead of starting from scratch.
+Juce is a React UI kit in TypeScript for React 19. `juce-ui` ships primitives, AI patterns, blocks and pages, and works inside an application or a separate project.
 
 ## What the kit contains
 
-- **Primitives** (`components/ui`): buttons, cards, fields, navigation, dialogs, tables, sidebar.
-- **AI patterns** (`components/ai`): `Chat`, `PromptInput`, `Message`, `Reasoning`, `Sources`, `Markdown`.
-- **Blocks** (`components/blocks`): `Header` and `Footer`.
-- **Pages** — ready-made screens in Storybook, under `Templates/Pages`.
+- `components/ui`: buttons, cards, fields, navigation, dialogs, tables, sidebar.
+- `components/ai`: `Chat`, `PromptInput`, `Message`, `Reasoning`, `Sources`, `Markdown`.
+- `components/blocks`: `Header` and `Footer`.
+- Ready-made screens in Storybook, under `Templates/Pages`.
 
-## Where to start
+## Start here
 
 <CardGrid>
   <LinkCard
     title="Install"
-    description="Requirements, the package, four CSS entries and the theme before first paint."
+    description="Requirements, the package, CSS entries and the theme before first paint."
     href="/en/getting-started/install"
   />
   <LinkCard
     title="Quickstart"
-    description="One screen from Page, Card, Input and Button, then switching the theme."
+    description="One screen from Page, Card, Input and Button."
     href="/en/getting-started/quickstart"
   />
   <LinkCard
     title="Layers and boundaries"
-    description="Which layer may import which, and where each layer lives."
+    description="Which layer may import which."
     href="/en/foundations/layers"
   />
   <LinkCard
     title="Tokens"
-    description="Colour roles, radii, typography and spacing instead of literals."
+    description="Colour, radii, type and spacing."
     href="/en/foundations/tokens"
   />
   <LinkCard
@@ -49,15 +47,15 @@ The kit is built for teams delivering React product interfaces: it defines share
   />
   <LinkCard
     title="Components"
-    description="What the kit includes and how to find a state in Storybook."
+    description="What the kit includes and where to find a state."
     href="/en/components"
   />
 </CardGrid>
 
-## Storybook is the source of truth
+## Storybook
 
-Props, states and the a11y panel live in Storybook. These pages describe contracts, invariants and workflows, but they do not restate component APIs. Run `npm run storybook`; the address is `http://localhost:6006`.
+Storybook is the source of truth for props, states and the a11y panel. `npm run storybook` serves `http://localhost:6006`.
 
 <Aside type="note" title="Before the first component">
-Connect the styles and put `data-theme` on `<html>`. Without it components still render, but colour and shape come from the default theme. The step-by-step version is on the Install page.
+Connect the styles and put `data-theme` on `<html>`. Without both, components render in the default theme. The steps are in Install.
 </Aside>

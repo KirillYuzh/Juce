@@ -1,22 +1,22 @@
 ---
 title: Quickstart
-description: Build a screen from Page, Card, Input and Button, switch the theme and check the result in Storybook.
+description: One screen from Page, Card, Input and Button, then a theme switch.
 ---
 
-import { Aside, Card, Steps } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-Below is one screen assembled only from kit components. There is no live render here: states and behaviour live in Storybook, while the screen code is on this page.
+Build a subscription screen from four kit components, then switch the theme. The screen code is on this page; states and behaviour are in Storybook.
 
 ## Steps
 
 <Steps>
 
-1. **Connect the styles.** `import 'juce-ui/styles.css'` — one file with tokens, utilities and component styles.
-2. **Set the theme.** The `data-theme` attribute on `<html>`; use `ThemeProvider` to switch it from the UI.
-3. **Build the screen.** `Page` provides the layout, `Card` the content surface, `Input` and `Button` the fields and actions.
-4. **Check it in Storybook.** Compare with the `Templates/Pages` story and walk the states you need.
+1. Connect the styles. `import 'juce-ui/styles.css'` brings tokens, utilities and component styles.
+2. Set `data-theme` on `<html>`. Use `ThemeProvider` to switch the theme from the UI.
+3. Build the screen from `Page`, `Card`, `Input` and `Button`.
+4. Compare it with the `Templates/Pages` stories in Storybook.
 
 </Steps>
 
@@ -66,35 +66,18 @@ export function SubscriptionPage() {
 }
 ```
 
-What matters here:
+`Page` sets the vertical flow. `PageHeader` draws the heading with a description and an actions slot, `PageContent` holds the container. `Card` is one surface split into zones: `CardHeader`, `CardContent` and `CardFooter`.
 
-- `Page` sets the vertical flow, `PageHeader` renders the top-level heading, description and an actions slot, and `PageContent` keeps the content in a container.
-- `Card` is a single surface for a content group; `CardHeader`, `CardContent` and `CardFooter` divide it into zones.
-- With no `label`, an `Input` uses its `placeholder` as the visible label: centred in an empty field, floating above on focus or when filled. `required` adds the red asterisk itself.
-- `Button` with `href` renders a link; without `href` it renders a button.
+An `Input` with no `label` shows `placeholder` as its label: centred in an empty field, above it on focus or when filled. `required` adds the red asterisk. `Button` with `href` renders a link, without `href` a button.
 
-## Switching the theme
-
-The theme is set only by `data-theme` on any container, usually `<html>`:
+## Theme switch
 
 ```ts
 document.documentElement.dataset.theme = 'dark';
 ```
 
-Values: `light` (default), `dark`, `heroui`, `heroui-dark`, and the dark presets `ocean`, `dune`, `dusk`, `silk`, `aurora`. A preset changes accents only — neutral surfaces, text and borders are shared by every theme. There is no `.dark` class: the dark theme is enabled by the attribute alone.
+The `data-theme` attribute carries the theme. Values: `light` (default), `dark`, `heroui`, `heroui-dark`, and the dark presets `ocean`, `dune`, `dusk`, `silk`, `aurora`. A preset changes accents only, neutrals are shared by every theme. There is no `.dark` class.
 
-When only part of the page needs another theme, wrap it in `ThemeScope`; the nested block resets the parent colour and uses its own.
+For part of a page, `ThemeScope` resets the parent colour and uses its own.
 
-## Verify
-
-- <StoryLink id="templates-pages--home">Home</StoryLink> — complete ready-made screens.
-- <StoryLink id="primitives-page--default">Page</StoryLink> — the page layout and header slots.
-- <StoryLink id="primitives-forms--whole-form">Whole form</StoryLink> — fields, errors and required
-  marks.
-- <StoryLink id="foundations-tokens--colors">Colours</StoryLink> — colour roles and how they behave
-  across themes.
-
-<Aside type="note" title="Next">
-  The layer and import contract is in Layers and boundaries, colour is explained in Tokens, and the
-  full theme list plus scopes are in Themes.
-</Aside>
+Examples in Storybook: <StoryLink id="templates-pages--home">Home</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-forms--whole-form">Whole form</StoryLink>, <StoryLink id="foundations-tokens--colors">Colours</StoryLink>.

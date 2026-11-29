@@ -1,44 +1,33 @@
 ---
 title: Компоненты
-description: Группы кита, правило одной карточки, контракт полей и ссылки в Storybook.
+description: Группы кита, контракт полей, ограничения каталога и ссылки в Storybook.
 ---
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-Страница описывает каталог: что входит в группу, когда её брать и чего в ней намеренно нет. Живые состояния, пропсы и исходный код живут в Storybook — здесь только назначение и границы. Поведение фокуса и клавиатуры — в [гайде по доступности](/ru/guides/accessibility/).
+Возьмите готовый компонент из нужной группы. Ниже: что входит в каждую группу и какие правила держит каталог.
+
+Пропсы, состояния и код смотрите в Storybook. Фокус и клавиатура в [гайде по доступности](/ru/guides/accessibility/).
 
 ## UI-примитивы
 
-Базовый слой. Одна реализация на одно назначение, вариативность через пропсы, композиция через составные части.
+- Действия: `Button`, `IconButton`, `TextLink`.
+- Раскладка: `Card` с частями `CardHeader`, `CardBody`, `CardFooter` и `CardMedia`, а также `Stack`, `Grid`, `Resizable`, `Section`, `Page`, `PageHeader`, `PageContent`, `Breadcrumbs`.
+- Данные и статусы: `Table`, `DescriptionList`, `List`, `ListRow`, `CollapsibleList`, `Pagination`, `Timeline`, `Progress`, `Badge`, `Chip`, `Avatar`, `Logo`, `Divider`, `Skeleton`, `Spinner`, `StateMessage`.
+- Ввод: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `ChipSelect`, `FileUpload`.
+- Навигация и слои: `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
+- Содержимое: `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, списки типографики, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer` и модули `date-picker` (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
 
-- **Действия:** `Button`, `IconButton`, `TextLink`.
-- **Контейнеры и раскладка:** `Card` с частями `CardHeader`, `CardBody`, `CardFooter`, `CardMedia`; `Stack`, `Grid`, `Resizable`, `Section`, `Page`, `PageHeader`, `PageContent`, `Breadcrumbs`.
-- **Данные:** `Table`, `DescriptionList`, `List`, `ListRow`, `CollapsibleList`, `Pagination`, `Timeline`, `Progress`, `Badge`, `Chip`, `Avatar`, `Logo`, `Divider`, `Skeleton`, `Spinner`, `StateMessage`.
-- **Поля:** `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `ChipSelect`, `FileUpload`.
-- **Навигация и слои:** `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
-- **Содержимое:** `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, списки типографики, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer`; модули `date-picker` (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
-
-Берите примитив, когда собираете собственный экран и нужен предсказуемый элемент с токенами, темой и клавиатурой. В примитивах нет сборки экрана: компоновка живёт в `Prebuilt/Layout`, готовые карточки — в корне `Prebuilt`. Нет и второй реализации того же назначения: второго `Button` или отдельного компонента на каждый вид карточки не бывает.
-
-<StoryLink id="primitives-buttons--all-variants">Кнопки</StoryLink> ·
-<StoryLink id="primitives-forms--inputs">Поля</StoryLink> ·
-<StoryLink id="primitives-card--default">Карточка</StoryLink> ·
-<StoryLink id="primitives-display--badges">Индикаторы</StoryLink> ·
-<StoryLink id="primitives-navigation--segmented-tabs">Табы</StoryLink> ·
-<StoryLink id="primitives-table--default">Таблица</StoryLink> ·
-<StoryLink id="primitives-page--default">Страница</StoryLink> ·
-<StoryLink id="primitives-layout--default">Раскладка</StoryLink>
+Примеры в Storybook: <StoryLink id="primitives-buttons--all-variants">Кнопки</StoryLink>, <StoryLink id="primitives-forms--inputs">Поля</StoryLink>, <StoryLink id="primitives-card--default">Карточка</StoryLink>, <StoryLink id="primitives-display--badges">Индикаторы</StoryLink>, <StoryLink id="primitives-navigation--segmented-tabs">Табы</StoryLink>, <StoryLink id="primitives-table--default">Таблица</StoryLink>, <StoryLink id="primitives-page--default">Страница</StoryLink>, <StoryLink id="primitives-layout--default">Раскладка</StoryLink>.
 
 ## AI-компоненты
 
-Слой ответа ассистента. Компоненты показывают данные, но не владеют транспортом: сообщения приходят пропсами, отправка и остановка — колбэками.
+Данные приходят пропсами, отправка и остановка колбэками. Сетевых запросов и состояния переписки внутри нет.
 
-- **Диалог:** `Chat`, `ChatList`, `ChatLayout`, `MessageScroller`, `Message`, `Bubble`, `MessageContent`, `MessageFooter`, `MessageReactions`.
-- **Ответ:** `Markdown`, `PromptInput`, `Reasoning`, `Sources`, `InlineCitation` с частями, `Task`, `TaskItem`, `Trace` с частями, `Suggestion`, `Suggestions`, `StackTrace`, `parseStackTrace`.
+- Диалог: `Chat`, `ChatList`, `ChatLayout`, `MessageScroller`, `Message`, `Bubble`, `MessageContent`, `MessageFooter`, `MessageReactions`.
+- Ответ: `Markdown`, `PromptInput`, `Reasoning`, `Sources`, `InlineCitation` с частями, `Task`, `TaskItem`, `Trace` с частями, `Suggestion`, `Suggestions`, `StackTrace`, `parseStackTrace`.
 
-Берите, когда нужен готовый чат или отдельный блок ответа: рассуждение, источники, цитата, задача, трасса. Сетевых запросов и собственного состояния переписки внутри нет — данные и стриминг остаются на стороне приложения.
-
-Тексты шапки, пустого состояния, поля ввода и сноски — пропсы приложения. У `Chat` нет своих строк: без них шапка и сноска не рендерятся, а пустое состояние не показывается.
+Тексты шапки, пустого состояния, поля и сноски приходят пропсами. Без этих строк шапка и сноска не рендерятся, пустое состояние остаётся скрытым.
 
 ```tsx
 <Chat
@@ -57,69 +46,51 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 `header` заменяет шапку целиком, если её рисует экран.
 
-<StoryLink id="chat-conversation--conversation">Диалог</StoryLink> ·
-<StoryLink id="chat-message--user-and-assistant">Сообщения</StoryLink> ·
-<StoryLink id="chat-prompt-input--default">Ввод запроса</StoryLink> ·
-<StoryLink id="chat-reasoning--complete">Рассуждение</StoryLink> ·
-<StoryLink id="chat-sources--expanded">Источники</StoryLink>
+Примеры в Storybook: <StoryLink id="chat-conversation--conversation">Диалог</StoryLink>, <StoryLink id="chat-message--user-and-assistant">Сообщения</StoryLink>, <StoryLink id="chat-prompt-input--default">Ввод запроса</StoryLink>, <StoryLink id="chat-reasoning--complete">Рассуждение</StoryLink>, <StoryLink id="chat-sources--expanded">Источники</StoryLink>.
 
 ## Prebuilt
 
-Готовые композиции из частей кита: `DetailCard`, `MediaPanel`, `ServiceCard`. Берите, когда карточка нужна целиком, а не как заготовка. `DetailCard` держит медиа в разных положениях, `MediaPanel` — панель с медиа и ссылками, `ServiceCard` — карточку сервиса.
+Готовые композиции из частей кита. `DetailCard` держит медиа в разных положениях, `MediaPanel` даёт панель с медиа и ссылками, `ServiceCard` это карточка сервиса. Новый вид продукта выражается пропсом или частью `Card`.
 
-Новых компонентов-карточек под конкретный продукт не заводим: новый вид выражается пропсом или частью `Card`, а не ещё одним компонентом.
-
-<StoryLink id="prebuilt-detail-card--media-positions">DetailCard</StoryLink> ·
-<StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink> ·
-<StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>
+Примеры в Storybook: <StoryLink id="prebuilt-detail-card--media-positions">DetailCard</StoryLink>, <StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>.
 
 ## Блоки
 
-`Header` и `Footer` — рамка страницы. Навигация приходит данными (`NavItem`), футер — группами (`FooterGroup`, `FooterSection`); внутри блока уже стоят наши ссылки и типографика, а в шапке — кнопки и иконки. Берите, когда странице нужна шапка с меню или подвал, а не когда нужна одна ссылка.
+`Header` и `Footer` это рамка страницы. Навигация приходит данными (`NavItem`), футер группами (`FooterGroup`, `FooterSection`). Внутри уже стоят ссылки, типографика, кнопки и иконки.
 
-<StoryLink id="blocks-header--default">Header</StoryLink> ·
-<StoryLink id="blocks-footer--default">Footer</StoryLink>
+Примеры в Storybook: <StoryLink id="blocks-header--default">Header</StoryLink> и <StoryLink id="blocks-footer--default">Footer</StoryLink>.
 
 ## Паттерны
 
-`src/patterns` — примеры композиции, а не публичный API: они не уезжают в пакет. `Prebuilt/Layout` собирает экраны из примитивов, `Prebuilt/Using other libs` показывает сторонние библиотеки напрямую. Подробности и правила — на странице [Паттерны](/ru/patterns/).
+`src/patterns` это примеры композиции вне пакета: `Prebuilt/Layout` и `Prebuilt/Using other libs`. Правила на странице [Паттерны](/ru/patterns/).
 
-<StoryLink id="prebuilt-layout--form">Форма</StoryLink> ·
-<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">
-  Фоны react-bits
-</StoryLink>
+Примеры в Storybook: <StoryLink id="prebuilt-layout--form">Форма</StoryLink> и <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Фоны react-bits</StoryLink>.
 
 ## Шаблоны страниц
 
-`HomePage` и `AssistantPage` в `src/pages` — демонстрационные страницы, собранные из блоков и компонентов. Они показывают, как кит выглядит целиком, и не экспортируются из пакета. Берите их как образец сборки, а не как зависимость.
+`HomePage` и `AssistantPage` в `src/pages` это демонстрационные страницы из блоков и компонентов, из пакета они не экспортируются.
 
-<StoryLink id="templates-pages--home">Главная</StoryLink> ·
-<StoryLink id="templates-pages--assistant">Ассистент</StoryLink>
-
-## Правила каталога
-
-- Карточка одна — `Card` и её части. Готовые композиции — `DetailCard` и `MediaPanel` в `Prebuilt`; отдельных `ProductCard`, `PromoCard`, `TextCard` не заводим.
-- Раскладку задаёт сетка (`Grid`, `Stack`), а не карточка: пропсов `span`/`columns` у `Card` нет.
-- Сочетания примитивов живут только в `Prebuilt/Layout`. Если пример показывает готовый компонент из `prebuilt`, это уже не паттерн.
-- Сторонние библиотеки не оборачиваются в компоненты кита: пример вызывает библиотеку напрямую и передаёт значения `--tb-*` на месте.
-- Новый компонент собирается из существующих примитивов и токенов. Параллельная реализация того же примитива — нарушение контракта.
+Примеры в Storybook: <StoryLink id="templates-pages--home">Главная</StoryLink> и <StoryLink id="templates-pages--assistant">Ассистент</StoryLink>.
 
 ## Поля ввода
 
-Контракт форм один для `Input`, `Textarea`, `Select` и выбора:
+Контракт один для `Input`, `Textarea`, `Select` и выбора:
 
-- Видимая подпись — `placeholder`. В пустом поле он стоит по центру, при фокусе и заполнении уезжает наверх и остаётся видимым.
-- `label` — второй вариант: статичная подпись сверху, `placeholder` внутри не уезжает.
-- `required` сам добавляет красную звёздочку, `requiredMark={false}` её убирает. Звёздочка декоративная и скрыта от скринридера: обязательность передаёт сам атрибут.
-- Доступное имя берётся из `label`, затем `aria-label`, затем `placeholder`. Если подпись короткая или содержит подсказку, задайте `aria-label`.
-- Размеры `l`/`m`/`s`. Высоты без плавающей подписи — 56/44/36 px, с плавающей — 56/52/44 px. Текст поля идёт по шкале `--tb-type-size-*`.
+- Видимая подпись это `placeholder`. В пустом поле он по центру, при фокусе и заполнении уезжает наверх. `label` ставит статичную подпись сверху, `placeholder` внутри не уезжает.
+- `required` добавляет красную звёздочку, `requiredMark={false}` убирает. Звёздочка декоративная, обязательность передаёт атрибут.
+- Доступное имя берётся из `label`, затем `aria-label`, затем `placeholder`. Для короткой подписи задайте `aria-label`.
+- Размеры `l`/`m`/`s`: высоты без плавающей подписи 56/44/36 px, с плавающей 56/52/44 px. Текст идёт по шкале `--tb-type-size-*`.
 
-<StoryLink id="primitives-forms--with-labels">Подписи</StoryLink> ·
-<StoryLink id="primitives-forms--input-sizes">Размеры</StoryLink> ·
-<StoryLink id="primitives-forms--input-values">Значения</StoryLink>
+Примеры в Storybook: <StoryLink id="primitives-forms--with-labels">Подписи</StoryLink>, <StoryLink id="primitives-forms--input-sizes">Размеры</StoryLink>, <StoryLink id="primitives-forms--input-values">Значения</StoryLink>.
 
-## Как искать
+## Плохие практики
 
-- **Storybook** — `npm run storybook`, `http://localhost:6006`: истории по группам, состояния, панель a11y.
-- **`src/index.ts`** — единственный публичный граф: если имени там нет, оно не входит в пакет.
-- **`docs/features.md`** — карта фич: где живёт, как открыть и чем проверить.
+- Заводить новый `*Card` под продукт: `ProductCard`, `PromoCard`, `TextCard`. Карточка одна, это `Card` и её части, плюс `DetailCard` и `MediaPanel`.
+- Задавать `span` или `columns` у `Card`. Раскладку задаёт сетка `Grid` и `Stack`.
+- Собирать комбинацию примитивов в своей папке. Готовые комбинации живут в `Prebuilt/Layout`.
+- Оборачивать стороннюю библиотеку в компонент кита. Пример вызывает библиотеку напрямую и передаёт `--tb-*` на месте.
+- Писать вторую реализацию того же примитива. Новый компонент собирается из существующих примитивов и токенов.
+
+## Публичный граф и карта фич
+
+`src/index.ts` это единственный публичный граф: имени нет в файле, значит нет и в пакете. `docs/features.md` это карта фич: где живёт, как открыть. Запуск Storybook: `npm run storybook` на `http://localhost:6006`, там истории по группам, состояния и панель a11y.

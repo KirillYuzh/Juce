@@ -1,22 +1,22 @@
 ---
 title: Быстрый старт
-description: Собрать экран из Page, Card, Input и Button, переключить тему и проверить результат в Storybook.
+description: Экран из Page, Card, Input и Button и смена темы.
 ---
 
-import { Aside, Card, Steps } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-Ниже — один экран, собранный только из компонентов кита. Живой рендер не вставляется: состояния и поведение смотрите в Storybook, код экрана — здесь.
+Соберите экран подписки из четырёх компонентов кита и переключите тему. Код экрана на этой странице, состояния и поведение в Storybook.
 
 ## Шаги
 
 <Steps>
 
-1. **Подключите стили.** `import 'juce-ui/styles.css'` — один файл с токенами, утилитами и стилями компонентов.
-2. **Поставьте тему.** Атрибут `data-theme` на `<html>`; для переключения из интерфейса — `ThemeProvider`.
-3. **Соберите экран.** Раскладку даёт `Page`, содержимое — `Card`, поля и действия — `Input` и `Button`.
-4. **Проверьте в Storybook.** Сравните с историей `Templates/Pages` и прогоните нужные состояния.
+1. Подключите стили: `import 'juce-ui/styles.css'` даёт токены, утилиты и стили компонентов.
+2. Поставьте `data-theme` на `<html>`. Для переключения из интерфейса есть `ThemeProvider`.
+3. Соберите экран из `Page`, `Card`, `Input` и `Button`.
+4. Сравните результат с историями `Templates/Pages` в Storybook.
 
 </Steps>
 
@@ -66,35 +66,18 @@ export function SubscriptionPage() {
 }
 ```
 
-Что здесь важно:
+`Page` задаёт вертикальный поток. `PageHeader` даёт заголовок с описанием и слот действий, `PageContent` держит контейнер. `Card` это поверхность с зонами `CardHeader`, `CardContent` и `CardFooter`.
 
-- `Page` задаёт вертикальный поток, `PageHeader` — заголовок первого уровня, описание и слот действий, `PageContent` держит контент в контейнере.
-- `Card` — одна поверхность для группы контента; `CardHeader`, `CardContent` и `CardFooter` делят её на зоны.
-- У `Input` без `label` видимой подписью служит `placeholder`: в пустом поле он стоит по центру, при фокусе или значении уезжает наверх. `required` сам добавляет красную звёздочку.
-- `Button` с `href` рендерится ссылкой, без `href` — кнопкой.
+`Input` без `label` показывает `placeholder` подписью: по центру в пустом поле, наверху при фокусе и заполнении. `required` добавляет красную звёздочку. `Button` с `href` это ссылка, без `href` кнопка.
 
 ## Смена темы
-
-Тему задаёт только `data-theme` на любом контейнере, обычно на `<html>`:
 
 ```ts
 document.documentElement.dataset.theme = 'dark';
 ```
 
-Значения: `light` (по умолчанию), `dark`, `heroui`, `heroui-dark`, а также тёмные пресеты `ocean`, `dune`, `dusk`, `silk`, `aurora`. Пресет меняет только акценты — нейтральные поверхности, текст и границы у всех тем общие. Класса `.dark` нет: тёмная тема включается только атрибутом.
+Тему задаёт атрибут `data-theme`. Значения: `light` (по умолчанию), `dark`, `heroui`, `heroui-dark` и тёмные пресеты `ocean`, `dune`, `dusk`, `silk`, `aurora`. Пресет меняет только акценты, нейтрали у всех тем общие. Класса `.dark` нет.
 
-Если тема нужна части страницы, оберните её в `ThemeScope` — вложенный блок сбросит цвет родителя и возьмёт свой.
+Часть страницы оборачивают в `ThemeScope`: вложенный блок сбросит цвет родителя и возьмёт свой.
 
-## Проверка
-
-- <StoryLink id="templates-pages--home">Главная</StoryLink> — готовые экраны целиком.
-- <StoryLink id="primitives-page--default">Page</StoryLink> — раскладка страницы и слоты заголовка.
-- <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink> — поля, ошибки и
-  обязательность.
-- <StoryLink id="foundations-tokens--colors">Цвета</StoryLink> — цветовые роли и их поведение в
-  темах.
-
-<Aside type="note" title="Дальше">
-  Контракт слоёв и импортов — «Слои и границы», устройство цвета — «Токены», полный набор тем и
-  scope — «Темы».
-</Aside>
+Примеры в Storybook: <StoryLink id="templates-pages--home">Главная</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink>, <StoryLink id="foundations-tokens--colors">Цвета</StoryLink>.
