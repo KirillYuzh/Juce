@@ -192,6 +192,8 @@ export { ThemePicker } from './components/ui/ThemePicker';
 export type { ThemePickerProps } from './components/ui/ThemePicker';
 export { THEMES } from './styles/themes';
 export type { ThemeName } from './styles/themes';
+export { themeInitScript } from './styles/theme-script';
+export type { ThemeInitScriptOptions } from './styles/theme-script';
 export type { LinkRenderer, LinkRendererProps } from './lib/link';
 
 export * from './components/ui/date-picker';

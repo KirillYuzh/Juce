@@ -176,7 +176,12 @@ The system SHALL accept radius only through the typed `radius` prop and named to
 
 ### Requirement: ThemeProvider меняет только `data-theme`
 
-The system SHALL let `ThemeProvider`/`useTheme` switch the document theme by setting `data-theme` on the document element only, SHALL keep persistence opt-in through `storageKey`, and SHALL keep `ThemeScope` for local scopes.
+The system SHALL let `ThemeProvider`/`useTheme` switch the document theme by setting `data-theme` on the document element only, SHALL keep persistence opt-in through `storageKey`, SHALL allow the initial theme to be applied by a blocking inline head script before first paint, and SHALL keep `ThemeScope` for local scopes.
+
+#### Scenario: Тема до первого кадра
+
+- **WHEN** в `<head>` до стилей подключён `themeInitScript({ storageKey, defaultTheme })`, а на `<html>` стоит `suppressHydrationWarning`
+- **THEN** скрипт до первой отрисовки ставит `data-theme` из `localStorage[storageKey]`, если значение есть в `THEMES`, иначе из `defaultTheme`, а `ThemeProvider` берёт `localStorage[storageKey]`, затем `defaultTheme` и не читает уже стоящий `data-theme`
 
 #### Scenario: Смена темы
 

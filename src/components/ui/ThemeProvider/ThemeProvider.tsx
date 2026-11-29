@@ -18,8 +18,8 @@ export interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function isThemeName(value: string | null): value is ThemeName {
-  return value !== null && THEMES.some((theme) => theme.value === value);
+function isThemeName(value: string | null | undefined): value is ThemeName {
+  return value != null && THEMES.some((theme) => theme.value === value);
 }
 
 function readStoredTheme(storageKey: string | undefined): ThemeName | undefined {
@@ -51,7 +51,7 @@ export function ThemeProvider({
   children,
 }: ThemeProviderProps) {
   const [initialTheme] = useState<ThemeName>(
-    () => controlledTheme ?? readStoredTheme(storageKey) ?? defaultTheme ?? 'light'
+    () => readStoredTheme(storageKey) ?? defaultTheme ?? 'light'
   );
   const [theme, setTheme] = useControllableState<ThemeName>({
     value: controlledTheme,
@@ -62,6 +62,7 @@ export function ThemeProvider({
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
+
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 

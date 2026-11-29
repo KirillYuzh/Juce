@@ -80,18 +80,28 @@ apply();
 
 ### SSR и первый кадр
 
-`ThemeProvider` ставит `data-theme` в эффекте, поэтому при серверном рендеринге первый кадр уходит в тему по умолчанию, а сохранённая тема применяется после гидрации. Чтобы тема не мигала, поставьте атрибут до первого кадра тем же инлайн-скриптом, что и читает хранилище:
+`ThemeProvider` ставит `data-theme` в эффекте, поэтому при серверном рендеринге первый кадр уходит в тему по умолчанию, а сохранённая тема применяется после гидрации. Чтобы тема не мигала, поставьте её блокирующим инлайн-скриптом в `<head>` до стилей и приложения:
 
-```html
-<script>
-  try {
-    var theme = localStorage.getItem('juce-theme');
-    if (theme) document.documentElement.dataset.theme = theme;
-  } catch (error) {}
-</script>
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
 ```
 
-`'juce-theme'` — это `storageKey`, переданный в `ThemeProvider`. Провайдер при этом остаётся единственным владельцем состояния: скрипт только выставляет атрибут, переключение и запись по-прежнему идут через `setTheme`.
+`themeInitScript` читает `localStorage[storageKey]`, сверяет значение со списком `THEMES` и до первой отрисовки ставит `data-theme`; невалидное значение заменяется `defaultTheme`. `<html>` получает `suppressHydrationWarning`, потому что сервер не знает тему пользователя. `color-scheme` не пишется инлайном: его задаёт CSS по `data-theme`. Провайдер при монтировании читает `localStorage[storageKey]`, иначе `defaultTheme`, а `setTheme` владеет переключением и записью в хранилище.
 
 ### Своя тема
 

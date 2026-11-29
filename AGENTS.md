@@ -38,6 +38,8 @@
 
 Цвет — `data-theme` (`light`, `dark`, `heroui`, `heroui-dark`, тёмные пресеты `ocean`, `dune`, `dusk`, `silk`, `aurora`). Компоненты не ветвятся по имени темы: только `--tb-*`-роли. Класс `.dark` удалён, второй оси для формы нет: радиусы, шрифты и движение — структурные роли в `src/styles/structure.css`. Контракт — `openspec/specs/theming/spec.md`.
 
+Тема ставится до первого кадра: `themeInitScript({ storageKey, defaultTheme })` из `src/styles/theme-script.ts` кладут в `<head>` до стилей, на `<html>` — `suppressHydrationWarning` (сниппет — в README, «SSR и первый кадр»). `ThemeProvider` читает `localStorage` и `defaultTheme`; `color-scheme` — только из CSS.
+
 Нейтрали (поверхности, текст, границы, серая шкала) объявлены один раз через `light-dark()`, без оттенка. Тема задаёт только акценты: `--tb-primary*`, `--tb-accent*`, ссылки. Правило 60-30-10 держит тест токенов.
 
 ## Поля
