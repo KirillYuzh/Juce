@@ -52,10 +52,13 @@
   align-items: center;
   gap: 4px;
   padding: 8px 12px;
+  border: 0;
   border-radius: var(--tb-radius-xs);
+  background: none;
   font: 400 15px/24px var(--tb-font-text);
   color: var(--tb-text-primary);
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 

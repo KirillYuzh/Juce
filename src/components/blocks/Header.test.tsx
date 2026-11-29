@@ -13,11 +13,10 @@ describe('Header', () => {
     );
 
     const buttons = screen.getAllByLabelText('Открыть меню');
+    buttons.forEach((button) => fireEvent.click(button));
     const ids = buttons.map((button) => button.getAttribute('aria-controls'));
     expect(ids[0]).toBeTruthy();
     expect(ids[0]).not.toBe(ids[1]);
-
-    fireEvent.click(buttons[0]);
     expect(document.getElementById(ids[0] as string)).toBeTruthy();
   });
 

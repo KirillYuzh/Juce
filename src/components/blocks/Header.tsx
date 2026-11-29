@@ -224,7 +224,7 @@ export function Header({
               label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
               size="s"
               aria-expanded={menuOpen}
-              aria-controls={menuId}
+              aria-controls={menuOpen ? menuId : undefined}
               onClick={() => setMenuOpen((open) => !open)}
             />
           </div>
