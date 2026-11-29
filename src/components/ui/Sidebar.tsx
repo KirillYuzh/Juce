@@ -227,7 +227,6 @@ export function Sidebar({
         data-collapsible={collapsible}
         data-mobile={isMobile || undefined}
         aria-labelledby={titleId}
-        aria-hidden={closed || undefined}
         inert={closed || undefined}
         onKeyDown={onKeyDown}
       >

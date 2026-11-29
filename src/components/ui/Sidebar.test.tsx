@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Sidebar,
   SidebarMenu,
@@ -41,6 +41,10 @@ beforeEach(() => {
     removeEventListener: () => {},
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function CollapsedIconSidebar() {
@@ -178,6 +182,24 @@ describe('Sidebar', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('button', { name: 'Свернуть панель' })).toBeTruthy();
   });
+
+  it('скрывает закрытую панель через inert и не дублирует это aria-hidden', () => {
+    render(
+      <SidebarProvider defaultOpen={false}>
+        <Sidebar>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton>Профиль</SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </Sidebar>
+      </SidebarProvider>
+    );
+    const aside = document.querySelector('aside');
+
+    expect(aside?.hasAttribute('inert')).toBe(true);
+    expect(aside?.hasAttribute('aria-hidden')).toBe(false);
+  });
 });
 
 describe('Sidebar в мобильном режиме', () => {
@@ -188,6 +210,9 @@ describe('Sidebar в мобильном режиме', () => {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton>Профиль</SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>Настройки</SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </Sidebar>
@@ -218,5 +243,32 @@ describe('Sidebar в мобильном режиме', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('не выпускает Tab из открытого мобильного drawer', () => {
+    const rect = new DOMRect(0, 0, 10, 10);
+    const rectList = Object.assign([rect], {
+      item: (index: number) => (index === 0 ? rect : null),
+    }) as DOMRectList;
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => rectList);
+
+    stubMobile();
+    render(<MobileSidebar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
+
+    const aside = document.querySelector('aside');
+    if (!aside) throw new Error('панель не отрендерилась');
+    const items = Array.from(aside.querySelectorAll<HTMLElement>('button'));
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!first || !last) throw new Error('в панели нет фокусируемых элементов');
+
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+
+    first.focus();
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
   });
 });

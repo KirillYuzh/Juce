@@ -20,11 +20,32 @@ function renderCard() {
   return render(
     <HoverCard delay={DELAY} closeDelay={CLOSE_DELAY}>
       <HoverCardTrigger>
-        <span>Правила</span>
+        <button type="button">Правила</button>
       </HoverCardTrigger>
       <HoverCardContent aria-label="Подсказка">Текст подсказки</HoverCardContent>
     </HoverCard>
   );
+}
+
+function renderCardWithLink() {
+  render(
+    <HoverCard delay={DELAY} closeDelay={CLOSE_DELAY}>
+      <HoverCardTrigger>
+        <button type="button">Правила</button>
+      </HoverCardTrigger>
+      <HoverCardContent aria-label="Подсказка">
+        <a href="#details">Подробности</a>
+      </HoverCardContent>
+    </HoverCard>
+  );
+  const trigger = screen.getByRole('button', { name: 'Правила' });
+  act(() => {
+    trigger.focus();
+  });
+  return {
+    trigger,
+    link: screen.getByRole('link', { name: 'Подробности' }),
+  };
 }
 
 beforeEach(() => {
@@ -93,17 +114,45 @@ describe('HoverCard', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('открывает сразу по фокусу, без таймера', () => {
-    const { container } = renderCard();
-    const trigger = container.querySelector<HTMLElement>('[id$="-trigger"]');
-    expect(trigger).not.toBeNull();
+  it('открывает сразу по фокусу на настоящей кнопке внутри триггера', () => {
+    renderCard();
+    const trigger = screen.getByRole('button', { name: 'Правила' });
 
-    fireEvent.focus(trigger as HTMLElement);
+    act(() => {
+      trigger.focus();
+    });
 
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.getByRole('dialog', { name: 'Подсказка' })).toBeTruthy();
   });
 
-  it('не вешает role="button" на span с фокусируемым ребёнком', () => {
+  it('Escape закрывает карточку и возвращает фокус на кнопку внутри триггера', () => {
+    const { trigger, link } = renderCardWithLink();
+    act(() => {
+      link.focus();
+    });
+
+    fireEvent.keyDown(link, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('не переоткрывается после Escape, хотя фокус вернулся на триггер', () => {
+    const { link } = renderCardWithLink();
+    act(() => {
+      link.focus();
+    });
+
+    fireEvent.keyDown(link, { key: 'Escape' });
+    act(() => {
+      vi.advanceTimersByTime(DELAY * 2);
+    });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('не вешает role="button" и tabIndex на span-обёртку триггера', () => {
     const { container } = render(
       <HoverCard>
         <HoverCardTrigger>
@@ -116,5 +165,22 @@ describe('HoverCard', () => {
 
     expect(trigger?.hasAttribute('role')).toBe(false);
     expect(trigger?.hasAttribute('tabindex')).toBe(false);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('не делает неинтерактивный триггер кнопкой', () => {
+    const { container } = render(
+      <HoverCard>
+        <HoverCardTrigger>
+          <span>Правила</span>
+        </HoverCardTrigger>
+        <HoverCardContent>Текст</HoverCardContent>
+      </HoverCard>
+    );
+    const trigger = container.querySelector<HTMLElement>('[id$="-trigger"]');
+
+    expect(trigger?.hasAttribute('role')).toBe(false);
+    expect(trigger?.hasAttribute('tabindex')).toBe(false);
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
