@@ -11,7 +11,7 @@
 - Подпапки: `AlertDialog`, `Card`, `ColorPicker`, `DescriptionList`, `Dialog`, `FileUpload`, `Image`, `Layout`, `List`, `Page`, `Pagination`, `PhotoGallery`, `Section`, `Shimmer`, `StateMessage`, `Table`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Timeline`, `Toast`, `Typography`, `charts`, `code-block`, `date-picker`.
 - Отдельные файлы: `Button.tsx`, `Carousel.tsx`, `Collapsible.tsx`, `Display.tsx`, `Feedback.tsx`, `Fields.tsx`, `HoverCard.tsx`, `Icon.tsx`, `Navigation.tsx`, `Questionnaire.tsx`, `Resizable.tsx`, `Sidebar.tsx`, `clipboard.ts`, `icons.ts`.
 - Точки входа: реэкспорт в `src/index.ts`; у **каждой** подпапки свой `index.ts` (25 штук, включая `Card`, `ColorPicker`, `charts`, `code-block`, `date-picker`). Сторис `*.stories.tsx` рядом.
-- Основные типы: `ButtonProps`, `CardProps`/`CardTone`/`CardMediaPosition`, `InputProps`/`SelectProps`/`TextareaProps` (`Fields`), `TableColumn`/`TableProps`/`TableValueColumn`, `StateMessageProps`/`StateMessageTone`, `TextProps`/`TextSize`/`TextTone`, `DialogProps`/`DialogSize`, `ToastOptions`/`ToastTone`, `RadiusValue` (`lib/radius`).
+- Основные типы: `ButtonProps`, `CardProps`/`CardTone`/`CardMediaPosition`, `CheckboxProps`/`InputProps`/`SelectProps`/`TextareaProps` (`Fields`), `TableColumn`/`TableProps`/`TableValueColumn`, `StateMessageProps`/`StateMessageTone`, `TextProps`/`TextSize`/`TextTone`, `DialogProps`/`DialogSize`, `ToastOptions`/`ToastTone`, `RadiusValue` (`lib/radius`).
 - Тесты: colocated `*.test.tsx`. Примеры: `Table/Table.test.tsx:223` (пустое состояние), `ColorPicker/ColorPicker.test.tsx`, `charts/*.test.tsx`, `clipboard.test.tsx`.
 
 ## `ui/charts` — графики
@@ -62,7 +62,7 @@
 
 - Назначение: общие примитивы без React-компонентов.
 - Каталог: `src/lib/` (26 файлов).
-- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts` (`FOCUSABLE`/`focusablesWithin`), `file-accept.ts` (`matchesAccept`, общий для `FileUpload` и `PromptInput`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts`, `use-roving-focus.ts`.
+- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts` (`FOCUSABLE`/`focusablesWithin`), `file-accept.ts` (`matchesAccept`/`partitionFiles`, общий для `FileUpload` и `PromptInput`), `format-bytes.ts` (`formatBytes`, один формат размера), `modal-layer.ts` (`registerModalLayer`/`getModalLayer` — тост живёт в верхнем открытом `<dialog>`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts` (причина `escape`/`outside`), `use-roving-focus.ts`.
 - Точки входа: `radiusStyle`/`RadiusValue` и `LinkRenderer`/`LinkRendererProps` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
 - Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельного `cx.test.ts` нет — `cx` проверяется через компоненты.
 
