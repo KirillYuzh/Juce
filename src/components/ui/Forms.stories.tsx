@@ -41,8 +41,29 @@ export const InputSizes: Story = {
   render: () => (
     <div style={column}>
       <Input size="l" placeholder="l — 56px" required />
-      <Input size="m" placeholder="m — 44px" />
-      <Input size="s" placeholder="s — 32px" />
+      <Input size="m" placeholder="m — 48px" />
+      <Input size="s" placeholder="s — 40px" />
+    </div>
+  ),
+};
+
+export const PillRadius: Story = {
+  name: 'Pill radius',
+  render: () => (
+    <div style={{ ...column, width: 320 }}>
+      <Input size="l" radius="pill" placeholder="l + pill" />
+      <Input size="m" radius="pill" placeholder="m + pill" />
+      <Input size="s" radius="pill" placeholder="s + pill" required />
+    </div>
+  ),
+};
+
+export const Narrow: Story = {
+  name: 'Narrow container',
+  render: () => (
+    <div style={{ ...column, width: 180 }}>
+      <Input placeholder="Длинный placeholder в узком поле" />
+      <Input size="s" placeholder="Узкое поле с suffix" suffixSlot="₽" />
     </div>
   ),
 };

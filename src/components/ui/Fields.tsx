@@ -9,6 +9,7 @@ import {
 import styles from './Fields.module.css';
 import { Chip } from './Display';
 import { Icon } from './Icon';
+import { Text } from './Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 import { radiusStyle, type RadiusValue } from '../../lib/radius';
@@ -50,7 +51,9 @@ function FieldShell({
     <div className={cx(styles.field, className)}>
       {label && (
         <label id={`${id}-label`} className={styles.label} htmlFor={id}>
-          {label}
+          <Text as="span" size="s" weight="medium" tone="secondary">
+            {label}
+          </Text>
           {required && requiredMark && (
             <span className={styles.requiredMark} aria-hidden="true">
               *
@@ -71,14 +74,14 @@ function FieldShell({
         {children}
       </div>
       {error ? (
-        <span id={`${id}-error`} className={styles.errorText} role="alert">
+        <Text as="span" id={`${id}-error`} role="alert" size="s" tone="error">
           {error}
-        </span>
+        </Text>
       ) : (
         hint && (
-          <span id={`${id}-hint`} className={styles.hint}>
+          <Text as="span" id={`${id}-hint`} size="s" tone="secondary">
             {hint}
-          </span>
+          </Text>
         )
       )}
     </div>
@@ -193,7 +196,7 @@ export function Input({
       requiredMark={requiredMark}
       id={controlId}
       className={fieldClassName}
-      controlClassName={styles[`control-${size}`]}
+      controlClassName={cx(styles[`control-${size}`], suffixSlot ? styles.hasSuffix : undefined)}
       controlStyle={radiusStyle(radius)}
     >
       <input
@@ -210,7 +213,7 @@ export function Input({
           text={placeholder}
           required={required}
           requiredMark={requiredMark}
-          className={cx(styles.placeholderInput, size === 's' && styles.placeholderSmall)}
+          className={styles.placeholderInput}
         />
       )}
       {suffixSlot && <span className={styles.suffix}>{suffixSlot}</span>}

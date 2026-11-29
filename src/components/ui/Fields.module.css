@@ -12,43 +12,46 @@
 }
 
 .label {
-  font: 500 13px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--tb-space-1);
+  font: 500 13px/20px var(--tb-font-text);
 }
 
 .control {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .control-l {
-  --tb-field-pad-inline: max(16px, var(--tb-radius, var(--tb-radius-control)));
-  --tb-field-pad-block: 16px;
+  --tb-field-pad-inline: var(--tb-space-4);
+  --tb-field-text-line: 24px;
   --tb-float-label-top: 6px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
 }
 
 .control-m {
-  --tb-field-pad-inline: max(14px, var(--tb-radius, var(--tb-radius-control)));
-  --tb-field-pad-block: 10px;
+  --tb-field-pad-inline: var(--tb-space-4);
+  --tb-field-text-line: 24px;
   --tb-float-label-top: 2px;
-  --tb-float-label-size: 11px;
+  --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
 }
 
 .control-s {
-  --tb-field-pad-inline: max(10px, var(--tb-radius, var(--tb-radius-xs)));
-  --tb-field-pad-block: 6px;
+  --tb-field-pad-inline: var(--tb-space-3);
+  --tb-field-text-line: 20px;
   --tb-float-label-top: 0;
-  --tb-float-label-size: 10px;
-  --tb-float-label-line: 12px;
+  --tb-float-label-size: 12px;
+  --tb-float-label-line: 16px;
 }
 
 .control-textarea {
-  --tb-field-pad-inline: 16px;
-  --tb-field-pad-block: 16px;
+  --tb-field-pad-inline: var(--tb-space-4);
+  --tb-field-text-line: 24px;
   --tb-float-label-top: 6px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
@@ -56,17 +59,20 @@
 
 .requiredMark {
   color: var(--tb-error);
-  margin-inline-start: 2px;
+}
+
+.placeholderOverlay .requiredMark {
+  margin-inline-start: var(--tb-space-1);
 }
 
 .placeholderOverlay {
   position: absolute;
-  inset-inline-start: var(--tb-field-pad-inline, 16px);
+  inset-inline-start: var(--tb-field-pad-inline, var(--tb-space-4));
+  inset-inline-end: var(--tb-field-pad-inline, var(--tb-space-4));
   top: 50%;
-  max-width: calc(100% - var(--tb-field-pad-inline, 16px) - 40px);
   overflow: hidden;
   color: var(--tb-text-muted);
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 16px / var(--tb-field-text-line, 24px) var(--tb-font-text);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
@@ -78,6 +84,10 @@
     color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
+.control.hasSuffix .placeholderOverlay {
+  inset-inline-end: calc(var(--tb-field-pad-inline, var(--tb-space-4)) + var(--tb-space-10));
+}
+
 .placeholderInput {
   transform-origin: left center;
 }
@@ -86,10 +96,6 @@
   top: 16px;
   transform: none;
   transform-origin: left top;
-}
-
-.placeholderSmall {
-  font: 400 16px/16px var(--tb-font-text);
 }
 
 .input.float:focus + .placeholderOverlay,
@@ -107,12 +113,13 @@
 .textarea {
   --tb-radius-fallback: var(--tb-radius-control);
   width: 100%;
+  min-width: 0;
   border: 0;
   border-radius: var(--tb-radius, var(--tb-radius-fallback));
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border-control);
   color: var(--tb-text-primary);
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 16px / var(--tb-field-text-line, 24px) var(--tb-font-text);
   outline: none;
   transition:
     background-color var(--tb-duration-fast) var(--tb-ease-standard),
@@ -121,34 +128,34 @@
 
 .size-l {
   min-height: 56px;
-  padding: 16px;
-  padding-inline-start: max(16px, var(--tb-radius, var(--tb-radius-fallback)));
+  padding: var(--tb-space-4);
+  padding-inline: var(--tb-field-pad-inline, var(--tb-space-4));
 }
 
 .size-m {
   min-height: 44px;
-  padding: 10px 14px;
-  padding-inline-start: max(14px, var(--tb-radius, var(--tb-radius-fallback)));
+  padding: var(--tb-space-2) var(--tb-field-pad-inline, var(--tb-space-3));
 }
 
 .size-s {
   --tb-radius-fallback: var(--tb-radius-xs);
-  min-height: 32px;
-  padding: 6px 10px;
-  padding-inline-start: max(10px, var(--tb-radius, var(--tb-radius-fallback)));
-  font: 400 16px/16px var(--tb-font-text);
+  min-height: 36px;
+  padding: var(--tb-space-2) var(--tb-field-pad-inline, var(--tb-space-3));
+  line-height: var(--tb-field-text-line, 20px);
 }
 
 .size-l.float {
-  padding-block: 24px 8px;
+  padding-block: var(--tb-space-6) var(--tb-space-2);
 }
 
 .size-m.float {
-  padding-block: 18px 2px;
+  min-height: 48px;
+  padding-block: var(--tb-space-5) var(--tb-space-1);
 }
 
 .size-s.float {
-  padding-block: 14px 0;
+  min-height: 40px;
+  padding-block: var(--tb-space-4) var(--tb-space-1);
 }
 
 .input::placeholder,
@@ -298,21 +305,11 @@
 
 .suffix {
   position: absolute;
-  right: 16px;
+  inset-inline-end: var(--tb-field-pad-inline, var(--tb-space-4));
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--tb-text-muted);
-}
-
-.hint {
-  font: 400 13px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
-}
-
-.errorText {
-  font: 400 13px/18px var(--tb-font-text);
-  color: var(--tb-error-text);
 }
 
 .choice {
