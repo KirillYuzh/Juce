@@ -33,6 +33,21 @@
 
 .arch-node__title {
   font: 600 var(--tb-type-size-s) / var(--tb-type-line-s) var(--tb-font-text);
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .arch-node__title:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.arch-node__title:focus-visible {
+  outline: var(--tb-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--tb-radius-xxs);
 }
 
 .arch-node__can {

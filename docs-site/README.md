@@ -42,10 +42,25 @@ Source: GitHub Actions**.
 
 - `src/content/docs/ru/**`, `src/content/docs/en/**` — страницы. Языки живут в
   отдельных папках и совпадают по slug.
+- `src/data/components.ts` — манифест компонентов: слаг, группа, заголовки,
+  публичные имена из `src/index.ts` и id истории. По нему строится сайдбар и
+  проверяется покрытие.
 - `astro.config.mjs` — сайдбар, локали, алиасы `@kit` (исходники кита) и `@docs`.
 - `src/styles/docs.css` — перенос токенов кита в переменные Starlight.
 - `src/components/` — острова документации: hero на react-bits, граф слоёв на
-  React Flow. Это не компоненты кита и в пакет не попадают.
+  React Flow, переключатель темы на `THEMES` кита. Это не компоненты кита и в
+  пакет не попадают.
+
+## Проверка
+
+```bash
+npm run build-storybook          # нужен storybook-static/index.json
+npm run check:docs               # паритет локалей, ссылки, покрытие манифеста
+```
+
+`check:docs` валит сборку на разъехавшихся языках, ссылке на несуществующую
+историю, тире в прозе и публичном экспорте, которого нет ни на странице
+компонента, ни в `undocumented`.
 
 ## Ссылки
 
@@ -55,4 +70,5 @@ Source: GitHub Actions**.
   Storybook.
 - Между страницами — абсолютный путь с локалью: `/ru/foundations/tokens`.
 
-Поиск — Pagefind от Starlight, строится на `npm run docs:build`.
+Поиск — Pagefind от Starlight, строится на `npm run docs:build`. Сочетание
+`Cmd/Ctrl+K` открывает поиск, это встроенное поведение Starlight.

@@ -69,8 +69,21 @@ const POSITION: Record<Layer, { x: number; y: number }> = {
   lib: { x: 230, y: 520 },
 };
 
+// Куда ведёт клик по слою: раздел, который объясняет слой.
+const DOCS_PATH: Record<Layer, string> = {
+  pages: 'foundations/layers',
+  blocks: 'components',
+  patterns: 'patterns',
+  prebuilt: 'components/card',
+  ai: 'components/chat',
+  data: 'foundations/layers',
+  ui: 'components/button',
+  lib: 'foundations/tokens',
+};
+
 export default function ArchitectureFlow({ lang }: { lang: 'ru' | 'en' }) {
   const copy = COPY[lang];
+  const href = (layer: Layer) => `${import.meta.env.BASE_URL}${lang}/${DOCS_PATH[layer]}/`;
 
   const nodes = useMemo<Node[]>(
     () =>
@@ -80,7 +93,9 @@ export default function ArchitectureFlow({ lang }: { lang: 'ru' | 'en' }) {
         data: {
           label: (
             <div className="arch-node">
-              <span className="arch-node__title">{copy.layers[layer]}</span>
+              <a className="arch-node__title" href={href(layer)}>
+                {copy.layers[layer]}
+              </a>
               <span className="arch-node__can">
                 {IMPORTS[layer].length === 0
                   ? copy.own

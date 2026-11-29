@@ -1,0 +1,43 @@
+---
+import { THEMES } from '@kit/styles/themes';
+
+const label = Astro.locals.t('themeSelect.accessibleLabel');
+const options = [
+  ...THEMES.map((theme) => ({ value: theme.value, label: theme.title })),
+  { value: 'auto', label: 'Auto' },
+];
+---
+
+<label class="docs-theme">
+  <span class="docs-theme__label">{label}</span>
+  <select id="docs-theme" aria-label={label}>
+    {options.map((option) => <option value={option.value}>{option.label}</option>)}
+  </select>
+</label>
+
+<script is:inline>
+  (() => {
+    const KEY = 'juce-docs-theme';
+    const select = document.getElementById('docs-theme');
+    if (!(select instanceof HTMLSelectElement)) return;
+
+    const system = () =>
+      matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+
+    const apply = (theme) => {
+      document.documentElement.dataset.theme = theme === 'auto' ? system() : theme;
+      select.value = theme;
+      localStorage.setItem(KEY, theme);
+    };
+
+    const saved = localStorage.getItem(KEY);
+    const known = Array.from(select.options).some((option) => option.value === saved);
+    if (saved && known) apply(saved);
+
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (localStorage.getItem(KEY) === 'auto') apply('auto');
+    });
+
+    select.addEventListener('change', () => apply(select.value));
+  })();
+</script>

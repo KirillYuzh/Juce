@@ -26,7 +26,8 @@
   "files": [
     "dist",
     "LICENSES",
-    "THIRD-PARTY-NOTICES.md"
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -69,6 +70,7 @@
     "lint:rules": "ast-grep scan --config sgconfig.yml --error src",
     "lint:css": "node scripts/check-css.mjs && node scripts/check-css.mjs --test",
     "check:pack": "node scripts/check-pack.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "spec:validate": "openspec validate --all --strict --no-interactive",
     "rules:test": "node scripts/test-rules.mjs",
     "test": "node scripts/run-tests.mjs",

@@ -7,9 +7,11 @@
   --sl-font: var(--tb-font-text);
   --sl-font-mono: var(--tb-font-mono);
 
-  --sl-color-accent-low: var(--tb-accent-soft);
+  /* Starlight ждёт непрозрачную подложку акцента: у кита accent-soft прозрачный. */
+  --sl-color-accent-low: color-mix(in oklab, var(--tb-accent) 18%, var(--tb-bg));
   --sl-color-accent: var(--tb-accent-text);
   --sl-color-accent-high: var(--tb-accent);
+  --sl-color-text-invert: var(--tb-bg);
   --sl-color-text-accent: var(--tb-text-link);
 
   --sl-color-white: var(--tb-text-primary);
@@ -44,4 +46,29 @@
 /* Скелетоны страниц доков не должны перекрашивать компоненты кита. */
 .sl-markdown-content .not-content :is(h1, h2, h3, h4, p) {
   margin: 0;
+}
+
+/* Переключатель темы берёт палитры кита, поэтому в шапке стоит наш select. */
+.docs-theme {
+  display: flex;
+  align-items: center;
+}
+
+.docs-theme__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.docs-theme select {
+  height: 2rem;
+  padding-inline: var(--tb-space-2);
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius-control);
+  background: var(--tb-surface);
+  color: var(--tb-text-primary);
+  font: 500 var(--tb-type-size-s) / 1 var(--tb-font-text);
 }

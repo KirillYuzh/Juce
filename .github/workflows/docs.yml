@@ -36,6 +36,7 @@ jobs:
           DOCS_BASE: /Juce
           PUBLIC_STORYBOOK_URL: https://kirillyuzh.github.io/Juce/storybook
       - run: npm run build-storybook -- --output-dir docs-site/dist/storybook --quiet
+      - run: node scripts/check-docs.mjs --storybook docs-site/dist/storybook
       - name: Check that links respect the base
         run: |
           if grep -q 'href="/ru/' docs-site/dist/ru/index.html; then
