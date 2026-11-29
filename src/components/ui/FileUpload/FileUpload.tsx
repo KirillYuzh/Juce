@@ -8,6 +8,7 @@ import { cx } from '../../../lib/cx';
 import { partitionFiles } from '../../../lib/file-accept';
 import { formatBytes } from '../../../lib/format-bytes';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
 
 export interface FileUploadProps {
   accept?: string;
@@ -25,9 +26,6 @@ export interface FileUploadProps {
   className?: string;
 }
 
-const DEFAULT_LABEL = 'Нажмите для загрузки или перетащите';
-const ANY_FILES = 'Любые файлы';
-
 const MIME_FORMATS: Record<string, string> = {
   'application/pdf': 'PDF',
   'image/png': 'PNG',
@@ -44,10 +42,10 @@ function formatToken(raw: string) {
   return (slash === -1 ? token : token.slice(slash + 1)).toUpperCase();
 }
 
-function formatAccept(accept?: string) {
-  if (!accept) return ANY_FILES;
+function formatAccept(accept: string | undefined, fallback: string) {
+  if (!accept) return fallback;
   const tokens = accept.split(',').map(formatToken).filter(Boolean);
-  return tokens.length > 0 ? tokens.join(', ') : ANY_FILES;
+  return tokens.length > 0 ? tokens.join(', ') : fallback;
 }
 
 export function FileUpload({
@@ -64,6 +62,7 @@ export function FileUpload({
   onRemove,
   className,
 }: FileUploadProps) {
+  const labels = useLabels();
   const generated = useDomId();
   const [dragging, setDragging] = useState(false);
   const [rejection, setRejection] = useState<string | null>(null);
@@ -85,12 +84,13 @@ export function FileUpload({
     setRejection(
       [
         oversized.length > 0 && maxSize !== undefined
-          ? `Превышен размер, максимум ${formatBytes(maxSize)}: ${oversized
-              .map((file) => file.name)
-              .join(', ')}`
+          ? labels.uploadTooLarge(
+              formatBytes(maxSize),
+              oversized.map((file) => file.name).join(', ')
+            )
           : null,
         mistyped.length > 0
-          ? `Не подходит формат: ${mistyped.map((file) => file.name).join(', ')}`
+          ? labels.uploadWrongType(mistyped.map((file) => file.name).join(', '))
           : null,
       ]
         .filter(Boolean)
@@ -137,10 +137,10 @@ export function FileUpload({
           <Icon name="upload" size={28} />
         </span>
         <Text as="span" id={labelId} size="m" weight="medium">
-          {label ?? DEFAULT_LABEL}
+          {label ?? labels.uploadPrompt}
         </Text>
         <Text as="span" id={formatsId} size="s" tone="muted">
-          {formats ?? formatAccept(accept)}
+          {formats ?? formatAccept(accept, labels.anyFiles)}
           {maxSize !== undefined ? ` · до ${formatBytes(maxSize)}` : null}
         </Text>
         {hint ? (
@@ -158,7 +158,7 @@ export function FileUpload({
               {onRemove ? (
                 <IconButton
                   icon="close"
-                  label={`Удалить ${file.name}`}
+                  label={labels.removeFile(file.name)}
                   size="xs"
                   variant="plain"
                   onClick={() => onRemove(file)}

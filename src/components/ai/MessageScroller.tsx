@@ -13,6 +13,7 @@ import {
 import styles from './MessageScroller.module.css';
 import { Icon } from '../ui/Icon';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 type ScrollPosition = 'start' | 'end' | 'last-anchor';
 type ScrollAlign = 'start' | 'center' | 'end' | 'nearest';
@@ -475,11 +476,12 @@ function ScrollerViewport({
   className,
   preserveScrollOnPrepend = true,
   role = 'region',
-  'aria-label': ariaLabel = 'Сообщения',
+  'aria-label': ariaLabel,
   tabIndex = 0,
   ref,
   ...rest
 }: ComponentProps<'div'> & { preserveScrollOnPrepend?: boolean }) {
+  const labels = useLabels();
   const context = useScrollerContext();
   const { registerViewport, setPreserveScrollOnPrepend } = context;
   const setRef = useCallback(
@@ -497,7 +499,7 @@ function ScrollerViewport({
     <div
       {...scrollerData(context)}
       role={role}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? labels.messages}
       tabIndex={tabIndex}
       className={cx(styles.viewport, 'tb-scroll-fade-y', className)}
       {...rest}
@@ -555,9 +557,10 @@ function ScrollerButton({
   direction = 'end',
   ...rest
 }: ComponentProps<'button'> & { behavior?: ScrollBehavior; direction?: 'start' | 'end' }) {
+  const labels = useLabels();
   const context = useScrollerContext();
   const active = direction === 'end' ? context.scrollable.end : context.scrollable.start;
-  const label = direction === 'end' ? 'Прокрутить к последнему сообщению' : 'Прокрутить к началу';
+  const label = direction === 'end' ? labels.scrollToLatest : labels.scrollToStart;
   return (
     <button
       type="button"

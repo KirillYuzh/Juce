@@ -19,6 +19,7 @@ import { safeHref } from '../../lib/url';
 import { withoutAnchorProps } from '../../lib/link';
 import { lockScroll } from '../../lib/scroll-lock';
 import { useControllableState } from '../../lib/use-controllable-state';
+import { useLabels } from '../../lib/labels';
 
 export const SIDEBAR_WIDTH = '16rem';
 export const SIDEBAR_WIDTH_MOBILE = '18rem';
@@ -258,20 +259,15 @@ export function Sidebar({
   );
 }
 
-export function SidebarTrigger({
-  label = 'Переключить панель',
-  className,
-}: {
-  label?: string;
-  className?: string;
-}) {
+export function SidebarTrigger({ label, className }: { label?: string; className?: string }) {
+  const labels = useLabels();
   const { toggleSidebar, state, isMobile, openMobile, triggerRef } = useSidebar();
   const expanded = isMobile ? openMobile : state === 'expanded';
   return (
     <IconButton
       ref={triggerRef}
       icon="menu"
-      label={label}
+      label={label ?? labels.toggleSidebar}
       variant="plain"
       className={cx(styles.trigger, className)}
       aria-expanded={expanded}
@@ -582,13 +578,14 @@ export function SidebarMenuSubSkeleton({ className }: { className?: string }) {
 }
 
 export function SidebarRail({ className }: { className?: string }) {
+  const labels = useLabels();
   const { toggleSidebar, state, sidebarId } = useSidebar();
   const expanded = state === 'expanded';
   return (
     <button
       type="button"
       className={cx(styles.rail, className)}
-      aria-label={expanded ? 'Свернуть панель' : 'Развернуть панель'}
+      aria-label={expanded ? labels.collapseSidebar : labels.expandSidebar}
       aria-expanded={expanded}
       aria-controls={sidebarId}
       onClick={toggleSidebar}

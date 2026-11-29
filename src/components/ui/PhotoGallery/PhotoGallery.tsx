@@ -6,6 +6,7 @@ import { Image } from '../Image';
 import { Grid, type Space } from '../Layout';
 import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
 export interface PhotoGalleryItem {
   id?: string;
@@ -23,6 +24,7 @@ export interface PhotoGalleryProps {
 }
 
 export function PhotoGallery({ items, columns = 3, gap = '3', className }: PhotoGalleryProps) {
+  const labels = useLabels();
   const [active, setActive] = useState<number | null>(null);
   const open = active !== null;
   const photo = active === null ? null : items[active];
@@ -54,7 +56,7 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
             key={item.id ?? item.src}
             type="button"
             className={styles.thumb}
-            aria-label={`Открыть фото: ${item.alt}`}
+            aria-label={labels.openPhoto(item.alt)}
             onClick={() => setActive(index)}
           >
             <Image
@@ -92,7 +94,7 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
               <div className={styles.bar}>
                 <IconButton
                   icon="chevronLeft"
-                  label="Предыдущее фото"
+                  label={labels.previousPhoto}
                   size="s"
                   variant="ghost"
                   onClick={() => step(-1)}
@@ -102,7 +104,7 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
                 </Text>
                 <IconButton
                   icon="chevronRight"
-                  label="Следующее фото"
+                  label={labels.nextPhoto}
                   size="s"
                   variant="ghost"
                   onClick={() => step(1)}

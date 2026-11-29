@@ -11,6 +11,7 @@ import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
 import { useDismiss } from '../../lib/use-dismiss';
 import { useRovingFocus } from '../../lib/use-roving-focus';
+import { useLabels } from '../../lib/labels';
 
 export interface ChatListItem {
   id: string;
@@ -74,6 +75,7 @@ interface ChatActionsProps {
 }
 
 function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
+  const labels = useLabels();
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -101,13 +103,13 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
   }> = [
     {
       id: 'copy',
-      label: 'Скопировать',
+      label: labels.copyChat,
       icon: 'copy',
       run: () => onCopy(chat),
     },
     {
       id: 'download',
-      label: 'Скачать',
+      label: labels.downloadChat,
       icon: 'download',
       run: () => (onDownload ? onDownload(chat) : downloadChat(chat)),
     },
@@ -116,7 +118,7 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
   if (onDelete) {
     actions.push({
       id: 'delete',
-      label: 'Удалить',
+      label: labels.deleteChat,
       icon: 'trash',
       danger: true,
       run: () => onDelete(chat, triggerRef.current),
@@ -150,13 +152,13 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
         icon="more"
         size="xs"
         variant="ghost"
-        label={`Действия с чатом «${chat.title}»`}
+        label={labels.chatActions(chat.title)}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       />
       {open && (
-        <div className={styles.menu} role="menu" aria-label={`Действия с чатом «${chat.title}»`}>
+        <div className={styles.menu} role="menu" aria-label={labels.chatActions(chat.title)}>
           {actions.map((action, index) => (
             <button
               key={action.id}
@@ -194,12 +196,16 @@ export function ChatList({
   onDownload,
   loading = false,
   searchable = true,
-  searchPlaceholder = 'Поиск',
-  newChatLabel = 'Новый диалог',
-  emptyText = 'Здесь будут диалоги с помощником',
+  searchPlaceholder,
+  newChatLabel,
+  emptyText,
   className,
-  'aria-label': ariaLabel = 'Диалоги',
+  'aria-label': ariaLabel,
 }: ChatListProps) {
+  const labels = useLabels();
+  const resolvedSearchPlaceholder = searchPlaceholder ?? labels.chatSearchPlaceholder;
+  const resolvedNewChatLabel = newChatLabel ?? labels.newChat;
+  const resolvedEmptyText = emptyText ?? labels.chatEmpty;
   const [query, setQuery] = useState('');
   const [pendingDelete, setPendingDelete] = useState<ChatListItem | null>(null);
   const pendingFocus = useRef<{ id: string | null } | null>(null);
@@ -232,10 +238,10 @@ export function ChatList({
     ? ''
     : needle
       ? filtered.length > 0
-        ? `Найдено ${filtered.length}`
-        : 'Ничего не найдено'
+        ? labels.searchResults(filtered.length)
+        : labels.nothingFound
       : filtered.length === 0
-        ? emptyText
+        ? resolvedEmptyText
         : '';
 
   const focusSearch = useCallback(() => {
@@ -324,7 +330,7 @@ export function ChatList({
     <aside
       className={cx(styles.list, className)}
       data-chat-list
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? labels.chats}
       aria-busy={loading || undefined}
     >
       <div role="status" aria-live="polite" className="tb-visually-hidden">
@@ -341,8 +347,8 @@ export function ChatList({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder={searchPlaceholder}
-                aria-label="Поиск по диалогам"
+                placeholder={resolvedSearchPlaceholder}
+                aria-label={labels.chatSearch}
               />
             </div>
           )}
@@ -351,7 +357,7 @@ export function ChatList({
               icon="plus"
               size="xs"
               variant="plain"
-              label={newChatLabel}
+              label={resolvedNewChatLabel}
               onClick={onCreate}
             />
           )}
@@ -369,7 +375,7 @@ export function ChatList({
           </ul>
         ) : filtered.length === 0 ? (
           <div aria-hidden="true">
-            <StateMessage title={needle ? 'Ничего не найдено' : emptyText} />
+            <StateMessage title={needle ? labels.nothingFound : resolvedEmptyText} />
           </div>
         ) : (
           <ul className={styles.items}>
@@ -422,10 +428,10 @@ export function ChatList({
           if (open) return;
           setPendingDelete(null);
         }}
-        title={pendingDelete ? `Удалить чат «${pendingDelete.title}»?` : ''}
-        description="История переписки удалится без возможности восстановления."
-        cancelLabel="Оставить"
-        confirmLabel="Удалить"
+        title={pendingDelete ? labels.deleteChatTitle(pendingDelete.title) : ''}
+        description={labels.deleteChatDescription}
+        cancelLabel={labels.keepChat}
+        confirmLabel={labels.deleteChat}
         onConfirm={() => {
           if (!pendingDelete) return;
           const removed = filtered.findIndex((chat) => chat.id === pendingDelete.id);

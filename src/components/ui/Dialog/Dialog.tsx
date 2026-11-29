@@ -3,6 +3,7 @@ import styles from './Dialog.module.css';
 import { Button, IconButton } from '../Button';
 import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
 import { lockScroll } from '../../../lib/scroll-lock';
 import { registerModalLayer } from '../../../lib/modal-layer';
 import { Heading, Text } from '../Typography';
@@ -75,6 +76,7 @@ export function DialogContent({
   closable = true,
   className,
 }: DialogContentProps) {
+  const labels = useLabels();
   const { open, setOpen, titleId, descriptionId } = useDialog('DialogContent');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -138,7 +140,7 @@ export function DialogContent({
           <IconButton
             className={styles.close}
             icon="close"
-            label="Закрыть"
+            label={labels.close}
             size="s"
             variant="ghost"
             onClick={() => setOpen(false)}
@@ -205,6 +207,7 @@ export function DialogFooter({ children, className }: { children: ReactNode; cla
 }
 
 export function DialogClose({ children, className }: { children?: ReactNode; className?: string }) {
+  const labels = useLabels();
   const { setOpen } = useDialog('DialogClose');
 
   if (children) {
@@ -219,7 +222,7 @@ export function DialogClose({ children, className }: { children?: ReactNode; cla
     <IconButton
       className={className}
       icon="close"
-      label="Закрыть"
+      label={labels.close}
       variant="ghost"
       onClick={() => setOpen(false)}
     />

@@ -196,6 +196,8 @@ export type { ThemeName } from './styles/themes';
 export { themeInitScript } from './styles/theme-script';
 export type { ThemeInitScriptOptions } from './styles/theme-script';
 export type { LinkRenderer, LinkRendererProps } from './lib/link';
+export { defaultLabels, LabelsProvider, useLabels } from './lib/labels';
+export type { Labels } from './lib/labels';
 
 export * from './components/ui/date-picker';
 export * from './components/ui/code-block';

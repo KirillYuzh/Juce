@@ -3,6 +3,7 @@ import styles from './Table.module.css';
 import { Checkbox, Input } from '../Fields';
 import { Icon } from '../Icon';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
 export type TableAlign = 'start' | 'center' | 'end';
 export type TableDensity = 's' | 'm' | 'l';
@@ -97,7 +98,7 @@ export function Table<Row>({
   caption,
   density = 'm',
   align = 'start',
-  empty = 'Нет данных',
+  empty,
   sort,
   onSortChange,
   filters,
@@ -109,6 +110,7 @@ export function Table<Row>({
   rowLabel,
   className,
 }: TableProps<Row>) {
+  const labels = useLabels();
   const withSelection = Boolean(selectable && onSelectionChange);
   const grid = Boolean(onRowClick || withSelection);
   const [activeRow, setActiveRow] = useState(0);
@@ -279,7 +281,7 @@ export function Table<Row>({
                     disabled={visible.length === 0}
                     onChange={handleSelectAll}
                     onClick={(event) => event.stopPropagation()}
-                    aria-label="Выбрать все"
+                    aria-label={labels.selectAll}
                     label={null}
                   />
                 </span>
@@ -337,8 +339,10 @@ export function Table<Row>({
                   {isValueColumn(column) && column.filterable && (
                     <Input
                       size="s"
-                      placeholder="Фильтр"
-                      aria-label={`Фильтр: ${typeof column.header === 'string' ? column.header : column.id}`}
+                      placeholder={labels.filterPlaceholder}
+                      aria-label={labels.filterLabel(
+                        typeof column.header === 'string' ? column.header : column.id
+                      )}
                       value={filters?.[column.id] ?? ''}
                       onChange={(event) =>
                         onFiltersChange({ ...filters, [column.id]: event.target.value })
@@ -354,7 +358,7 @@ export function Table<Row>({
           {visible.length === 0 ? (
             <tr role="row">
               <td className={styles.empty} colSpan={columns.length + (withSelection ? 1 : 0)}>
-                {empty}
+                {empty ?? labels.noData}
               </td>
             </tr>
           ) : (
@@ -390,7 +394,7 @@ export function Table<Row>({
                           checked={selected}
                           onChange={() => handleToggleRow(key)}
                           onClick={(event) => event.stopPropagation()}
-                          aria-label={rowLabel?.(row) ?? 'Выбрать строку'}
+                          aria-label={rowLabel?.(row) ?? labels.selectRow}
                           label={null}
                         />
                       </span>

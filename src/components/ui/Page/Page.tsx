@@ -4,6 +4,7 @@ import { Stack } from '../Layout';
 import { Heading, Text } from '../Typography';
 import { linkProps, type LinkRenderer } from '../../../lib/link';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
 export interface PageProps {
   children: ReactNode;
@@ -83,13 +84,10 @@ export interface BreadcrumbsProps {
   label?: string;
 }
 
-export function Breadcrumbs({
-  items,
-  linkComponent: LinkComponent,
-  label = 'Хлебные крошки',
-}: BreadcrumbsProps) {
+export function Breadcrumbs({ items, linkComponent: LinkComponent, label }: BreadcrumbsProps) {
+  const labels = useLabels();
   return (
-    <nav aria-label={label} className={styles.breadcrumbs}>
+    <nav aria-label={label ?? labels.breadcrumbs} className={styles.breadcrumbs}>
       <ol className={styles.crumbs}>
         {items.map((item, index) => {
           const current = index === items.length - 1;

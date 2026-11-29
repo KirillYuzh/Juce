@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import styles from './Chart.module.css';
+import { useLabels } from '../../../lib/labels';
 import { ChartGrid, ChartSurface, ChartTooltip, ChartXAxis } from './ChartParts';
 import {
   bandIndex,
@@ -52,6 +53,7 @@ export function BarChart({
   className,
   'aria-label': ariaLabel,
 }: BarChartProps) {
+  const text = useLabels();
   const [plotRef, width] = usePlotWidth();
   const [hover, setHover] = useState<{ index: number; x: number; y: number } | null>(null);
   const colors = seriesColors(series);
@@ -132,7 +134,7 @@ export function BarChart({
     setHover({ index, x: event.clientX - bounds.left, y: event.clientY - bounds.top });
   };
 
-  const label = ariaLabel ?? `График: ${series.map((item) => item.label).join(', ')}`;
+  const label = ariaLabel ?? text.chartGraph(series.map((item) => item.label).join(', '));
   const flipTooltip = hover !== null && width - hover.x < 200;
   const every = labelStep(
     data.length,

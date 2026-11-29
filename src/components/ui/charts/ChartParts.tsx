@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import styles from './Chart.module.css';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 import {
   labelStep,
   linePath,
@@ -348,6 +349,7 @@ export function ChartFrame({
   defs,
   layer,
 }: ChartFrameProps) {
+  const text = useLabels();
   const [plotRef, width] = usePlotWidth();
   const [hovered, setHovered] = useState<number | null>(null);
   const colors = seriesColors(series);
@@ -431,7 +433,7 @@ export function ChartFrame({
     setHovered(index);
   };
 
-  const label = ariaLabel ?? `График: ${series.map((item) => item.label).join(', ')}`;
+  const label = ariaLabel ?? text.chartGraph(series.map((item) => item.label).join(', '));
   const active = hovered !== null && hovered < data.length ? hovered : null;
   const activeRow = active === null ? undefined : data[active];
   const tooltipX = active === null ? 0 : geometry.x(active);

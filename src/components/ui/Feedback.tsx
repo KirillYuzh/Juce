@@ -4,6 +4,7 @@ import { Button } from './Button';
 import { Text } from './Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
 export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -58,6 +59,7 @@ export function CookieNotice({
   onAccept,
   className,
 }: CookieNoticeProps) {
+  const labels = useLabels();
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
   return (
@@ -65,7 +67,7 @@ export function CookieNotice({
       className={cx(styles.cookie, className)}
       role="region"
       aria-live="polite"
-      aria-label="Использование куки"
+      aria-label={labels.cookieUsage}
     >
       <Text as="span" size="s" className={styles.cookieText}>
         {text}

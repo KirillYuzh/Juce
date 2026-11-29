@@ -12,6 +12,7 @@ import { StateMessage } from '../ui/StateMessage';
 import { Heading, Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
 export interface ChatMessage {
   id: string;
@@ -89,6 +90,7 @@ export function Chat({
   authorInitials,
   conversationKey,
 }: ChatProps) {
+  const labels = useLabels();
   const emptyKey = useDomId();
   const scrollKey =
     conversationKey !== undefined ? String(conversationKey) : (messages[0]?.id ?? emptyKey);
@@ -96,7 +98,7 @@ export function Chat({
   const composerStatus = status ?? (anyStreaming ? 'streaming' : 'ready');
   const retry = useCallback((id: string) => onRetry?.(id), [onRetry]);
   const lastIndex = messages.length - 1;
-  const assistantLabel = authorName ?? 'Ответ ассистента';
+  const assistantLabel = authorName ?? labels.assistantMessage;
   const hasHeader =
     title !== undefined ||
     subtitle !== undefined ||
@@ -148,7 +150,7 @@ export function Chat({
                       messageId={message.id}
                       scrollAnchor={message.role === 'user'}
                       role="article"
-                      aria-label={message.role === 'user' ? 'Ваше сообщение' : assistantLabel}
+                      aria-label={message.role === 'user' ? labels.userMessage : assistantLabel}
                     >
                       {message.role === 'user' ? (
                         <UserMessage message={message} />
@@ -243,6 +245,7 @@ const AssistantMessage = memo(function AssistantMessage({
   authorName?: string;
   authorInitials?: string;
 }) {
+  const labels = useLabels();
   const pending = message.streaming && message.extra === undefined && !message.content?.trim();
 
   return (
@@ -264,7 +267,7 @@ const AssistantMessage = memo(function AssistantMessage({
         {message.extra !== undefined ? (
           message.extra
         ) : pending ? (
-          <div className={styles.pending} role="status" aria-label="Ответ готовится">
+          <div className={styles.pending} role="status" aria-label={labels.pendingAnswer}>
             <Skeleton height={14} width="72%" radius="xxs" />
             <Skeleton height={14} width="100%" radius="xxs" />
             <Skeleton height={14} width="48%" radius="xxs" />
@@ -274,7 +277,7 @@ const AssistantMessage = memo(function AssistantMessage({
         ) : null}
         {message.error && (
           <Text as="span" role="alert" size="xs" tone="error">
-            {message.errorText ?? 'Не удалось получить ответ. Попробуйте ещё раз.'}
+            {message.errorText ?? labels.chatError}
           </Text>
         )}
         {showSources && message.sources && message.sources.length > 0 && (

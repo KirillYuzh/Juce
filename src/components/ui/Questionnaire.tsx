@@ -15,6 +15,7 @@ import { Icon } from './Icon';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 import { clamp } from '../../lib/clamp';
+import { useLabels } from '../../lib/labels';
 
 export type QuestionnaireAnswers = Record<string, string | string[]>;
 
@@ -86,6 +87,7 @@ export function Questionnaire({
   children,
   className,
 }: QuestionnaireProps) {
+  const labels = useLabels();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuestionnaireAnswers>(defaultValues ?? {});
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +128,7 @@ export function Questionnaire({
   const next = () => {
     if (!active) return;
     if (active.required && !answered(active, answers)) {
-      setError('Выберите ответ, чтобы продолжить');
+      setError(labels.answerRequired);
       return;
     }
     goTo(index + 1);
@@ -136,7 +138,7 @@ export function Questionnaire({
     const invalid = items.findIndex((item) => item.required && !answered(item, answers));
     if (invalid >= 0) {
       setIndex(invalid);
-      setError('Выберите ответ, чтобы продолжить');
+      setError(labels.answerRequired);
       return;
     }
     const result: QuestionnaireAnswers = {};
@@ -191,12 +193,13 @@ export function Questionnaire({
 }
 
 export function QuestionnaireProgress({ className }: { className?: string }) {
+  const labels = useLabels();
   const { index, items } = useQuestionnaire('QuestionnaireProgress');
   const total = items.length || 1;
   return (
     <div className={cx(styles.progress, className)}>
       <span className={styles.progressText}>
-        Вопрос {Math.min(index + 1, total)} из {total}
+        {labels.questionnaireStep(Math.min(index + 1, total), total)}
       </span>
       <div
         className={styles.progressTrack}
@@ -204,7 +207,7 @@ export function QuestionnaireProgress({ className }: { className?: string }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index + 1}
-        aria-label="Пройдено вопросов"
+        aria-label={labels.questionnaireProgress}
       >
         <span
           className={styles.progressFill}
@@ -365,41 +368,45 @@ export function QuestionnaireActions({ children }: { children: ReactNode }) {
   return <div className={styles.actions}>{children}</div>;
 }
 
-export function QuestionnairePrevious({ label = 'Назад' }: { label?: string }) {
+export function QuestionnairePrevious({ label }: { label?: string }) {
+  const labels = useLabels();
   const { isFirst, previous } = useQuestionnaire('QuestionnairePrevious');
   return (
     <Button variant="outline" size="m" disabled={isFirst} onClick={previous}>
-      {label}
+      {label ?? labels.back}
     </Button>
   );
 }
 
-export function QuestionnaireSkip({ label = 'Пропустить' }: { label?: string }) {
+export function QuestionnaireSkip({ label }: { label?: string }) {
+  const labels = useLabels();
   const { active, isLast, skip } = useQuestionnaire('QuestionnaireSkip');
   if (!active || active.required || isLast) return null;
   return (
     <Button variant="ghost" size="m" onClick={skip}>
-      {label}
+      {label ?? labels.skip}
     </Button>
   );
 }
 
-export function QuestionnaireNext({ label = 'Далее' }: { label?: string }) {
+export function QuestionnaireNext({ label }: { label?: string }) {
+  const labels = useLabels();
   const { isLast } = useQuestionnaire('QuestionnaireNext');
   if (isLast) return null;
   return (
     <Button variant="primary" size="m" type="submit">
-      {label}
+      {label ?? labels.next}
     </Button>
   );
 }
 
-export function QuestionnaireSubmit({ label = 'Отправить' }: { label?: string }) {
+export function QuestionnaireSubmit({ label }: { label?: string }) {
+  const labels = useLabels();
   const { isLast } = useQuestionnaire('QuestionnaireSubmit');
   if (!isLast) return null;
   return (
     <Button variant="secondary" size="m" type="submit">
-      {label}
+      {label ?? labels.submit}
     </Button>
   );
 }

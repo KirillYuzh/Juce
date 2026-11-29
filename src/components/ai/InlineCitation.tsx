@@ -5,6 +5,7 @@ import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { hostOf } from '../../lib/url';
 import { linkProps, type LinkRenderer } from '../../lib/link';
+import { useLabels } from '../../lib/labels';
 
 export interface CitationSource {
   url: string;
@@ -94,6 +95,7 @@ export function InlineCitationSource({
   onOpen,
   linkComponent: Link,
 }: InlineCitationSourceProps) {
+  const labels = useLabels();
   const source: CitationSource = { url, title, host, description, icon, href, onOpen };
   const link = onOpen ? undefined : linkProps(href ?? url);
   const opensInNewTab = link?.target === '_blank';
@@ -105,7 +107,7 @@ export function InlineCitationSource({
       <Text as="span" size="s" weight="medium" tone="link">
         {label}
       </Text>
-      {opensInNewTab && <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>}
+      {opensInNewTab && <span className="tb-visually-hidden">{labels.opensInNewTab}</span>}
     </>
   );
 

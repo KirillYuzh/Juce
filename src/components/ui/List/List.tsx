@@ -6,6 +6,7 @@ import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
 import { linkProps } from '../../../lib/link';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
 
 export interface ListProps {
   children: ReactNode;
@@ -88,10 +89,11 @@ export interface CollapsibleListProps {
 export function CollapsibleList({
   items,
   initial = 5,
-  moreLabel = 'Показать все',
-  lessLabel = 'Свернуть',
+  moreLabel,
+  lessLabel,
   className,
 }: CollapsibleListProps) {
+  const labels = useLabels();
   const [expanded, setExpanded] = useState(false);
   const listId = `collapsible-list-${useDomId()}`;
   const visible = expanded ? items : items.slice(0, initial);
@@ -114,7 +116,7 @@ export function CollapsibleList({
           aria-controls={listId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? lessLabel : moreLabel}
+          {expanded ? (lessLabel ?? labels.collapse) : (moreLabel ?? labels.showAll)}
         </Button>
       ) : null}
     </Stack>

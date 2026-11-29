@@ -16,6 +16,7 @@ import { Icon, type IconName } from '../Icon';
 import { Button, IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
 import { getModalLayer, getServerModalLayer, subscribeModalLayer } from '../../../lib/modal-layer';
 
 export type ToastTone = 'neutral' | 'success' | 'error' | 'warning';
@@ -64,6 +65,7 @@ const DEFAULT_MAX = 3;
 const ToastContext = createContext<ToastApi | null>(null);
 
 function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id?: string) => void }) {
+  const labels = useLabels();
   const { id, title, description, tone, duration, action } = item;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -104,7 +106,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id?: stri
           </Text>
           <IconButton
             icon="close"
-            label="Закрыть уведомление"
+            label={labels.closeNotification}
             size="xs"
             variant="plain"
             className={styles.close}

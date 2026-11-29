@@ -12,6 +12,7 @@ import {
 import { Icon } from '../ui/Icon';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 export interface StackFrame {
   raw: string;
@@ -55,6 +56,7 @@ export function StackTrace({
   className,
   title,
 }: StackTraceProps) {
+  const labels = useLabels();
   const { error, frames } = useMemo(() => parseStackTrace(stack), [stack]);
   const { copied, copy } = useCopy(stack);
 
@@ -67,13 +69,13 @@ export function StackTrace({
               <TraceIcon>
                 <Icon name="alertCircle" size={16} />
               </TraceIcon>
-              <TraceTitle>{title ?? `Ошибка: ${error}`}</TraceTitle>
+              <TraceTitle>{title ?? labels.stackError(error)}</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>
           <button
             type="button"
             className={styles.copy}
-            aria-label={copied ? 'Скопировано' : 'Скопировать стек'}
+            aria-label={copied ? labels.copied : labels.copyStack}
             onClick={copy}
           >
             <Icon name={copied ? 'check' : 'copy'} size={16} />
@@ -106,7 +108,7 @@ export function StackTrace({
         </TraceCollapsibleContent>
       </TraceCollapsible>
       <span aria-live="polite" className="tb-visually-hidden">
-        {copied ? 'Скопировано' : ''}
+        {copied ? labels.copied : ''}
       </span>
     </Trace>
   );

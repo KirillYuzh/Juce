@@ -8,6 +8,7 @@ import { cx } from '../../lib/cx';
 import { partitionFiles } from '../../lib/file-accept';
 import { formatBytes } from '../../lib/format-bytes';
 import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
 export type PromptInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
@@ -44,17 +45,21 @@ export function PromptInput({
   onSubmit,
   onStop,
   status = 'ready',
-  placeholder = 'Спросите про код, алгоритм или теорему…',
+  placeholder,
   disabled = false,
   accept,
   multiple = true,
   maxFileSize,
-  hint = 'Enter — отправить, Shift+Enter — новая строка',
+  hint,
   actions,
   className,
   id,
-  'aria-label': ariaLabel = 'Сообщение ассистенту',
+  'aria-label': ariaLabel,
 }: PromptInputProps) {
+  const labels = useLabels();
+  const resolvedPlaceholder = placeholder ?? labels.promptPlaceholder;
+  const resolvedHint = hint ?? labels.promptHint;
+  const resolvedLabel = ariaLabel ?? labels.promptLabel;
   const [inner, setInner] = useState(defaultValue);
   const [files, setFiles] = useState<File[]>([]);
   const [rejection, setRejection] = useState<string | null>(null);
@@ -102,9 +107,9 @@ export function PromptInput({
     const lastMistyped = mistyped.at(-1);
     let rejected: string | null = null;
     if (lastOversized && maxFileSize !== undefined) {
-      rejected = `Файл «${lastOversized.name}» больше ${formatBytes(maxFileSize)}`;
+      rejected = labels.fileTooLarge(lastOversized.name, formatBytes(maxFileSize));
     } else if (lastMistyped) {
-      rejected = `Файл «${lastMistyped.name}» не подходит по типу`;
+      rejected = labels.fileWrongType(lastMistyped.name);
     }
     setRejection(rejected);
     if (accepted.length > 0) setFiles((current) => [...current, ...accepted]);
@@ -131,7 +136,7 @@ export function PromptInput({
                 <button
                   type="button"
                   className={styles.remove}
-                  aria-label={`Убрать файл ${file.name}`}
+                  aria-label={labels.removeAttachment(file.name)}
                   onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
                 >
                   <Icon name="close" size={12} />
@@ -146,9 +151,9 @@ export function PromptInput({
           id={inputId}
           className={styles.textarea}
           value={text}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-          aria-describedby={hint ? hintId : undefined}
+          placeholder={resolvedPlaceholder}
+          aria-label={resolvedLabel}
+          aria-describedby={resolvedHint ? hintId : undefined}
           aria-keyshortcuts="Enter"
           disabled={disabled}
           rows={1}
@@ -170,14 +175,14 @@ export function PromptInput({
               disabled={disabled}
               className={styles.attachButton}
               inputClassName={styles.fileInput}
-              inputProps={{ 'aria-label': 'Прикрепить файлы' }}
+              inputProps={{ 'aria-label': labels.attachFiles }}
               onFiles={addFiles}
             >
               <Icon name="paperclip" size={20} />
             </FileField>
           </div>
 
-          {(rejection || hint) && (
+          {(rejection || resolvedHint) && (
             <Text
               as="span"
               id={hintId}
@@ -186,7 +191,7 @@ export function PromptInput({
               role={rejection ? 'alert' : undefined}
               className={styles.status}
             >
-              {rejection ?? hint}
+              {rejection ?? resolvedHint}
             </Text>
           )}
 
@@ -194,7 +199,7 @@ export function PromptInput({
             <button
               type="button"
               className={cx(styles.send, styles.stop)}
-              aria-label="Остановить ответ"
+              aria-label={labels.stopResponse}
               onClick={onStop}
             >
               <Icon name="square" size={16} />
@@ -203,7 +208,7 @@ export function PromptInput({
             <button
               type="submit"
               className={styles.send}
-              aria-label="Отправить сообщение"
+              aria-label={labels.sendMessage}
               disabled={!canSend}
             >
               {status === 'submitted' ? <Spinner size={16} /> : <Icon name="arrowUp" size={20} />}

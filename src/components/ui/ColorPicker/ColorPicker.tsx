@@ -5,6 +5,7 @@ import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useRovingFocus } from '../../../lib/use-roving-focus';
+import { useLabels } from '../../../lib/labels';
 
 export const COLOR_PRESETS = [
   '#ff6574',
@@ -51,11 +52,13 @@ export function ColorPicker({
   defaultValue,
   onChange,
   colors = COLOR_PRESETS,
-  label = 'Цвет',
+  label,
   hint,
   className,
   disabled,
 }: ColorPickerProps) {
+  const labels = useLabels();
+  const resolvedLabel = label ?? labels.color;
   const palette = [
     ...new Set(
       colors.map((color) => normalizeHex(color)).filter((color): color is string => color !== null)
@@ -108,7 +111,7 @@ export function ColorPicker({
       {swatches.length > 0 ? (
         <div
           role="radiogroup"
-          aria-label={label}
+          aria-label={resolvedLabel}
           aria-disabled={disabled || undefined}
           className={styles.swatches}
           onKeyDown={onSwatchKeyDown}
@@ -142,7 +145,7 @@ export function ColorPicker({
         size="s"
         spellCheck={false}
         disabled={disabled}
-        aria-label={label === 'Цвет' ? 'HEX-код цвета' : `${label}: HEX`}
+        aria-label={resolvedLabel === labels.color ? labels.colorHex : `${resolvedLabel}: HEX`}
         value={draft}
         onChange={(event) => onHexChange(event.target.value)}
         onBlur={() => setDraft(selected)}

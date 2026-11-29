@@ -3,6 +3,7 @@ import styles from './Message.module.css';
 import { IconButton } from '../ui/Button';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 export type MessageAlign = 'start' | 'end';
 export type BubbleVariant = 'muted' | 'accent' | 'outline';
@@ -56,6 +57,7 @@ export function MessageReactions({
   retryOnly = false,
   className,
 }: MessageReactionsProps) {
+  const labels = useLabels();
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const { copied, copy } = useCopy(content);
 
@@ -65,7 +67,7 @@ export function MessageReactions({
       <MessageFooter className={className}>
         <IconButton
           icon="refresh"
-          label="Повторить ответ"
+          label={labels.retryResponse}
           size="xs"
           variant="ghost"
           onClick={onRetry}
@@ -78,14 +80,14 @@ export function MessageReactions({
     <MessageFooter className={className}>
       <IconButton
         icon={copied ? 'check' : 'copy'}
-        label={copied ? 'Скопировано' : 'Скопировать ответ'}
+        label={copied ? labels.copied : labels.copyResponse}
         size="xs"
         variant="ghost"
         onClick={copy}
       />
       <IconButton
         icon={vote === 'up' ? 'thumbsUpFilled' : 'thumbsUp'}
-        label="Полезный ответ"
+        label={labels.helpfulResponse}
         size="xs"
         variant="ghost"
         aria-pressed={vote === 'up'}
@@ -93,7 +95,7 @@ export function MessageReactions({
       />
       <IconButton
         icon={vote === 'down' ? 'thumbsDownFilled' : 'thumbsDown'}
-        label="Неполезный ответ"
+        label={labels.unhelpfulResponse}
         size="xs"
         variant="ghost"
         aria-pressed={vote === 'down'}
@@ -102,7 +104,7 @@ export function MessageReactions({
       {onRetry && (
         <IconButton
           icon="refresh"
-          label="Повторить ответ"
+          label={labels.retryResponse}
           size="xs"
           variant="ghost"
           onClick={onRetry}

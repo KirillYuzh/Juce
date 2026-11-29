@@ -7,6 +7,7 @@ import { cx } from '../../lib/cx';
 import { useControllableState } from '../../lib/use-controllable-state';
 import { useDomId } from '../../lib/use-id';
 import { useRovingFocus } from '../../lib/use-roving-focus';
+import { useLabels } from '../../lib/labels';
 
 export interface TabItem {
   id: string;
@@ -33,8 +34,9 @@ export function Tabs({
   onChange,
   variant = 'segmented',
   className,
-  label = 'Разделы',
+  label,
 }: TabsProps) {
+  const labels = useLabels();
   const baseId = useDomId();
   const [active, setActive] = useControllableState<string | undefined>({
     value,
@@ -70,7 +72,7 @@ export function Tabs({
         className={cx(styles.tabs, 'tb-scrollbar-hidden', className)}
         data-variant={variant}
         role="tablist"
-        aria-label={label}
+        aria-label={label ?? labels.sections}
       >
         {items.map((item, index) => {
           const selected = index === currentIndex;

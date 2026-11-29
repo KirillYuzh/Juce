@@ -16,6 +16,7 @@ import {
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
 import { useControllableState } from '../../../lib/use-controllable-state';
+import { useLabels } from '../../../lib/labels';
 
 export interface DateRangePreset {
   label: string;
@@ -86,6 +87,7 @@ export function DatePicker(props: DatePickerProps) {
     label,
     'aria-label': ariaLabel,
   } = props;
+  const labels = useLabels();
   const binding =
     props.mode === 'range'
       ? { mode: 'range' as const, onSelect: props.onChange }
@@ -131,13 +133,14 @@ export function DatePicker(props: DatePickerProps) {
       : value instanceof Date
         ? formatDate(value)
         : '';
-  const display = text || placeholder || (mode === 'range' ? 'Выберите период' : 'Выберите дату');
+  const display =
+    text || placeholder || (mode === 'range' ? labels.selectPeriod : labels.selectDate);
   const presetItems = binding.mode === 'range' ? (presets ?? defaultRangePresets) : [];
 
   const body = (
     <div className={styles.body}>
       {presetItems.length > 0 && (
-        <div className={styles.presets} role="group" aria-label="Быстрый выбор периода">
+        <div className={styles.presets} role="group" aria-label={labels.quickPeriod}>
           {presetItems.map((preset) => (
             <button
               key={preset.label}
@@ -169,7 +172,7 @@ export function DatePicker(props: DatePickerProps) {
       <div
         className={cx(styles.inline, className)}
         role="group"
-        aria-label={mode === 'range' ? 'Выбор периода' : 'Выбор даты'}
+        aria-label={mode === 'range' ? labels.periodSelection : labels.dateSelection}
       >
         {body}
       </div>
@@ -201,7 +204,7 @@ export function DatePicker(props: DatePickerProps) {
       <PopoverContent
         className={styles.popover}
         role="dialog"
-        aria-label={mode === 'range' ? 'Выбор периода' : 'Выбор даты'}
+        aria-label={mode === 'range' ? labels.periodSelection : labels.dateSelection}
       >
         {body}
       </PopoverContent>

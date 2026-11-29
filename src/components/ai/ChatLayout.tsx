@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type CSSProperties, type ReactNode
 import styles from './ChatLayout.module.css';
 import { IconButton } from '../ui/Button';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 export type ChatSidebarSide = 'left' | 'right';
 
@@ -66,6 +67,7 @@ export function ChatLayout({
 }
 
 export function ChatSidebarToggle({ className }: { className?: string }) {
+  const labels = useLabels();
   const { open, setOpen, side } = useChatLayout();
   const collapse = side === 'left' ? 'chevronLeft' : 'chevronRight';
   const expand = side === 'left' ? 'chevronRight' : 'chevronLeft';
@@ -73,7 +75,7 @@ export function ChatSidebarToggle({ className }: { className?: string }) {
   return (
     <IconButton
       icon={open ? collapse : expand}
-      label={open ? 'Скрыть список диалогов' : 'Показать список диалогов'}
+      label={open ? labels.hideChatList : labels.showChatList}
       aria-expanded={open}
       variant="plain"
       size="xs"

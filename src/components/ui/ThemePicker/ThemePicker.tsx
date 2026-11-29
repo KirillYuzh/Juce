@@ -3,6 +3,7 @@ import styles from './ThemePicker.module.css';
 import { cx } from '../../../lib/cx';
 import { Text } from '../Typography';
 import { useTheme } from '../ThemeProvider';
+import { useLabels } from '../../../lib/labels';
 
 export interface ThemePickerProps {
   variant?: 'named' | 'dots';
@@ -10,16 +11,18 @@ export interface ThemePickerProps {
   className?: string;
 }
 
-export function ThemePicker({ variant = 'named', label = 'Тема', className }: ThemePickerProps) {
+export function ThemePicker({ variant = 'named', label, className }: ThemePickerProps) {
+  const labels = useLabels();
   const { theme, setTheme, themes } = useTheme();
   const named = variant === 'named';
-  const groupLabel = typeof label === 'string' ? label : 'Тема';
+  const resolvedLabel = label ?? labels.theme;
+  const groupLabel = typeof resolvedLabel === 'string' ? resolvedLabel : labels.theme;
 
   return (
     <div className={cx(styles.root, !named && styles.dots, className)}>
       {named ? (
         <Text as="span" size="s" weight="medium" tone="secondary">
-          {label}
+          {resolvedLabel}
         </Text>
       ) : null}
       <div role="group" aria-label={groupLabel} className={styles.row}>

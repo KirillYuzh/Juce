@@ -13,6 +13,7 @@ import { Icon } from '../ui/Icon';
 import { Text } from '../ui/Typography';
 import { hostOf } from '../../lib/url';
 import { linkProps, type LinkRenderer } from '../../lib/link';
+import { useLabels } from '../../lib/labels';
 
 export interface SourceItem {
   url: string;
@@ -21,14 +22,6 @@ export interface SourceItem {
   icon?: ReactNode;
   href?: string;
   onOpen?: (source: SourceItem) => void;
-}
-
-function plural(count: number) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'источник';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'источника';
-  return 'источников';
 }
 
 export interface SourcesProps {
@@ -44,6 +37,7 @@ export function Sources({
   className,
   linkComponent: Link,
 }: SourcesProps) {
+  const labels = useLabels();
   const unique = useMemo(() => {
     const seen = new Set<string>();
     return sources.filter((source) => {
@@ -61,9 +55,7 @@ export function Sources({
             <TraceIcon>
               <Icon name="globe" size={16} />
             </TraceIcon>
-            <TraceTitle>
-              Использовано {unique.length} {plural(unique.length)}
-            </TraceTitle>
+            <TraceTitle>{labels.sourcesUsed(unique.length)}</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent>
@@ -76,7 +68,7 @@ export function Sources({
                 <>
                   {source.title ?? hostOf(source.url)}
                   {opensInNewTab && (
-                    <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>
+                    <span className="tb-visually-hidden">{labels.opensInNewTab}</span>
                   )}
                 </>
               );

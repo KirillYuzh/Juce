@@ -9,6 +9,7 @@ import type { NavItem } from '../../data/home';
 import { cx } from '../../lib/cx';
 import { linkProps } from '../../lib/link';
 import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
 export interface HeaderProps {
   nav: NavItem[];
@@ -186,6 +187,7 @@ export function Header({
   onSearch,
   className,
 }: HeaderProps) {
+  const labels = useLabels();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = `mobile-menu-${useDomId()}`;
@@ -235,7 +237,7 @@ export function Header({
           </span>
         )}
 
-        <nav className={styles.nav} aria-label="Основное меню">
+        <nav className={styles.nav} aria-label={labels.mainNav}>
           {nav.map((item) => (
             <DesktopNavItem item={item} key={item.title} />
           ))}
@@ -244,7 +246,7 @@ export function Header({
         <div className={styles.actions}>
           <div className={styles.desktopActions}>
             {onSearch && (
-              <IconButton icon="search" label="Поиск" variant="plain" onClick={onSearch} />
+              <IconButton icon="search" label={labels.search} variant="plain" onClick={onSearch} />
             )}
             {loginAnchor ? (
               <a className={styles.login} {...loginAnchor}>
@@ -267,11 +269,13 @@ export function Header({
             <Button variant="secondary" size="m" href={loginHref}>
               {label}
             </Button>
-            {onSearch && <IconButton icon="search" label="Поиск" size="s" onClick={onSearch} />}
+            {onSearch && (
+              <IconButton icon="search" label={labels.search} size="s" onClick={onSearch} />
+            )}
             <IconButton
               ref={burgerRef}
               icon={menuOpen ? 'close' : 'menu'}
-              label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+              label={menuOpen ? labels.closeMenu : labels.openMenu}
               size="s"
               aria-expanded={menuOpen}
               aria-controls={menuOpen ? menuId : undefined}
@@ -284,7 +288,7 @@ export function Header({
       {menuOpen && (
         <div className={styles.mobileMenu} id={menuId} ref={menuRef}>
           <div className="tb-container">
-            <nav aria-label="Мобильное меню">
+            <nav aria-label={labels.mobileNav}>
               {nav.map((item) => {
                 const itemAnchor = item.children || !item.href ? undefined : linkProps(item.href);
                 return (
@@ -296,7 +300,7 @@ export function Header({
                             {item.title}
                           </Text>
                         </div>
-                        <ul aria-label={`Подразделы: ${item.title}`}>
+                        <ul aria-label={labels.subnav(item.title)}>
                           {item.children.map((child) => {
                             const anchor = linkProps(child.href);
                             return (

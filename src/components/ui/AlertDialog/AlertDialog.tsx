@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '../Dialog';
 import { Button } from '../Button';
+import { useLabels } from '../../../lib/labels';
 
 export interface AlertDialogProps {
   open: boolean;
@@ -25,11 +26,12 @@ export function AlertDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Подтвердить',
-  cancelLabel = 'Отмена',
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   className,
 }: AlertDialogProps) {
+  const labels = useLabels();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent role="alertdialog" closable={false} size="s" className={className}>
@@ -39,7 +41,7 @@ export function AlertDialog({
         </DialogHeader>
         <DialogFooter>
           <Button variant="secondary" size="m" onClick={() => onOpenChange(false)}>
-            {cancelLabel}
+            {cancelLabel ?? labels.cancel}
           </Button>
           <Button
             variant="danger"
@@ -49,7 +51,7 @@ export function AlertDialog({
               onOpenChange(false);
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? labels.confirm}
           </Button>
         </DialogFooter>
       </DialogContent>

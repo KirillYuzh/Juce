@@ -27,6 +27,7 @@ import {
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
 import { isDateRange } from './date-range';
 
 export type CalendarMode = 'single' | 'range';
@@ -79,6 +80,7 @@ export function Calendar({
   autoFocus = true,
   className,
 }: CalendarProps) {
+  const labels = useLabels();
   assertModeMatchesValue(mode, value);
   const selectedDay = mode === 'single' ? toValidDate(isDateRange(value) ? null : value) : null;
   const rangeValue = mode === 'range' && isDateRange(value) ? value : null;
@@ -203,7 +205,7 @@ export function Calendar({
         <button
           type="button"
           className={styles.navButton}
-          aria-label="Предыдущий месяц"
+          aria-label={labels.previousMonth}
           disabled={!canGoPrev}
           onClick={() => goMonth(-1)}
         >
@@ -222,7 +224,7 @@ export function Calendar({
         <button
           type="button"
           className={styles.navButton}
-          aria-label="Следующий месяц"
+          aria-label={labels.nextMonth}
           disabled={!canGoNext}
           onClick={() => goMonth(1)}
         >
@@ -264,11 +266,11 @@ export function Calendar({
                   : false;
               const suffix =
                 isFrom && isTo
-                  ? ', диапазон'
+                  ? labels.dateRange
                   : isFrom
-                    ? ', начало диапазона'
+                    ? labels.dateRangeStart
                     : isTo
-                      ? ', конец диапазона'
+                      ? labels.dateRangeEnd
                       : '';
 
               return (

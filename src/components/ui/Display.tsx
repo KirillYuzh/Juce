@@ -3,6 +3,7 @@ import styles from './Display.module.css';
 import { cx } from '../../lib/cx';
 import { clamp } from '../../lib/clamp';
 import { radiusStyle, type RadiusValue } from '../../lib/radius';
+import { useLabels } from '../../lib/labels';
 
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'error' | 'warning';
 
@@ -102,12 +103,13 @@ export function Progress({
 }
 
 export function Spinner({ size = 24 }: { size?: number }) {
+  const labels = useLabels();
   return (
     <span
       className={cx(styles.spinner, 'tb-motion-essential')}
       style={{ width: size, height: size, borderWidth: Math.max(2, Math.round(size / 10)) }}
       role="status"
-      aria-label="Загрузка"
+      aria-label={labels.loading}
     />
   );
 }

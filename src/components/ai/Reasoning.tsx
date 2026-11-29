@@ -13,6 +13,7 @@ import {
 import { Icon } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
 import { Text } from '../ui/Typography';
+import { useLabels } from '../../lib/labels';
 
 export interface ReasoningProps {
   text: string;
@@ -33,6 +34,7 @@ export function Reasoning({
   onOpenChange,
   className,
 }: ReasoningProps) {
+  const labels = useLabels();
   const [innerOpen, setInnerOpen] = useState(() => defaultOpen ?? isStreaming);
   const touched = useRef(false);
   const wasStreaming = useRef(isStreaming);
@@ -63,7 +65,7 @@ export function Reasoning({
       </TraceIcon>
       <TraceTitle>
         <span className={isStreaming ? 'tb-shimmer' : undefined}>
-          {isStreaming ? 'Думает…' : 'Размышления'}
+          {isStreaming ? labels.reasoningStreaming : labels.reasoning}
         </span>
       </TraceTitle>
       {!isStreaming && duration !== null && <TraceDescription>{duration} с</TraceDescription>}

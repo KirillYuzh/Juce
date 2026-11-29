@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import styles from './Chart.module.css';
 import { CHART_TABLE_ROW_LIMIT, ChartDataTable, ChartLegend, ChartTooltip } from './ChartParts';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 import {
   arcPath,
   paletteColor,
@@ -43,6 +44,7 @@ export function PieChart({
   className,
   'aria-label': ariaLabel,
 }: PieChartProps) {
+  const labels = useLabels();
   const [plotRef, width] = usePlotWidth();
   const [hover, setHover] = useState<{ index: number; x: number; y: number } | null>(null);
   const colors = seriesColors(
@@ -75,7 +77,8 @@ export function PieChart({
     setHover({ index, x: event.clientX - bounds.left, y: event.clientY - bounds.top });
   };
 
-  const label = ariaLabel ?? `Диаграмма: ${data.map((row) => String(row[nameKey])).join(', ')}`;
+  const label =
+    ariaLabel ?? labels.chartDiagram(data.map((row) => String(row[nameKey])).join(', '));
   const flipTooltip = hover !== null && width - hover.x < 200;
   const hoveredSlice = hover === null ? undefined : slices[hover.index];
 

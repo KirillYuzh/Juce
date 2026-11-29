@@ -16,6 +16,7 @@ import { radiusStyle, type RadiusValue } from '../../lib/radius';
 import { useControllableState } from '../../lib/use-controllable-state';
 import { useDismiss, type DismissReason } from '../../lib/use-dismiss';
 import { useRovingFocus } from '../../lib/use-roving-focus';
+import { useLabels } from '../../lib/labels';
 
 interface FieldShellProps {
   label?: string;
@@ -321,6 +322,7 @@ export function Select({
   required,
   ...rest
 }: SelectProps) {
+  const labels = useLabels();
   const generated = useDomId();
   const triggerId = id ?? generated;
   const listId = `${triggerId}-listbox`;
@@ -434,7 +436,7 @@ export function Select({
           }}
         >
           <span className={cx(styles.selectValue, !selected && styles.selectPlaceholder)}>
-            {selected?.label ?? 'Выберите'}
+            {selected?.label ?? labels.selectPlaceholder}
           </span>
           {!label && required && requiredMark && (
             <span className={styles.requiredMark} aria-hidden="true">
