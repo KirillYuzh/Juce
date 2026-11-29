@@ -23,6 +23,7 @@
 | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `const cx = (...)` в модуле                                        | `import { cx } from '<...>/lib/cx'`                             |
 | `navigator.clipboard` напрямую                                     | `useCopy` из `components/ui/clipboard`                          |
+| русский литерал в `aria-label` или статусе компонента              | ключ из `defaultLabels` через `useLabels()`                     |
 | `any`                                                              | точный тип или `unknown` + проверка                             |
 | `<T>value` вместо `value as T`                                     | `as T`                                                          |
 | комментарии-оправдания (`workaround`, `hack`, `temporary`, `TODO`) | исправить причину или закрепить ограничение типом/тестом/README |
@@ -52,6 +53,7 @@
 npm run check                  # typecheck + eslint + ast-grep + фикстуры + css + build:lib + check:pack + тесты + spec
 npm run lint:css               # hover только под указателем, тема не в компонентах, радиусы, цвета и отступы только токенами, transition только токенами и без all, без локальных prefers-reduced-motion
 npm run check:pack             # проверка содержимого пакета
+npm run check:docs             # доки: локали, ссылки в Storybook, манифест; нужен build-storybook
 npm run spec:validate          # openspec validate --all --strict
 npm run test:bombadil          # property-based UI-тест чата в Storybook, нужен браузер
 ```

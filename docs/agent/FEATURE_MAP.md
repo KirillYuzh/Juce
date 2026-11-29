@@ -61,9 +61,9 @@
 ## `lib` — утилиты и хуки
 
 - Назначение: общие примитивы без React-компонентов.
-- Каталог: `src/lib/` (26 файлов).
-- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts` (`FOCUSABLE`/`focusablesWithin`), `file-accept.ts` (`matchesAccept`/`partitionFiles`, общий для `FileUpload` и `PromptInput`), `format-bytes.ts` (`formatBytes`, один формат размера), `modal-layer.ts` (`registerModalLayer`/`getModalLayer` — тост живёт в верхнем открытом `<dialog>`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts` (причина `escape`/`outside`), `use-roving-focus.ts`.
-- Точки входа: `radiusStyle`/`RadiusValue` и `LinkRenderer`/`LinkRendererProps` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
+- Каталог: `src/lib/` (28 файлов).
+- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts` (`FOCUSABLE`/`focusablesWithin`), `file-accept.ts` (`matchesAccept`/`partitionFiles`, общий для `FileUpload` и `PromptInput`), `format-bytes.ts` (`formatBytes`, один формат размера), `modal-layer.ts` (`registerModalLayer`/`getModalLayer` — тост живёт в верхнем открытом `<dialog>`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts` (причина `escape`/`outside`), `use-roving-focus.ts`, `labels.tsx` (`defaultLabels`/`LabelsProvider`/`useLabels`, один словарь сгенерированных имён и статусов).
+- Точки входа: `radiusStyle`/`RadiusValue`, `LinkRenderer`/`LinkRendererProps` и `defaultLabels`/`LabelsProvider`/`useLabels` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
 - Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельного `cx.test.ts` нет — `cx` проверяется через компоненты.
 
 ## `pages` — демо-страницы (шаблоны)
