@@ -39,6 +39,22 @@ describe('ChatList', () => {
     expect(screen.queryByText('Первый диалог')).toBeNull();
   });
 
+  it('reports an empty search result', () => {
+    render(<ChatList chats={chats} />);
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'квант' },
+    });
+
+    expect(items()).toHaveLength(0);
+    expect(screen.getByRole('status').textContent).toContain('Ничего не найдено');
+  });
+
+  it('shows the empty text when there are no chats', () => {
+    render(<ChatList chats={[]} />);
+
+    expect(screen.getByRole('status').textContent).toContain('Здесь будут диалоги с помощником');
+  });
+
   it('opens the actions menu and copies a chat', () => {
     const onCopy = vi.fn();
     render(<ChatList chats={chats} onCopy={onCopy} />);

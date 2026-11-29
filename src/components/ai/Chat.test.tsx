@@ -194,10 +194,20 @@ describe('Chat', () => {
     expect(screen.queryByText('markdown')).toBeNull();
   });
 
+  it('announces the default empty state with its title and text', () => {
+    render(<Chat messages={[]} onSend={noop} />);
+    const status = screen.getByRole('status');
+    expect(status.textContent).toContain('Чем помочь?');
+    expect(status.textContent).toContain(
+      'Разберите код, объясните алгоритм или проверьте доказательство.'
+    );
+  });
+
   it('replaces the default empty state', () => {
     render(<Chat messages={[]} onSend={noop} emptyState={<p>С чего начнём?</p>} />);
     expect(screen.getByText('С чего начнём?')).toBeTruthy();
     expect(screen.queryByText('Чем помочь?')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('replaces the default actions with messageActions', () => {

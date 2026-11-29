@@ -238,14 +238,6 @@
   }
 }
 
-.hint {
-  margin: 0;
-  padding: var(--tb-space-6) var(--tb-space-2);
-  text-align: center;
-  font: 400 13px/20px var(--tb-font-text);
-  color: var(--tb-text-secondary);
-}
-
 @media (hover: none) {
   .actions {
     opacity: 1;

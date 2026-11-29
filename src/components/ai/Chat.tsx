@@ -8,6 +8,7 @@ import { Reasoning } from './Reasoning';
 import { Sources, type SourceItem } from './Sources';
 import { Markdown } from './Markdown';
 import { Avatar } from '../ui/Display';
+import { StateMessage } from '../ui/StateMessage';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 
@@ -113,10 +114,7 @@ export function Chat({
                   emptyState !== undefined ? (
                     emptyState
                   ) : (
-                    <div className={styles.empty}>
-                      <span className={styles.emptyTitle}>{emptyTitle}</span>
-                      <span className={styles.emptyText}>{emptyText}</span>
-                    </div>
+                    <StateMessage title={emptyTitle} text={emptyText} />
                   )
                 ) : (
                   messages.map((message, index) => (

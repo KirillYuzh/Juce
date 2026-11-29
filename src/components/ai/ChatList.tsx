@@ -4,6 +4,7 @@ import { IconButton } from '../ui/Button';
 import { Icon, type IconName } from '../ui/Icon';
 import { Skeleton } from '../ui/Display';
 import { Input } from '../ui/Fields';
+import { StateMessage } from '../ui/StateMessage';
 import { AlertDialog } from '../ui/AlertDialog';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
@@ -350,7 +351,7 @@ export function ChatList({
             ))}
           </ul>
         ) : filtered.length === 0 ? (
-          <p className={styles.hint}>{needle ? 'Ничего не найдено' : emptyText}</p>
+          <StateMessage title={needle ? 'Ничего не найдено' : emptyText} />
         ) : (
           <ul className={styles.items}>
             {filtered.map((chat, index) => (

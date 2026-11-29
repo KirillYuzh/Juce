@@ -78,27 +78,6 @@
   color: var(--tb-text-secondary);
 }
 
-.empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 32px 20px;
-  text-align: center;
-}
-
-.emptyTitle {
-  font: 500 24px/28px var(--tb-font-heading);
-}
-
-.emptyText {
-  max-width: 360px;
-  font: 400 15px/24px var(--tb-font-text);
-  color: var(--tb-text-secondary);
-}
-
 .composer {
   display: flex;
   flex-direction: column;
