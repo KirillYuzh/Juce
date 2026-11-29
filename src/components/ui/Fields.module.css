@@ -27,7 +27,8 @@
 
 .control-l {
   --tb-field-pad-inline: var(--tb-space-4);
-  --tb-field-text-line: 24px;
+  --tb-field-font-size: var(--tb-type-size-l);
+  --tb-field-text-line: var(--tb-type-line-l);
   --tb-float-label-top: 6px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
@@ -35,7 +36,8 @@
 
 .control-m {
   --tb-field-pad-inline: var(--tb-space-4);
-  --tb-field-text-line: 24px;
+  --tb-field-font-size: var(--tb-type-size-m);
+  --tb-field-text-line: var(--tb-type-line-m);
   --tb-float-label-top: 2px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
@@ -43,7 +45,8 @@
 
 .control-s {
   --tb-field-pad-inline: var(--tb-space-3);
-  --tb-field-text-line: 20px;
+  --tb-field-font-size: var(--tb-type-size-s);
+  --tb-field-text-line: var(--tb-type-line-s);
   --tb-float-label-top: 0;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
@@ -51,7 +54,8 @@
 
 .control-textarea {
   --tb-field-pad-inline: var(--tb-space-4);
-  --tb-field-text-line: 24px;
+  --tb-field-font-size: var(--tb-type-size-l);
+  --tb-field-text-line: var(--tb-type-line-l);
   --tb-float-label-top: 6px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
@@ -72,7 +76,8 @@
   top: 50%;
   overflow: hidden;
   color: var(--tb-text-muted);
-  font: 400 16px / var(--tb-field-text-line, 24px) var(--tb-font-text);
+  font: 400 var(--tb-field-font-size, var(--tb-type-size-m)) /
+    var(--tb-field-text-line, var(--tb-type-line-m)) var(--tb-font-text);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
@@ -119,7 +124,8 @@
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border-control);
   color: var(--tb-text-primary);
-  font: 400 16px / var(--tb-field-text-line, 24px) var(--tb-font-text);
+  font: 400 var(--tb-field-font-size, var(--tb-type-size-m)) /
+    var(--tb-field-text-line, var(--tb-type-line-m)) var(--tb-font-text);
   outline: none;
   transition:
     background-color var(--tb-duration-fast) var(--tb-ease-standard),
@@ -149,13 +155,13 @@
 }
 
 .size-m.float {
-  min-height: 48px;
-  padding-block: var(--tb-space-5) var(--tb-space-1);
+  min-height: 52px;
+  padding-block: var(--tb-space-5) var(--tb-space-2);
 }
 
 .size-s.float {
-  min-height: 40px;
-  padding-block: var(--tb-space-4) var(--tb-space-1);
+  min-height: 44px;
+  padding-block: var(--tb-space-4) var(--tb-space-2);
 }
 
 .input::placeholder,

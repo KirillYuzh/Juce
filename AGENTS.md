@@ -57,7 +57,7 @@ npm run test:bombadil          # property-based UI-тест чата в Storyboo
 ```
 
 - Правила: `tools/rules/*.yml`, фикстуры — `tools/rules/fixtures/<id>/{bad,good}`.
-- CSS-долг: литералы отступов (`gap`/`padding`/`margin`) закреплены в `tools/css-token-baseline.json`. Ратчет только вниз: новый литерал валит `npm run lint:css`, а `node scripts/check-css.mjs --write-baseline` перезаписывает базу только если долг не вырос (рост — явный `--force`). Типографика пока вне правила: токена размера шрифта нет, `--tb-font-*` — только семейства.
+- CSS-долг: литералы отступов (`gap`/`padding`/`margin`) закреплены в `tools/css-token-baseline.json`. Ратчет только вниз: новый литерал валит `npm run lint:css`, а `node scripts/check-css.mjs --write-baseline` перезаписывает базу только если долг не вырос (рост — явный `--force`). Типографика держит шкалу в `--tb-type-size-*` и `--tb-type-line-*` (`src/styles/structure.css`); ей пользуются и `Text`, и поля ввода. В ратчет отступов размеры шрифта не входят.
 - Пакет отдаёт 4 CSS-входа: `styles.css` (всё, включая шрифты), `styles-core.css` (без `@font-face`), `fonts.css` (только шрифты), `reset.css`. Шрифты не дублируй в core — их режет `scripts/split-fonts.mjs` на сборке.
 - Публикация — по тегу через `.github/workflows/release.yml`; версия в `package.json` должна совпадать с тегом (шаг «Version matches tag»), иначе релиз падает.
 - Темы и структура: блоки токенов рукописные — цвет и темы в `src/styles/tokens.css`, тёмные пресеты в `src/styles/themes-presets.css`, радиусы/шрифты/движение в `src/styles/structure.css`, список тем — `src/styles/themes.ts`; генератора нет.

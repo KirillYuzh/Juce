@@ -4,28 +4,28 @@
 }
 
 :where(.sizeXl) {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: var(--tb-type-size-xl);
+  line-height: var(--tb-type-line-xl);
 }
 
 :where(.sizeL) {
-  font-size: 17px;
-  line-height: 24px;
+  font-size: var(--tb-type-size-l);
+  line-height: var(--tb-type-line-l);
 }
 
 :where(.sizeM) {
-  font-size: 15px;
-  line-height: 24px;
+  font-size: var(--tb-type-size-m);
+  line-height: var(--tb-type-line-m);
 }
 
 :where(.sizeS) {
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--tb-type-size-s);
+  line-height: var(--tb-type-line-s);
 }
 
 :where(.sizeXs) {
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--tb-type-size-xs);
+  line-height: var(--tb-type-line-xs);
 }
 
 :where(.weightRegular) {

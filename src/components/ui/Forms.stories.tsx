@@ -41,8 +41,19 @@ export const InputSizes: Story = {
   render: () => (
     <div style={column}>
       <Input size="l" placeholder="l — 56px" required />
-      <Input size="m" placeholder="m — 48px" />
-      <Input size="s" placeholder="s — 40px" />
+      <Input size="m" placeholder="m — 52px" />
+      <Input size="s" placeholder="s — 44px" />
+    </div>
+  ),
+};
+
+export const InputValues: Story = {
+  name: 'Input values',
+  render: () => (
+    <div style={column}>
+      <Input size="l" placeholder="l — 56px" defaultValue="gpqy — 56px" required />
+      <Input size="m" placeholder="m — 52px" defaultValue="gpqy — 52px" />
+      <Input size="s" placeholder="s — 44px" defaultValue="gpqy — 44px" />
     </div>
   ),
 };
