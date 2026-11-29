@@ -89,18 +89,15 @@ describe('Chat', () => {
     expect(screen.queryByLabelText('Скопировать ответ')).toBeNull();
   });
 
-  it('shows a shimmer instead of an empty streaming answer', () => {
-    render(
-      <Chat
-        messages={[{ id: 'p1', role: 'assistant', streaming: true }]}
-        onSend={noop}
-        pendingLabel="Собираю ответ…"
-      />
+  it('shows skeleton bars instead of an empty streaming answer', () => {
+    const { container } = render(
+      <Chat messages={[{ id: 'p1', role: 'assistant', streaming: true }]} onSend={noop} />
     );
 
     const pending = screen.getByRole('status');
-    expect(pending.textContent).toBe('Собираю ответ…');
-    expect(pending.querySelector('.tb-shimmer')).toBeTruthy();
+    expect(pending.getAttribute('aria-label')).toBe('Ответ готовится');
+    expect(pending.querySelectorAll('.tb-motion-decorative')).toHaveLength(3);
+    expect(container.textContent).not.toContain('Думаю');
   });
 
   it('replaces the whole header when a header node is passed', () => {

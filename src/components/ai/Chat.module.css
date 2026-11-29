@@ -80,7 +80,10 @@
 }
 
 .pending {
-  color: var(--tb-text-tertiary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tb-space-2);
+  padding-block: var(--tb-space-1);
 }
 
 .footnote {

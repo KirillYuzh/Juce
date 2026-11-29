@@ -45,8 +45,6 @@ const emptySuggestions = [
 const chatCopy = {
   subtitle: 'ИИ-ассистент по Java, Go и математике',
   placeholder: 'Спросите про код, алгоритм или теорему…',
-  emptyTitle: 'Чем помочь?',
-  emptyText: 'Разберите код, объясните алгоритм или проверьте доказательство.',
   footnote: 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
   authorName: 'Джупсик',
   authorInitials: 'Дж',
@@ -151,6 +149,8 @@ function WorkspaceDemo({
           headerLeading={side === 'left' ? toggle : undefined}
           headerTrailing={side === 'left' ? undefined : toggle}
           title={active?.title ?? 'Диалог'}
+          emptyTitle="Чем помочь?"
+          emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
           conversationKey={activeId}
           messages={messages[activeId] ?? []}
           onSend={send}
@@ -161,21 +161,31 @@ function WorkspaceDemo({
   );
 }
 
-const workspaceSource = `<ChatLayout
+const workspaceSource = (side: 'left' | 'right') => `<ChatLayout
+  sidebarSide="${side}"
   sidebar={
     <ChatList
       chats={chats}
       activeId={activeId}
-      onSelect={setActiveId}
-      onCreate={createChat}
-      onDelete={deleteChat}
+      onSelect={handleSelect}
+      onCreate={handleCreate}
+      onDelete={handleDelete}
     />
   }
 >
   <Chat
-    messages={messages}
+    title={active?.title ?? 'Диалог'}
+    subtitle="ИИ-ассистент по Java, Go и математике"
+    placeholder="Спросите про код, алгоритм или теорему…"
+    footnote="Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам."
+    framed={false}
+    ${side === 'left' ? 'headerLeading' : 'headerTrailing'}={<ChatSidebarToggle />}
+    emptyTitle="Чем помочь?"
+    emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+    conversationKey={activeId}
+    messages={messages[activeId] ?? []}
     onSend={handleSend}
-    headerTrailing={<ChatSidebarToggle />}
+    suggestions={suggestions}
   />
 </ChatLayout>`;
 
@@ -187,6 +197,8 @@ function ChatDemo({
   showReasoning = false,
   showSources = false,
   height = 680,
+  emptyTitle,
+  emptyText,
 }: {
   initial?: ChatMessage[];
   suggestions?: string[];
@@ -195,6 +207,8 @@ function ChatDemo({
   showReasoning?: boolean;
   showSources?: boolean;
   height?: number;
+  emptyTitle?: string;
+  emptyText?: string;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const busy = messages.some((message) => message.streaming);
@@ -240,6 +254,8 @@ function ChatDemo({
         onSend={send}
         onStop={stop}
         suggestions={suggestions}
+        emptyTitle={emptyTitle}
+        emptyText={emptyText}
         showAuthor={showAuthor}
         showReasoning={showReasoning}
         showSources={showSources}
@@ -258,7 +274,7 @@ const conversationSource = `<Chat
 
 export const Conversation: Story = {
   render: () => <WorkspaceDemo />,
-  parameters: { layout: 'fullscreen', docs: { source: { code: workspaceSource } } },
+  parameters: { layout: 'fullscreen', docs: { source: { code: workspaceSource('right') } } },
 };
 
 export const SidebarCollapsed: Story = {
@@ -272,13 +288,7 @@ export const SidebarLeft: Story = {
   render: () => <WorkspaceDemo side="left" />,
   parameters: {
     layout: 'fullscreen',
-    docs: {
-      source: {
-        code: `<ChatLayout sidebarSide="left" sidebar={<ChatList ... />}>
-  <Chat messages={messages} onSend={handleSend} headerLeading={<ChatSidebarToggle />} />
-</ChatLayout>`,
-      },
-    },
+    docs: { source: { code: workspaceSource('left') } },
   },
 };
 
@@ -289,14 +299,25 @@ export const SingleChat: Story = {
 };
 
 export const Empty: Story = {
-  render: () => <ChatDemo initial={[]} suggestions={emptySuggestions} />,
+  render: () => (
+    <ChatDemo
+      initial={[]}
+      suggestions={emptySuggestions}
+      emptyTitle="Чем помочь?"
+      emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+    />
+  ),
   parameters: {
     docs: {
       source: {
         code: `<Chat
   messages={[]}
+  emptyTitle="Чем помочь?"
+  emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
   suggestions={['Почему утекает горутина?', 'Объясни ранг матрицы', 'Что нового в Java 21']}
   onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
 />`,
       },
     },
@@ -305,13 +326,7 @@ export const Empty: Story = {
 
 export const WithoutSimulation: Story = {
   render: () => <ChatDemo initial={startMessages} withSimulation={false} />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<Chat messages={messages} onSend={handleSend} />`,
-      },
-    },
-  },
+  parameters: { docs: { source: { code: conversationSource } } },
 };
 
 export const PendingAnswer: Story = {
@@ -332,7 +347,17 @@ export const PendingAnswer: Story = {
   parameters: {
     docs: {
       source: {
-        code: `<Chat messages={[{ id: 'a1', role: 'assistant', streaming: true }]} onSend={handleSend} />`,
+        code: `<Chat
+  title="Утечка горутины"
+  subtitle="ИИ-ассистент по Java, Go и математике"
+  placeholder="Спросите про код, алгоритм или теорему…"
+  footnote="Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам."
+  messages={[
+    { id: 'u1', role: 'user', content: 'Почему горутина утекает?' },
+    { id: 'a1', role: 'assistant', streaming: true },
+  ]}
+  onSend={handleSend}
+/>`,
       },
     },
   },
@@ -347,6 +372,8 @@ export const WithDetails: Story = {
         code: `<Chat
   messages={messages}
   onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
   showAuthor
   showReasoning
   showSources
@@ -378,12 +405,10 @@ export const MarkdownAnswer: Story = {
     docs: {
       source: {
         code: `<Chat
-  title="Джупсик"
-  subtitle="ИИ-ассистент по Java, Go и математике"
-  placeholder="Спросите про код, алгоритм или теорему…"
-  footnote="Джупсик может ошибаться. Проверяйте выкладки по первоисточникам."
-  messages={messages}
+  messages={markdownMessages}
   onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
 />`,
       },
     },
@@ -420,7 +445,12 @@ export const A2UI: Story = {
   { id: 'a1', role: 'assistant', extra: <A2uiResponse /> },
 ];
 
-<Chat messages={a2uiMessages} onSend={handleSend} />`,
+<Chat
+  messages={a2uiMessages}
+  onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
+/>`,
       },
     },
   },

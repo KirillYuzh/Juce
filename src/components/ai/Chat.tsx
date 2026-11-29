@@ -7,8 +7,7 @@ import { Suggestions, Suggestion } from './Suggestion';
 import { Reasoning } from './Reasoning';
 import { Sources, type SourceItem } from './Sources';
 import { Markdown } from './Markdown';
-import { Avatar } from '../ui/Display';
-import { Shimmer } from '../ui/Shimmer';
+import { Avatar, Skeleton } from '../ui/Display';
 import { StateMessage } from '../ui/StateMessage';
 import { Heading, Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
@@ -41,8 +40,10 @@ export interface ChatProps {
   titleLevel?: 2 | 3 | 4;
   subtitle?: string;
   placeholder?: string;
+  /** Заголовок пустого состояния. Без него и без `emptyState` пустое поле не показывается. */
   emptyTitle?: string;
   emptyText?: string;
+  /** Своё пустое состояние; перекрывает `emptyTitle`/`emptyText`. */
   emptyState?: ReactNode;
   messageActions?: MessageActions;
   className?: string;
@@ -57,8 +58,6 @@ export interface ChatProps {
   showSources?: boolean;
   authorName?: string;
   authorInitials?: string;
-  /** Что показывать вместо пустого тела, пока приходит ответ. */
-  pendingLabel?: string;
   conversationKey?: string | number;
 }
 
@@ -88,7 +87,6 @@ export function Chat({
   showSources = false,
   authorName,
   authorInitials,
-  pendingLabel = 'Думаю…',
   conversationKey,
 }: ChatProps) {
   const emptyKey = useDomId();
@@ -166,7 +164,6 @@ export function Chat({
                           messageActions={messageActions}
                           authorName={authorName}
                           authorInitials={authorInitials}
-                          pendingLabel={pendingLabel}
                         />
                       )}
                     </MessageScroller.Item>
@@ -236,7 +233,6 @@ const AssistantMessage = memo(function AssistantMessage({
   messageActions,
   authorName,
   authorInitials,
-  pendingLabel,
 }: {
   message: ChatMessage;
   showAuthor: boolean;
@@ -246,7 +242,6 @@ const AssistantMessage = memo(function AssistantMessage({
   messageActions?: MessageActions;
   authorName?: string;
   authorInitials?: string;
-  pendingLabel: string;
 }) {
   const pending = message.streaming && message.extra === undefined && !message.content?.trim();
 
@@ -269,9 +264,11 @@ const AssistantMessage = memo(function AssistantMessage({
         {message.extra !== undefined ? (
           message.extra
         ) : pending ? (
-          <Text as="span" size="s" tone="tertiary" role="status" className={styles.pending}>
-            <Shimmer>{pendingLabel}</Shimmer>
-          </Text>
+          <div className={styles.pending} role="status" aria-label="Ответ готовится">
+            <Skeleton height={14} width="72%" radius="xxs" />
+            <Skeleton height={14} width="100%" radius="xxs" />
+            <Skeleton height={14} width="48%" radius="xxs" />
+          </div>
         ) : message.content?.trim() ? (
           <Markdown streaming={message.streaming}>{message.content}</Markdown>
         ) : null}
