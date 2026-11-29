@@ -38,21 +38,25 @@ describe('Markdown', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('renders a link without href as plain text', () => {
-    render(<Markdown>[опасно](javascript:alert(1))</Markdown>);
+  it('renders an unsafe link as plain text and never calls onLinkClick', () => {
+    const onClick = vi.fn();
+    render(<Markdown onLinkClick={onClick}>[опасно](javascript:alert(1))</Markdown>);
+
     const text = screen.getByText('опасно');
     expect(text.tagName).toBe('SPAN');
     expect(text.closest('a')).toBeNull();
+    expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('renders a link without href as a button when onLinkClick is given', () => {
+  it('does not call onLinkClick when the link has no href', () => {
     const onClick = vi.fn();
-    render(<Markdown onLinkClick={onClick}>[опасно](javascript:alert(1))</Markdown>);
-    expect(screen.queryByRole('link')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'опасно' }));
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(onClick.mock.calls[0][0]).toBe('');
-    expect(onClick.mock.calls[0][1].defaultPrevented).toBe(true);
+    render(<Markdown onLinkClick={onClick}>[опасно]()</Markdown>);
+
+    const text = screen.getByText('опасно');
+    expect(text.tagName).toBe('SPAN');
+    expect(text.closest('a')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it('renders links through a custom link component', () => {

@@ -39,7 +39,7 @@
   }
 }
 
-.zone:focus-visible {
+.input:focus-visible + .zone {
   outline: var(--tb-focus-ring);
   outline-offset: 2px;
 }

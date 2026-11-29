@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import styles from './FileUpload.module.css';
 import { Icon } from '../Icon';
 import { IconButton } from '../Button';
@@ -67,7 +67,6 @@ export function FileUpload({
   className,
 }: FileUploadProps) {
   const generated = useDomId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [rejection, setRejection] = useState<string | null>(null);
 
@@ -112,14 +111,14 @@ export function FileUpload({
   return (
     <div className={cx(styles.root, className)}>
       <input
-        ref={inputRef}
         id={generated}
         type="file"
         accept={accept}
         multiple={multiple}
         disabled={disabled}
-        tabIndex={-1}
-        aria-hidden="true"
+        aria-labelledby={labelId}
+        aria-describedby={describedBy}
+        aria-invalid={isError || undefined}
         className={styles.input}
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? []);
@@ -128,26 +127,12 @@ export function FileUpload({
         }}
       />
 
-      <div
+      <label
         className={styles.zone}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-labelledby={labelId}
-        aria-describedby={describedBy}
-        aria-disabled={disabled || undefined}
-        aria-invalid={isError || undefined}
+        htmlFor={generated}
         data-dragging={dragging || undefined}
         data-disabled={disabled || undefined}
         data-invalid={isError || undefined}
-        onClick={() => {
-          if (!disabled) inputRef.current?.click();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            if (!disabled) inputRef.current?.click();
-          }
-        }}
         onDragOver={(event) => {
           if (disabled) return;
           event.preventDefault();
@@ -179,7 +164,7 @@ export function FileUpload({
             {hint}
           </Text>
         ) : null}
-      </div>
+      </label>
 
       {value && value.length > 0 ? (
         <ul className={styles.fileList}>

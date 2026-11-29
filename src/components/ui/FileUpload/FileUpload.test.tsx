@@ -10,6 +10,12 @@ function fileInput() {
   return input;
 }
 
+function zone() {
+  const label = fileInput().labels?.[0];
+  if (!label) throw new Error('Зона загрузки не найдена');
+  return label;
+}
+
 function pick(input: HTMLInputElement, files: File[]) {
   Object.defineProperty(input, 'files', { value: files, configurable: true });
   fireEvent.change(input);
@@ -62,31 +68,49 @@ describe('FileUpload', () => {
     expect(onFiles).toHaveBeenCalledWith([file]);
   });
 
-  it('даёт зоне доступное имя', () => {
+  it('связывает зону с полем как нативный label', () => {
     const { unmount } = render(<FileUpload onFiles={() => {}} />);
 
-    expect(screen.getByRole('button', { name: DEFAULT_LABEL })).toBeTruthy();
+    expect(Array.from(fileInput().labels ?? [])).toEqual([zone()]);
+    expect(screen.getByLabelText(DEFAULT_LABEL)).toBe(fileInput());
 
     unmount();
     render(<FileUpload label="Резюме" onFiles={() => {}} />);
 
-    expect(screen.getByRole('button', { name: 'Резюме' })).toBeTruthy();
+    expect(Array.from(fileInput().labels ?? [])).toEqual([zone()]);
+    expect(screen.getByLabelText('Резюме')).toBe(fileInput());
   });
 
-  it('открывает выбор файла по клику и клавиатуре', () => {
+  it('оставляет единственным доступным контролом нативный input', () => {
     render(<FileUpload onFiles={() => {}} />);
     const input = fileInput();
-    const click = vi.spyOn(input, 'click').mockImplementation(() => {});
-    const zone = screen.getByRole('button', { name: DEFAULT_LABEL });
 
-    fireEvent.click(zone);
-    expect(click).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(1);
+    expect(document.querySelectorAll('label')).toHaveLength(1);
+    expect(document.querySelectorAll('[role="button"]')).toHaveLength(0);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(input.getAttribute('aria-hidden')).toBeNull();
+    expect(input.hasAttribute('tabindex')).toBe(false);
+  });
 
-    fireEvent.keyDown(zone, { key: 'Enter' });
-    expect(click).toHaveBeenCalledTimes(2);
+  it('открывает выбор файла кликом по зоне', () => {
+    render(<FileUpload onFiles={() => {}} />);
+    const clicks = vi.fn();
+    fileInput().addEventListener('click', clicks);
 
-    fireEvent.keyDown(zone, { key: ' ' });
-    expect(click).toHaveBeenCalledTimes(3);
+    zone().click();
+
+    expect(clicks).toHaveBeenCalledTimes(1);
+  });
+
+  it('не открывает выбор файла в disabled', () => {
+    render(<FileUpload disabled onFiles={() => {}} />);
+    const clicks = vi.fn();
+    fileInput().addEventListener('click', clicks);
+
+    zone().click();
+
+    expect(clicks).not.toHaveBeenCalled();
   });
 
   it('прокидывает accept и multiple в input', () => {
@@ -101,9 +125,7 @@ describe('FileUpload', () => {
     const onFiles = vi.fn();
     render(<FileUpload accept="image/*" onFiles={onFiles} />);
 
-    drop(screen.getByRole('button', { name: DEFAULT_LABEL }), [
-      new File(['x'], 'note.txt', { type: 'text/plain' }),
-    ]);
+    drop(zone(), [new File(['x'], 'note.txt', { type: 'text/plain' })]);
 
     expect(onFiles).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toContain('note.txt');
@@ -117,17 +139,9 @@ describe('FileUpload', () => {
     const onFiles = vi.fn();
     render(<FileUpload accept={accept} onFiles={onFiles} />);
 
-    drop(screen.getByRole('button', { name: DEFAULT_LABEL }), [file]);
+    drop(zone(), [file]);
 
     expect(onFiles).toHaveBeenCalledWith([file]);
-  });
-
-  it('прячет нативный input от скринридера, оставляя одну зону-кнопку', () => {
-    render(<FileUpload onFiles={() => {}} />);
-
-    expect(fileInput().getAttribute('aria-hidden')).toBe('true');
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: DEFAULT_LABEL })).toBeTruthy();
   });
 
   it('берёт первый файл, когда multiple выключен', () => {
@@ -136,7 +150,7 @@ describe('FileUpload', () => {
 
     const first = new File(['a'], 'a.txt');
     const second = new File(['b'], 'b.txt');
-    drop(screen.getByRole('button', { name: DEFAULT_LABEL }), [first, second]);
+    drop(zone(), [first, second]);
 
     expect(onFiles).toHaveBeenCalledWith([first]);
   });
@@ -144,14 +158,14 @@ describe('FileUpload', () => {
   it('помечает зону data-dragging и сбрасывает её при drop', () => {
     const onFiles = vi.fn();
     render(<FileUpload onFiles={onFiles} />);
-    const zone = screen.getByRole('button', { name: DEFAULT_LABEL });
+    const target = zone();
     const file = new File(['a'], 'a.txt');
 
-    fireEvent.dragOver(zone, { dataTransfer: { files: [file] } });
-    expect(zone.getAttribute('data-dragging')).toBe('true');
+    fireEvent.dragOver(target, { dataTransfer: { files: [file] } });
+    expect(target.getAttribute('data-dragging')).toBe('true');
 
-    drop(zone, [file]);
-    expect(zone.hasAttribute('data-dragging')).toBe(false);
+    drop(target, [file]);
+    expect(target.hasAttribute('data-dragging')).toBe(false);
     expect(onFiles).toHaveBeenCalledWith([file]);
   });
 
@@ -179,12 +193,12 @@ describe('FileUpload', () => {
   it('игнорирует drop в disabled', () => {
     const onFiles = vi.fn();
     render(<FileUpload disabled onFiles={onFiles} />);
-    const zone = screen.getByRole('button', { name: DEFAULT_LABEL });
+    const target = zone();
 
-    fireEvent.dragOver(zone, { dataTransfer: { files: [new File(['a'], 'a.txt')] } });
-    drop(zone, [new File(['a'], 'a.txt')]);
+    fireEvent.dragOver(target, { dataTransfer: { files: [new File(['a'], 'a.txt')] } });
+    drop(target, [new File(['a'], 'a.txt')]);
 
-    expect(zone.hasAttribute('data-dragging')).toBe(false);
+    expect(target.hasAttribute('data-dragging')).toBe(false);
     expect(onFiles).not.toHaveBeenCalled();
   });
 
