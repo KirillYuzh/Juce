@@ -66,7 +66,7 @@
 
 - Общий гейт: `npm run check`.
 - **8 правил ast-grep**: `no-direct-clipboard`/`no-direct-clipboard-ts`, `no-local-cx`/`no-local-cx-ts`, `no-raw-useid`, `no-workaround-comment`/`no-workaround-comment-ts`/`no-workaround-comment-css` в `tools/rules/*.yml`; фикстуры — `tools/rules/fixtures/`; проверка — `npm run rules:test` (42 проверки).
-- Тестовый baseline: `tools/test-baseline.json` (`{"tests": 515, "assertions": 1084}` на 2026-11-28); обновление — `npm run test:update`.
+- Тестовый baseline: `tools/test-baseline.json` (`{"tests": 537, "assertions": 1130}` на 2026-11-29); обновление — `npm run test:update`.
 - CSS-ratchet: `tools/css-token-baseline.json` (31 файл / 219 записей, только отступы) и `scripts/check-css.mjs` (`--write-baseline` держит только вниз: при росте откажет без `--force`); проверка — `npm run lint:css`.
 - Спецификации поведения: `openspec/specs/*`; проверка — `npm run spec:validate`. Меняешь наблюдаемое поведение — обнови спеку в том же изменении.
 - UI-правка не готова без скриншота (`AGENTS.md`, раздел «Рантайм»): `npm run drive -- screenshot artifacts/<фича>.png`.

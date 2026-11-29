@@ -216,6 +216,12 @@ The system SHALL provide exactly one image primitive `Image` with `fallback` and
 - **WHEN** браузер не смог загрузить изображение
 - **THEN** показывается `fallback`, а не сломанная картинка
 
+#### Scenario: Интерактивный `fallback`
+
+- **WHEN** после ошибки загрузки `fallback` содержит элемент (кнопку, ссылку)
+- **THEN** контейнер не получает `role="img"` и `aria-label`, а интерактив внутри виден скринридеру по своей роли
+- **AND** `role="img"` с `alt` в качестве имени ставится только когда `fallback` нет или он текст
+
 #### Scenario: Загрузка
 
 - **WHEN** изображение ещё грузится и передан `placeholder`
@@ -361,6 +367,25 @@ The system SHALL render a chat message either from Markdown `content` or from th
 - **WHEN** в `Chat` или `ChatMessage` появляется `status`
 - **THEN** это нарушение контракта: стриминг выражается `streaming`, а статус ввода живёт в `PromptInput`
 
+### Requirement: Прокрутка ленты сообщений
+
+The system SHALL preserve the visible message when older messages are prepended to `MessageScroller` at any scroll position, SHALL honour `preserveScrollOnPrepend` changes after mount, and SHALL keep auto-scroll to new messages independent of that preservation.
+
+#### Scenario: Подгрузка старых сообщений
+
+- **WHEN** сверху добавляются старые сообщения, а вьюпорт прокручен хоть на пиксель — не только к кромке
+- **THEN** видимое сообщение остаётся на месте: `scrollTop` увеличивается на прирост высоты содержимого
+
+#### Scenario: `preserveScrollOnPrepend` после монтирования
+
+- **WHEN** `preserveScrollOnPrepend` на `Viewport` изменён после монтирования
+- **THEN** новое значение учитывается при следующей подгрузке сверху без перемонтирования
+
+#### Scenario: Новые сообщения и авто-скролл
+
+- **WHEN** `autoScroll` включён, лента в конце и снизу появляется новое сообщение
+- **THEN** она прокручивается вниз, и сохранение позиции при подгрузке сверху этому не мешает
+
 ### Requirement: Один контракт ссылок
 
 The system SHALL render every Markdown, Sources and InlineCitation link through one `LinkRenderer` contract, and `onLinkClick` SHALL receive every link.
@@ -384,6 +409,17 @@ The system SHALL render every Markdown, Sources and InlineCitation link through 
 
 - **WHEN** источник описывается в `Sources` или `InlineCitation`
 - **THEN** он использует общие поля `url`, `title`, `description`, `icon`, `href` и `onOpen`
+
+#### Scenario: Описание источника
+
+- **WHEN** у источника в `Sources` есть `description` с интерактивом (кнопкой или ссылкой)
+- **THEN** описание рендерится вне кликабельной обёртки заголовка: интерактив не вкладывается в `<button>`/`<a>`, а заголовок остаётся ссылкой или кнопкой по своей роли
+
+#### Scenario: Ссылка без href
+
+- **WHEN** Markdown-ссылка не получает `href` (например, отброшенный `javascript:`)
+- **THEN** без `onLinkClick` она рендерится текстом (`span`), а не `<a>`
+- **AND** с `onLinkClick` — `button type="button"` в tab-порядке, клик вызывает обработчик с пустым `href` и `preventDefault`
 
 #### Scenario: Второй рендер ссылки
 
@@ -460,8 +496,13 @@ The system SHALL build `Dialog` on one native-dialog base with focus restore, Es
 
 #### Scenario: Закрытие
 
-- **WHEN** нажата Escape или кнопка закрытия
+- **WHEN** нажата Escape или кнопка закрытия, а диалог закрываемый
 - **THEN** диалог закрывается и фокус возвращается на элемент, открывший его
+
+#### Scenario: Диалог только с явными кнопками
+
+- **WHEN** у `DialogContent` задано `closable={false}`
+- **THEN** ни Escape, ни клик мимо панели диалог не закрывают, а закрывают только явные действия внутри, как в `AlertDialog`
 
 #### Scenario: Подпись
 
@@ -500,7 +541,13 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 #### Scenario: Файлы
 
 - **WHEN** пользователь выбирает или бросает файлы
-- **THEN** `FileUpload` отдаёт их через `onFiles`, а ограничение `maxSize` отбрасывает лишние с сообщением об ошибке
+- **THEN** `FileUpload` отдаёт подходящие через `onFiles`, а файлы вне `accept` или `maxSize` отбрасывает и перечисляет их имена в сообщении об ошибке
+
+#### Scenario: Формат при перетаскивании
+
+- **WHEN** файл брошен в зону, а его MIME или расширение не подходит под `accept`
+- **THEN** drop проверяется тем же `accept`, что и диалог выбора: файл не попадает в `onFiles`, а сообщение называет его имя
+- **AND** подходящий по `accept` файл из drop отдаётся так же, как выбранный в диалоге
 
 #### Scenario: Зона загрузки
 
@@ -515,7 +562,8 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 #### Scenario: Доступное поле
 
 - **WHEN** `FileUpload` отрисован
-- **THEN** у скрытого `input` есть подпись и состояние ошибки по контракту `forms`
+- **THEN** нативный `<input type="file">` скрыт от AT через `aria-hidden`, а единственный доступный контрол — зона с `role="button"` и доступным именем из `label`
+- **AND** подпись, форматы и сообщение об ошибке связаны с зоной через `aria-labelledby`/`aria-describedby`, а `aria-invalid` отражает `error`
 
 ### Requirement: Время и тема на уровне приложения
 
@@ -597,6 +645,16 @@ The system SHALL provide exactly one `ColorPicker` that renders a radiogroup of 
 
 - **WHEN** фокус на свотче и нажата стрелка, Home или End
 - **THEN** выбор переезжает по палитре, а `aria-checked` отмечает выбранный цвет в `radiogroup`
+
+#### Scenario: Повторяющиеся цвета
+
+- **WHEN** в `colors` есть цвета, совпадающие после нормализации HEX
+- **THEN** палитра дедуплицируется: один свотч на цвет, без дублей `aria-label`
+
+#### Scenario: Кастомный цвет и пресет
+
+- **WHEN** выбран цвет вне палитры и фокус переходит стрелкой на пресет
+- **THEN** выбранный цвет остаётся единственным tab-стопом, порядок свотчей не меняется, а фокус переезжает на пресет
 
 ### Requirement: Выбор темы по основному цвету
 

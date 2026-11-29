@@ -62,9 +62,9 @@
 
 - Назначение: общие примитивы без React-компонентов.
 - Каталог: `src/lib/` (26 файлов).
-- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts`, `focusable.ts` (`FOCUSABLE_SELECTOR`/`focusables`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts`, `use-roving-focus.ts`.
+- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts` (`FOCUSABLE`/`focusablesWithin`), `file-accept.ts` (`matchesAccept`, общий для `FileUpload` и `PromptInput`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts`, `use-roving-focus.ts`.
 - Точки входа: `radiusStyle`/`RadiusValue` и `LinkRenderer`/`LinkRendererProps` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
-- Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельных `cx.test.ts` и `focusable.test.ts` нет — проверяются через потребителей.
+- Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельного `cx.test.ts` нет — `cx` проверяется через компоненты.
 
 ## `pages` — демо-страницы (шаблоны)
 
@@ -105,6 +105,6 @@
 ## Сводка по тестам и сторис
 
 - Тестовые файлы: 70 (`find src -name '*.test.ts*'`), сторис: 68 (`find src -name '*.stories.tsx'`).
-- Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 515 тестов / 1084 проверок.
+- Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 537 тестов / 1130 проверок.
 - Глобальные настройки Storybook (`tags: ['autodocs']`, `layout: 'centered'`) заданы один раз в `.storybook/preview.tsx`; в файлах `*.stories.tsx` их не дублируют. Исключения по вёрстке — `layout: 'fullscreen'` (11) и `layout: 'padded'` (9) — остаются локально.
 - Рантайм, порты и драйвер Chrome — `docs/runtime.md`; карта фич — `docs/features.md`.
