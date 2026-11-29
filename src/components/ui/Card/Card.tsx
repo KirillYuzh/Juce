@@ -3,6 +3,7 @@ import styles from './Card.module.css';
 import { cx } from '../../../lib/cx';
 import { linkProps } from '../../../lib/link';
 import { radiusStyle, type RadiusValue } from '../../../lib/radius';
+import { Heading, Text, type HeadingLevel } from '../Typography';
 
 export type CardTone = 'surface' | 'secondary' | 'inverse';
 export type CardDensity = 'm' | 'l';
@@ -93,8 +94,14 @@ export function CardHeader({ className, children }: { className?: string; childr
   );
 }
 
+const cardTitleLevel: Record<'h2' | 'h3' | 'h4', HeadingLevel> = {
+  h2: 2,
+  h3: 3,
+  h4: 4,
+};
+
 export function CardTitle({
-  as: Heading = 'h3',
+  as: Tag = 'h3',
   className,
   children,
 }: {
@@ -103,7 +110,11 @@ export function CardTitle({
   children: ReactNode;
 }) {
   return (
-    <Heading className={cx(styles.title, className)} data-slot="card-title">
+    <Heading
+      level={cardTitleLevel[Tag]}
+      className={cx(styles.title, className)}
+      data-slot="card-title"
+    >
       {children}
     </Heading>
   );
@@ -117,9 +128,9 @@ export function CardDescription({
   children: ReactNode;
 }) {
   return (
-    <p className={cx(styles.description, className)} data-slot="card-description">
+    <Text className={cx(styles.description, className)} data-slot="card-description">
       {children}
-    </p>
+    </Text>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './ColorPicker.module.css';
 import { Input } from '../Fields';
+import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useRovingFocus } from '../../../lib/use-roving-focus';
@@ -146,7 +147,11 @@ export function ColorPicker({
         onChange={(event) => onHexChange(event.target.value)}
         onBlur={() => setDraft(selected)}
       />
-      {hint ? <span className={styles.hint}>{hint}</span> : null}
+      {hint ? (
+        <Text as="span" size="s" tone="secondary">
+          {hint}
+        </Text>
+      ) : null}
     </div>
   );
 }

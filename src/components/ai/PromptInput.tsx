@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './PromptInput.module.css';
 import { Icon } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
+import { Text } from '../ui/Typography';
 import { FileField } from '../ui/FileUpload/FileField';
 import { cx } from '../../lib/cx';
 import { partitionFiles } from '../../lib/file-accept';
@@ -124,7 +125,9 @@ export function PromptInput({
             {files.map((file, index) => (
               <span className={styles.attachment} key={`${file.name}-${index}`}>
                 <Icon name="file" size={14} />
-                <span className={styles.attachmentName}>{file.name}</span>
+                <Text as="span" size="xs" tone="secondary" className={styles.attachmentName}>
+                  {file.name}
+                </Text>
                 <button
                   type="button"
                   className={styles.remove}
@@ -175,9 +178,16 @@ export function PromptInput({
           </div>
 
           {(rejection || hint) && (
-            <span id={hintId} className={styles.status} role={rejection ? 'alert' : undefined}>
+            <Text
+              as="span"
+              id={hintId}
+              size="xs"
+              tone="muted"
+              role={rejection ? 'alert' : undefined}
+              className={styles.status}
+            >
               {rejection ?? hint}
-            </span>
+            </Text>
           )}
 
           {status === 'streaming' && onStop ? (

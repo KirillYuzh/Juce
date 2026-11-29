@@ -1,42 +1,46 @@
-.text {
+:where(.text) {
   margin: 0;
   font-family: var(--tb-font-text);
 }
 
-.sizeXl {
+:where(.sizeXl) {
   font-size: 20px;
   line-height: 28px;
 }
 
-.sizeL {
+:where(.sizeL) {
   font-size: 17px;
   line-height: 24px;
 }
 
-.sizeM {
+:where(.sizeM) {
   font-size: 15px;
   line-height: 24px;
 }
 
-.sizeS {
+:where(.sizeS) {
   font-size: 13px;
   line-height: 20px;
 }
 
-.sizeXs {
+:where(.sizeXs) {
   font-size: 12px;
   line-height: 18px;
 }
 
-.weightRegular {
+:where(.weightRegular) {
   font-weight: 400;
 }
 
-.weightMedium {
+:where(.weightMedium) {
   font-weight: 500;
 }
 
-.weightBold {
+:where(.weightSemibold) {
+  font-weight: 600;
+}
+
+:where(.weightBold) {
   font-weight: 700;
 }
 

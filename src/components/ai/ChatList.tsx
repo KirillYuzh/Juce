@@ -6,6 +6,7 @@ import { Skeleton } from '../ui/Display';
 import { Input } from '../ui/Fields';
 import { StateMessage } from '../ui/StateMessage';
 import { AlertDialog } from '../ui/AlertDialog';
+import { Text } from '../ui/Typography';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
 import { useDismiss } from '../../lib/use-dismiss';
@@ -172,7 +173,9 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
               }}
             >
               <Icon name={action.icon} size={16} />
-              {action.label}
+              <Text as="span" size="s" tone={action.danger ? 'error' : undefined}>
+                {action.label}
+              </Text>
             </button>
           ))}
         </div>
@@ -384,8 +387,14 @@ export function ChatList({
                   onKeyDown={(event) => handleItemKeyDown(event, index)}
                   onClick={() => onSelect?.(chat.id)}
                 >
-                  <span className={styles.title}>{chat.title}</span>
-                  {chat.preview && <span className={styles.preview}>{chat.preview}</span>}
+                  <Text as="span" size="s" weight="medium" className={styles.title}>
+                    {chat.title}
+                  </Text>
+                  {chat.preview && (
+                    <Text as="span" size="xs" tone="secondary" className={styles.preview}>
+                      {chat.preview}
+                    </Text>
+                  )}
                 </button>
 
                 <ChatActions

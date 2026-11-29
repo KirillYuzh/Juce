@@ -8,7 +8,7 @@ import { linkProps } from '../../../lib/link';
 export type TextSize = 'm' | 's' | 'xs' | 'l' | 'xl';
 export type TextTone =
   'primary' | 'secondary' | 'tertiary' | 'muted' | 'inverse' | 'error' | 'link';
-export type TextWeight = 'regular' | 'medium' | 'bold';
+export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 export type TextLinkVariant = 'underline' | 'hover';
 
 const textSize: Record<TextSize, string | undefined> = {
@@ -32,6 +32,7 @@ const textTone: Record<TextTone, string | undefined> = {
 const textWeight: Record<TextWeight, string | undefined> = {
   regular: styles.weightRegular,
   medium: styles.weightMedium,
+  semibold: styles.weightSemibold,
   bold: styles.weightBold,
 };
 

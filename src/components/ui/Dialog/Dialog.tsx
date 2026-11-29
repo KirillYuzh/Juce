@@ -5,6 +5,7 @@ import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
 import { lockScroll } from '../../../lib/scroll-lock';
 import { registerModalLayer } from '../../../lib/modal-layer';
+import { Heading, Text } from '../Typography';
 
 export type DialogSize = 's' | 'm' | 'l';
 export type DialogRole = 'dialog' | 'alertdialog';
@@ -167,9 +168,9 @@ export function DialogTitle({ children, className }: { children: ReactNode; clas
   }, [id, setTitleId]);
 
   return (
-    <h2 id={id} className={cx(styles.title, className)} data-slot="dialog-title">
+    <Heading level={2} id={id} className={cx(styles.title, className)} data-slot="dialog-title">
       {children}
-    </h2>
+    </Heading>
   );
 }
 
@@ -189,9 +190,9 @@ export function DialogDescription({
   }, [id, setDescriptionId]);
 
   return (
-    <p id={id} className={cx(styles.description, className)} data-slot="dialog-description">
+    <Text id={id} tone="secondary" className={className} data-slot="dialog-description">
       {children}
-    </p>
+    </Text>
   );
 }
 

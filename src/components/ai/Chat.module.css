@@ -49,11 +49,7 @@
 .title {
   margin: 0;
   font: 500 17px/24px var(--tb-font-heading);
-}
-
-.subtitle {
-  font: 400 12px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
+  letter-spacing: normal;
 }
 
 .scroller {
@@ -74,8 +70,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px/20px var(--tb-font-text);
-  color: var(--tb-text-secondary);
 }
 
 .composer {
@@ -87,10 +81,7 @@
 }
 
 .footnote {
-  margin: 0;
   text-align: center;
-  font: 400 11px/14px var(--tb-font-text);
-  color: var(--tb-text-muted);
 }
 
 @media (max-width: 599px) {

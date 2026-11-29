@@ -201,12 +201,11 @@
   overflow-wrap: anywhere;
 }
 
-.description {
+.card .description {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
   color: var(--tb-card-muted);
-  font: 400 15px/24px var(--tb-font-text);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }

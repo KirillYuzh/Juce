@@ -59,7 +59,6 @@
   padding: 4px 6px 4px 8px;
   border-radius: var(--tb-radius-xs);
   background: var(--tb-secondary-soft);
-  font: 400 12px/18px var(--tb-font-text);
   color: var(--tb-text-secondary);
 }
 
@@ -122,9 +121,7 @@
 
 .status {
   margin-left: auto;
-  font: 400 11px/14px var(--tb-font-text);
   letter-spacing: 0.2px;
-  color: var(--tb-text-muted);
 }
 
 .send {

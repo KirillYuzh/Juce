@@ -4,6 +4,7 @@ import styles from './Header.module.css';
 import { Logo } from '../ui/Display';
 import { Icon } from '../ui/Icon';
 import { Button, IconButton } from '../ui/Button';
+import { Text } from '../ui/Typography';
 import type { NavItem } from '../../data/home';
 import { cx } from '../../lib/cx';
 import { linkProps } from '../../lib/link';
@@ -124,7 +125,9 @@ function DesktopNavItem({ item }: { item: NavItem }) {
             setOpen(false);
           }}
         >
-          {item.title}
+          <Text as="span" size="m">
+            {item.title}
+          </Text>
         </button>
       ) : triggerAnchor ? (
         <a
@@ -134,7 +137,9 @@ function DesktopNavItem({ item }: { item: NavItem }) {
           className={styles.navLink}
           {...triggerAnchor}
         >
-          {item.title}
+          <Text as="span" size="m">
+            {item.title}
+          </Text>
         </a>
       ) : (
         <span
@@ -143,7 +148,9 @@ function DesktopNavItem({ item }: { item: NavItem }) {
           }}
           className={styles.navLink}
         >
-          {item.title}
+          <Text as="span" size="m">
+            {item.title}
+          </Text>
         </span>
       )}
       {item.children && open && (
@@ -152,11 +159,15 @@ function DesktopNavItem({ item }: { item: NavItem }) {
             const anchor = linkProps(child.href);
             return anchor ? (
               <a className={styles.dropdownLink} key={child.title} {...anchor}>
-                {child.title}
+                <Text as="span" size="m">
+                  {child.title}
+                </Text>
               </a>
             ) : (
               <span className={styles.dropdownLink} key={child.title}>
-                {child.title}
+                <Text as="span" size="m">
+                  {child.title}
+                </Text>
               </span>
             );
           })}
@@ -238,12 +249,16 @@ export function Header({
             {loginAnchor ? (
               <a className={styles.login} {...loginAnchor}>
                 <Icon name="user" size={24} />
-                {label}
+                <Text as="span" size="m">
+                  {label}
+                </Text>
               </a>
             ) : (
               <span className={styles.login}>
                 <Icon name="user" size={24} />
-                {label}
+                <Text as="span" size="m">
+                  {label}
+                </Text>
               </span>
             )}
           </div>
@@ -276,7 +291,11 @@ export function Header({
                   <div key={item.title}>
                     {item.children ? (
                       <>
-                        <div className={styles.mobileNavLink}>{item.title}</div>
+                        <div className={styles.mobileNavLink}>
+                          <Text as="span" size="xl" weight="medium">
+                            {item.title}
+                          </Text>
+                        </div>
                         <ul aria-label={`Подразделы: ${item.title}`}>
                           {item.children.map((child) => {
                             const anchor = linkProps(child.href);
@@ -288,10 +307,16 @@ export function Header({
                                     {...anchor}
                                     onClick={() => setMenuOpen(false)}
                                   >
-                                    {child.title}
+                                    <Text as="span" size="xl" weight="medium">
+                                      {child.title}
+                                    </Text>
                                   </a>
                                 ) : (
-                                  <span className={styles.mobileNavLink}>{child.title}</span>
+                                  <span className={styles.mobileNavLink}>
+                                    <Text as="span" size="xl" weight="medium">
+                                      {child.title}
+                                    </Text>
+                                  </span>
                                 )}
                               </li>
                             );
@@ -304,10 +329,16 @@ export function Header({
                         {...itemAnchor}
                         onClick={() => setMenuOpen(false)}
                       >
-                        {item.title}
+                        <Text as="span" size="xl" weight="medium">
+                          {item.title}
+                        </Text>
                       </a>
                     ) : (
-                      <span className={styles.mobileNavLink}>{item.title}</span>
+                      <span className={styles.mobileNavLink}>
+                        <Text as="span" size="xl" weight="medium">
+                          {item.title}
+                        </Text>
+                      </span>
                     )}
                   </div>
                 );

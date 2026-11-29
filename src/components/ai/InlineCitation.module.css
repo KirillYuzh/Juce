@@ -17,7 +17,6 @@
   border-radius: var(--tb-radius-xxs);
   background: var(--tb-secondary-soft);
   color: var(--tb-text-link);
-  font: 500 11px/14px var(--tb-font-text);
   vertical-align: baseline;
   transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);
 }
@@ -31,10 +30,6 @@
 .cardTrigger:focus-visible {
   outline: var(--tb-focus-ring);
   outline-offset: 2px;
-}
-
-.cardTriggerCount {
-  color: var(--tb-text-muted);
 }
 
 .cardBody {
@@ -56,7 +51,6 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  font: 500 13px/20px var(--tb-font-text);
   color: var(--tb-text-link);
   overflow-wrap: anywhere;
 }
@@ -81,8 +75,6 @@ button.sourceLink {
 }
 
 .sourceDescription {
-  font: 400 11px/14px var(--tb-font-text);
-  color: var(--tb-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -90,11 +82,6 @@ button.sourceLink {
   .sourceLink:hover {
     text-decoration: underline;
   }
-}
-
-.sourceHost {
-  font: 400 11px/14px var(--tb-font-text);
-  color: var(--tb-text-muted);
 }
 
 .quote {

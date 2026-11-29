@@ -9,6 +9,7 @@ import { Sources, type SourceItem } from './Sources';
 import { Markdown } from './Markdown';
 import { Avatar } from '../ui/Display';
 import { StateMessage } from '../ui/StateMessage';
+import { Heading, Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 
@@ -90,7 +91,6 @@ export function Chat({
   const composerStatus = status ?? (anyStreaming ? 'streaming' : 'ready');
   const retry = useCallback((id: string) => onRetry?.(id), [onRetry]);
   const lastIndex = messages.length - 1;
-  const Heading = `h${titleLevel}` as 'h2' | 'h3' | 'h4';
 
   return (
     <div className={cx(styles.chat, !framed && styles.plain, className)}>
@@ -98,8 +98,12 @@ export function Chat({
         <div className={styles.headerMain}>
           {headerLeading}
           <div className={styles.headerText}>
-            <Heading className={styles.title}>{title}</Heading>
-            <span className={styles.subtitle}>{subtitle}</span>
+            <Heading level={titleLevel} className={styles.title}>
+              {title}
+            </Heading>
+            <Text as="span" size="xs" tone="secondary">
+              {subtitle}
+            </Text>
           </div>
         </div>
         {headerTrailing}
@@ -175,7 +179,11 @@ export function Chat({
           status={composerStatus}
           placeholder={placeholder}
         />
-        {footnote && <p className={styles.footnote}>{footnote}</p>}
+        {footnote && (
+          <Text size="xs" tone="muted" className={styles.footnote}>
+            {footnote}
+          </Text>
+        )}
       </div>
     </div>
   );
@@ -217,10 +225,10 @@ const AssistantMessage = memo(function AssistantMessage({
   return (
     <Message>
       {showAuthor && (
-        <span className={styles.author}>
+        <Text as="span" size="s" weight="medium" tone="secondary" className={styles.author}>
           <Avatar initials={authorInitials} size="s" />
           {authorName}
-        </span>
+        </Text>
       )}
       <MessageContent>
         {showReasoning && message.reasoning !== undefined && (
@@ -236,9 +244,9 @@ const AssistantMessage = memo(function AssistantMessage({
           <Markdown streaming={message.streaming}>{message.content}</Markdown>
         ) : null}
         {message.error && (
-          <span role="alert" className={styles.subtitle}>
+          <Text as="span" role="alert" size="xs" tone="error">
             {message.errorText ?? 'Не удалось получить ответ. Попробуйте ещё раз.'}
-          </span>
+          </Text>
         )}
         {showSources && message.sources && message.sources.length > 0 && (
           <Sources sources={message.sources} />

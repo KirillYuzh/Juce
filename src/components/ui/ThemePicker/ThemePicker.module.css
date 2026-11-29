@@ -5,11 +5,6 @@
   min-width: 0;
 }
 
-.label {
-  font: 500 13px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -25,12 +20,8 @@
   border: 0;
   border-radius: var(--tb-radius-control);
   background: none;
-  color: var(--tb-text-secondary);
-  font: 400 14px/20px var(--tb-font-text);
   cursor: pointer;
-  transition:
-    color var(--tb-duration-fast) var(--tb-ease-standard),
-    background-color var(--tb-duration-fast) var(--tb-ease-standard);
+  transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
 .dots .option {
@@ -50,10 +41,6 @@
 .option:focus-visible {
   outline: var(--tb-focus-ring);
   outline-offset: var(--tb-space-1);
-}
-
-.option[aria-pressed='true'] {
-  color: var(--tb-text-primary);
 }
 
 .dot {

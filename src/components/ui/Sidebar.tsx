@@ -12,6 +12,7 @@ import {
 import styles from './Sidebar.module.css';
 import { IconButton } from './Button';
 import { Skeleton } from './Display';
+import { Text } from './Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 import { safeHref } from '../../lib/url';
@@ -334,7 +335,17 @@ export function SidebarGroupLabel({
   children?: ReactNode;
   className?: string;
 }) {
-  return <div className={cx(styles.groupLabel, className)}>{children}</div>;
+  return (
+    <Text
+      as="div"
+      size="xs"
+      weight="medium"
+      tone="muted"
+      className={cx(styles.groupLabel, className)}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export function SidebarGroupAction({
@@ -393,6 +404,7 @@ export function SidebarMenuButton({
   className,
   ...rest
 }: SidebarMenuButtonProps) {
+  const active = Boolean(isActive);
   const classes = cx(styles.menuButton, className);
   const content = (
     <>
@@ -401,7 +413,15 @@ export function SidebarMenuButton({
           {icon}
         </span>
       )}
-      <span className={styles.menuLabel}>{children}</span>
+      <Text
+        as="span"
+        size="s"
+        weight={active ? 'medium' : 'regular'}
+        tone={active ? 'primary' : 'secondary'}
+        className={styles.menuLabel}
+      >
+        {children}
+      </Text>
     </>
   );
 
@@ -458,7 +478,17 @@ export function SidebarMenuBadge({
   children: ReactNode;
   className?: string;
 }) {
-  return <span className={cx(styles.menuBadge, className)}>{children}</span>;
+  return (
+    <Text
+      as="span"
+      size="xs"
+      weight="medium"
+      tone="secondary"
+      className={cx(styles.menuBadge, className)}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export function SidebarMenuSub({
@@ -488,7 +518,19 @@ export function SidebarMenuSubButton({
   className,
   ...rest
 }: SidebarMenuButtonProps) {
+  const active = Boolean(isActive);
   const classes = cx(styles.menuSubButton, className);
+  const label = (current: boolean) => (
+    <Text
+      as="span"
+      size="s"
+      weight={current ? 'medium' : 'regular'}
+      tone={current ? 'primary' : 'secondary'}
+      className={styles.menuLabel}
+    >
+      {children}
+    </Text>
+  );
   if (href) {
     const destination = safeHref(href);
     if (destination === undefined) {
@@ -499,7 +541,7 @@ export function SidebarMenuSubButton({
           disabled
           {...(withoutAnchorProps(rest) as React.ComponentProps<'button'>)}
         >
-          <span className={styles.menuLabel}>{children}</span>
+          {label(false)}
         </button>
       );
     }
@@ -511,13 +553,13 @@ export function SidebarMenuSubButton({
         data-active={isActive || undefined}
         aria-current={isActive || undefined}
       >
-        <span className={styles.menuLabel}>{children}</span>
+        {label(active)}
       </a>
     );
   }
   return (
     <button type="button" className={classes} data-active={isActive || undefined} {...rest}>
-      <span className={styles.menuLabel}>{children}</span>
+      {label(active)}
     </button>
   );
 }

@@ -11,6 +11,7 @@ import {
 } from './Trace';
 import { Icon, type IconName } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
+import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { safeHref } from '../../lib/url';
 
@@ -91,7 +92,11 @@ export function TaskItem({ step, className }: { step: TaskStep; className?: stri
         {step.icon ? <Icon name={step.icon} size={16} /> : statusIcon(step.status ?? 'done')}
       </TraceIcon>
       <TraceTitle className={styles.title}>{step.title}</TraceTitle>
-      {step.file && <span className={styles.file}>{step.file}</span>}
+      {step.file && (
+        <Text as="span" size="xs" tone="secondary" className={styles.file}>
+          {step.file}
+        </Text>
+      )}
     </TraceLine>
   );
 
@@ -108,5 +113,9 @@ export function TaskItem({ step, className }: { step: TaskStep; className?: stri
 }
 
 export function TaskItemFile({ children }: { children: ReactNode }) {
-  return <span className={styles.file}>{children}</span>;
+  return (
+    <Text as="span" size="xs" tone="secondary" className={styles.file}>
+      {children}
+    </Text>
+  );
 }

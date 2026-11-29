@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import styles from './DatePicker.module.css';
 import { Icon } from '../Icon';
+import { Text } from '../Typography';
 import { Calendar, type CalendarMode } from './Calendar';
 import { isDateRange } from './date-range';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
@@ -144,7 +145,9 @@ export function DatePicker(props: DatePickerProps) {
               className={styles.preset}
               onClick={() => applyPreset(preset)}
             >
-              {preset.label}
+              <Text as="span" size="s">
+                {preset.label}
+              </Text>
             </button>
           ))}
         </div>
@@ -184,7 +187,15 @@ export function DatePicker(props: DatePickerProps) {
         <span className={styles.icon} aria-hidden="true">
           <Icon name="calendar" size={20} />
         </span>
-        <span className={cx(styles.value, !text && styles.placeholder)}>{display}</span>
+        <Text
+          as="span"
+          size="m"
+          weight={text ? 'medium' : 'regular'}
+          tone={text ? undefined : 'muted'}
+          className={styles.value}
+        >
+          {display}
+        </Text>
       </PopoverTrigger>
 
       <PopoverContent

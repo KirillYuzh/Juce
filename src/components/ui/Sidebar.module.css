@@ -141,10 +141,8 @@
 
 .groupLabel {
   padding: 4px 10px;
-  font: 500 11px/16px var(--tb-font-text);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--tb-text-muted);
   white-space: nowrap;
 }
 
@@ -200,7 +198,6 @@
   border: 0;
   border-radius: var(--tb-radius-control);
   background: transparent;
-  font: 400 14px/20px var(--tb-font-text);
   color: var(--tb-text-secondary);
   text-align: left;
   text-decoration: none;
@@ -215,12 +212,19 @@
     background: var(--tb-gray-100);
     color: var(--tb-text-primary);
   }
+
+  .menuButton:hover .menuLabel {
+    color: var(--tb-text-primary);
+  }
 }
 
 .menuButton[data-active] {
   background: var(--tb-secondary);
   color: var(--tb-primary);
-  font-weight: 500;
+}
+
+.menuButton[data-active] .menuLabel {
+  color: var(--tb-primary);
 }
 
 .menuButton:focus-visible {
@@ -243,6 +247,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
 .menuAction {
@@ -280,8 +285,6 @@
   border-radius: var(--tb-radius-pill);
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border);
-  font: 500 11px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
   text-align: center;
   transform: translateY(-50%);
 }
@@ -301,7 +304,6 @@
   border: 0;
   border-radius: var(--tb-radius-xs);
   background: transparent;
-  font: 400 13px/18px var(--tb-font-text);
   color: var(--tb-text-secondary);
   text-align: left;
   text-decoration: none;
@@ -316,11 +318,18 @@
     background: var(--tb-gray-100);
     color: var(--tb-text-primary);
   }
+
+  .menuSubButton:hover .menuLabel {
+    color: var(--tb-text-primary);
+  }
 }
 
 .menuSubButton[data-active] {
   color: var(--tb-primary);
-  font-weight: 500;
+}
+
+.menuSubButton[data-active] .menuLabel {
+  color: var(--tb-primary);
 }
 
 .skeleton {

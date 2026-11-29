@@ -100,37 +100,53 @@ export function Breadcrumbs({
 
           if (current) {
             content = (
-              <span className={styles.current} aria-current="page">
+              <Text
+                as="span"
+                size="s"
+                tone="secondary"
+                className={styles.current}
+                aria-current="page"
+              >
                 {item.label}
-              </span>
+              </Text>
             );
           } else if (link) {
             content = LinkComponent ? (
               <LinkComponent {...link} className={styles.link}>
-                {item.label}
+                <Text as="span" size="s" tone="link">
+                  {item.label}
+                </Text>
               </LinkComponent>
             ) : (
               <a {...link} className={styles.link}>
-                {item.label}
+                <Text as="span" size="s" tone="link">
+                  {item.label}
+                </Text>
               </a>
             );
           } else if (item.onClick) {
             content = (
               <button type="button" className={styles.crumbButton} onClick={item.onClick}>
-                {item.label}
+                <Text as="span" size="s">
+                  {item.label}
+                </Text>
               </button>
             );
           } else {
-            content = <span>{item.label}</span>;
+            content = (
+              <Text as="span" size="s">
+                {item.label}
+              </Text>
+            );
           }
 
           return (
             <li key={index} className={styles.crumb}>
               {content}
               {current ? null : (
-                <span className={styles.separator} aria-hidden="true">
+                <Text as="span" size="s" tone="tertiary" aria-hidden="true">
                   /
-                </span>
+                </Text>
               )}
             </li>
           );

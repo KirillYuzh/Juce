@@ -12,8 +12,6 @@
   flex: none;
   padding: 10px 16px;
   border-radius: var(--tb-radius-control);
-  font: 400 15px/24px var(--tb-font-text);
-  color: var(--tb-text-primary);
   transition:
     background-color var(--tb-duration-fast) var(--tb-ease-standard),
     box-shadow var(--tb-duration-fast) var(--tb-ease-standard);
@@ -62,7 +60,6 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: var(--tb-text-secondary);
 }
 
 @media (hover: hover) {
@@ -70,6 +67,9 @@
     border-bottom-color: var(--tb-border-strong);
     background: none;
     box-shadow: none;
+  }
+
+  .tabs[data-variant='underline'] .tab:hover > span {
     color: var(--tb-text-primary);
   }
 }
@@ -78,8 +78,6 @@
   border-bottom-color: var(--tb-primary);
   background: none;
   box-shadow: none;
-  color: var(--tb-text-primary);
-  font-weight: 500;
 }
 
 @media (hover: hover) {
@@ -87,7 +85,6 @@
     border-bottom-color: var(--tb-primary);
     background: none;
     box-shadow: none;
-    color: var(--tb-text-primary);
   }
 }
 
@@ -112,7 +109,6 @@
   width: 100%;
   padding: 20px 0;
   text-align: left;
-  font: 500 17px/24px var(--tb-font-text);
 }
 
 .accordionButton:focus-visible {
@@ -134,8 +130,6 @@
   display: grid;
   grid-template-rows: 0fr;
   padding-bottom: 0;
-  font: 400 15px/24px var(--tb-font-text);
-  color: var(--tb-text-secondary);
   transition:
     grid-template-rows var(--tb-duration-base) var(--tb-ease-standard),
     padding-bottom var(--tb-duration-base) var(--tb-ease-standard);

@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/Collapsible';
 import type { CollapsibleProps } from '../ui/Collapsible';
 import styles from './Trace.module.css';
+import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 
 export type TraceStatus = 'running' | 'error';
@@ -41,7 +42,11 @@ export function TraceDescription({
   children: ReactNode;
   className?: string;
 }) {
-  return <span className={cx(styles.description, className)}>{children}</span>;
+  return (
+    <Text as="span" size="xs" tone="muted" className={cx(styles.description, className)}>
+      {children}
+    </Text>
+  );
 }
 
 export function TraceCollapsible(props: CollapsibleProps) {

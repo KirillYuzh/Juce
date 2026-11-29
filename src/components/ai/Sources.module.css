@@ -31,8 +31,6 @@ button.link {
 }
 
 .description {
-  font: 400 11px/14px var(--tb-font-text);
-  color: var(--tb-text-muted);
   overflow-wrap: anywhere;
 }
 

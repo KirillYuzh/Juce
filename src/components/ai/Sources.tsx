@@ -10,6 +10,7 @@ import {
   TraceTitle,
 } from './Trace';
 import { Icon } from '../ui/Icon';
+import { Text } from '../ui/Typography';
 import { hostOf } from '../../lib/url';
 import { linkProps, type LinkRenderer } from '../../lib/link';
 
@@ -100,7 +101,9 @@ export function Sources({
                       </a>
                     )}
                     {source.description !== undefined && (
-                      <span className={styles.description}>{source.description}</span>
+                      <Text as="span" size="xs" tone="muted" className={styles.description}>
+                        {source.description}
+                      </Text>
                     )}
                   </span>
                   {opensInNewTab && (

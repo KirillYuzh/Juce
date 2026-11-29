@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import styles from './Navigation.module.css';
 import { Icon } from './Icon';
+import { Text } from './Typography';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './Collapsible';
 import { cx } from '../../lib/cx';
 import { useControllableState } from '../../lib/use-controllable-state';
@@ -89,7 +90,14 @@ export function Tabs({
               onClick={() => setActive(item.id)}
               onKeyDown={onTabKeyDown}
             >
-              {item.label}
+              <Text
+                as="span"
+                size="m"
+                tone={variant === 'underline' && !selected ? 'secondary' : 'primary'}
+                weight={variant === 'underline' && selected ? 'medium' : 'regular'}
+              >
+                {item.label}
+              </Text>
             </button>
           );
         })}
@@ -169,13 +177,17 @@ export function Accordion({
             className={styles.accordionItem}
           >
             <CollapsibleTrigger className={styles.accordionButton}>
-              {item.title}
+              <Text as="span" size="l" weight="medium">
+                {item.title}
+              </Text>
               <span className={styles.accordionChevron}>
                 <Icon name="chevronDown" size={20} />
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent className={styles.accordionPanel}>
-              <div className={styles.accordionPanelInner}>{item.content}</div>
+              <Text as="div" size="m" tone="secondary" className={styles.accordionPanelInner}>
+                {item.content}
+              </Text>
             </CollapsibleContent>
           </Collapsible>
         );

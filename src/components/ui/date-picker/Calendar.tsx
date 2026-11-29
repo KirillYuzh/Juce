@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './Calendar.module.css';
 import { Icon } from '../Icon';
+import { Text } from '../Typography';
 import {
   MONTHS_NOMINATIVE,
   WEEKDAYS_SHORT,
@@ -208,9 +209,16 @@ export function Calendar({
         >
           <Icon name="chevronLeft" size={20} />
         </button>
-        <div id={titleId} className={styles.title} aria-live="polite">
+        <Text
+          as="div"
+          size="m"
+          weight="medium"
+          id={titleId}
+          className={styles.title}
+          aria-live="polite"
+        >
           {`${MONTHS_NOMINATIVE[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`}
-        </div>
+        </Text>
         <button
           type="button"
           className={styles.navButton}

@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import styles from './Feedback.module.css';
 import { Button } from './Button';
+import { Text } from './Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 
@@ -47,9 +48,9 @@ export function CookieNotice({
   text = (
     <>
       Мы используем{' '}
-      <a className={styles.cookieLink} href="#">
+      <Text as="a" size="s" href="#">
         куки
-      </a>
+      </Text>
       , чтобы делать сайт удобным для вас
     </>
   ),
@@ -66,7 +67,9 @@ export function CookieNotice({
       aria-live="polite"
       aria-label="Использование куки"
     >
-      <span className={styles.cookieText}>{text}</span>
+      <Text as="span" size="s" className={styles.cookieText}>
+        {text}
+      </Text>
       <span className={styles.cookieAction}>
         <Button
           variant="secondary"

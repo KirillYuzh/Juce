@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { IconButton } from '../Button';
 import { Image } from '../Image';
 import { Grid, type Space } from '../Layout';
+import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
 
 export interface PhotoGalleryItem {
@@ -36,7 +37,9 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
       const delta = event.key === 'ArrowLeft' ? -1 : 1;
-      setActive((value) => (value === null ? value : (value + delta + items.length) % items.length));
+      setActive((value) =>
+        value === null ? value : (value + delta + items.length) % items.length
+      );
     };
 
     document.addEventListener('keydown', onKeyDown);
@@ -94,9 +97,9 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
                   variant="ghost"
                   onClick={() => step(-1)}
                 />
-                <span className={styles.counter}>
+                <Text as="span" size="s" tone="secondary" className={styles.counter}>
                   {active + 1} / {items.length}
-                </span>
+                </Text>
                 <IconButton
                   icon="chevronRight"
                   label="Следующее фото"

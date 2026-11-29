@@ -43,11 +43,6 @@
   border-radius: var(--tb-radius-surface);
   background: var(--tb-surface);
   box-shadow: var(--tb-shadow-modal);
-  font: 400 13px/18px var(--tb-font-text);
-}
-
-.cookieLink {
-  color: var(--tb-text-link);
 }
 
 .cookieAction {

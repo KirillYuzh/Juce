@@ -12,6 +12,7 @@ import {
 } from './Trace';
 import { Icon } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
+import { Text } from '../ui/Typography';
 
 export interface ReasoningProps {
   text: string;
@@ -78,7 +79,9 @@ export function Reasoning({
       <TraceCollapsible open={current} onOpenChange={change}>
         <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
         <TraceCollapsibleContent>
-          <div className={styles.text}>{text}</div>
+          <Text size="s" tone="secondary" className={styles.text}>
+            {text}
+          </Text>
         </TraceCollapsibleContent>
       </TraceCollapsible>
     </Trace>

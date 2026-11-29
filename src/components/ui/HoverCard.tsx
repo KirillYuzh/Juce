@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import styles from './HoverCard.module.css';
+import { Text } from './Typography';
 import { cx } from '../../lib/cx';
 import { FOCUSABLE } from '../../lib/focus';
 import { useDomId } from '../../lib/use-id';
@@ -138,7 +139,9 @@ export function HoverCardContent({
   const { open, contentId, triggerId } = useContextCard('HoverCardContent');
   if (!open) return null;
   return (
-    <span
+    <Text
+      as="span"
+      size="s"
       id={contentId}
       className={cx(styles.card, className)}
       role="dialog"
@@ -146,6 +149,6 @@ export function HoverCardContent({
       aria-labelledby={ariaLabel ? undefined : triggerId}
     >
       {children}
-    </span>
+    </Text>
   );
 }

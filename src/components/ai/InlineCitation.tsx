@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './InlineCitation.module.css';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../ui/HoverCard';
+import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { hostOf } from '../../lib/url';
 import { linkProps, type LinkRenderer } from '../../lib/link';
@@ -58,8 +59,14 @@ export function InlineCitationCardTrigger({
   return (
     <HoverCardTrigger>
       <button type="button" className={styles.cardTrigger}>
-        {label ?? sourceHost(first)}
-        {extra > 0 && <span className={styles.cardTriggerCount}>+{extra}</span>}
+        <Text as="span" size="xs" weight="medium" tone="link">
+          {label ?? sourceHost(first)}
+        </Text>
+        {extra > 0 && (
+          <Text as="span" size="xs" tone="muted">
+            +{extra}
+          </Text>
+        )}
       </button>
     </HoverCardTrigger>
   );
@@ -95,7 +102,9 @@ export function InlineCitationSource({
   const content = (
     <>
       {icon !== undefined && <span className={styles.sourceIcon}>{icon}</span>}
-      {label}
+      <Text as="span" size="s" weight="medium" tone="link">
+        {label}
+      </Text>
       {opensInNewTab && <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>}
     </>
   );
@@ -117,8 +126,14 @@ export function InlineCitationSource({
           {content}
         </a>
       )}
-      {description !== undefined && <span className={styles.sourceDescription}>{description}</span>}
-      <span className={styles.sourceHost}>{sourceHost({ url, host })}</span>
+      {description !== undefined && (
+        <Text as="span" size="xs" tone="muted" className={styles.sourceDescription}>
+          {description}
+        </Text>
+      )}
+      <Text as="span" size="xs" tone="muted">
+        {sourceHost({ url, host })}
+      </Text>
     </span>
   );
 }

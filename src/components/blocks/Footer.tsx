@@ -1,6 +1,7 @@
 import styles from './Footer.module.css';
 import type { ReactNode } from 'react';
 import { footerSections, type FooterSection } from '../../data/footer';
+import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { linkProps } from '../../lib/link';
 
@@ -39,13 +40,17 @@ export function Footer({
                 section.columns.length === 1 && styles.section1
               )}
             >
-              <span className={styles.heading}>{section.heading}</span>
+              <Text as="span" size="xs" tone="muted" className={styles.heading}>
+                {section.heading}
+              </Text>
               <div className={styles.sectionColumns}>
                 {section.columns.map((column, columnIndex) => (
                   <div className={styles.column} key={`${section.heading}-${columnIndex}`}>
                     {column.map((group, groupIndex) => (
                       <div className={styles.group} key={`${group.title}-${groupIndex}`}>
-                        <span className={styles.groupTitle}>{group.title}</span>
+                        <Text as="span" size="m" weight="medium">
+                          {group.title}
+                        </Text>
                         {group.links.map((link, linkIndex) => {
                           const title = typeof link === 'string' ? link : link.title;
                           const href = typeof link === 'string' ? undefined : link.href;
@@ -80,16 +85,22 @@ export function Footer({
               ) : (
                 <span className={styles.phone}>{email}</span>
               )}
-              <span>Ответим в течение рабочего дня</span>
-              <span>Пн–Пт, 9:00–19:00</span>
+              <Text as="span" size="s" tone="secondary">
+                Ответим в течение рабочего дня
+              </Text>
+              <Text as="span" size="s" tone="secondary">
+                Пн–Пт, 9:00–19:00
+              </Text>
             </div>
           ) : null}
           <div className={styles.legal}>
-            <p>
+            <Text size="xs" tone="muted">
               {legal ??
                 `${brand} помогает разбирать код и задачи, но не принимает решений за разработчика. Проверяйте примеры и выкладки перед публикацией.`}
-            </p>
-            <span className={styles.copyright}>{copyright ?? `© ${year}, ${brand}`}</span>
+            </Text>
+            <Text as="span" size="xs" tone="muted" className={styles.copyright}>
+              {copyright ?? `© ${year}, ${brand}`}
+            </Text>
           </div>
         </div>
       </div>
