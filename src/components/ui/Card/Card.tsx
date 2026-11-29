@@ -1,6 +1,7 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 import styles from './Card.module.css';
 import { cx } from '../../../lib/cx';
+import { linkProps } from '../../../lib/link';
 import { radiusStyle, type RadiusValue } from '../../../lib/radius';
 
 export type CardTone = 'surface' | 'secondary' | 'inverse';
@@ -35,7 +36,8 @@ export function Card({
   ref,
   ...rest
 }: CardProps) {
-  const Tag: ElementType = href ? 'a' : as;
+  const link = href === undefined ? undefined : linkProps(href);
+  const Tag: ElementType = link ? 'a' : as === 'a' ? 'span' : as;
   const sizing = mediaWidth
     ? ({ ...style, '--tb-card-media-width': mediaWidth } as CSSProperties)
     : style;
@@ -47,10 +49,12 @@ export function Card({
       data-slot="card"
       data-tone={tone}
       data-density={density}
-      data-interactive={interactive || undefined}
-      href={href}
+      data-interactive={interactive && link ? true : undefined}
       style={radiusStyle(radius, sizing)}
       {...rest}
+      href={link?.href}
+      target={link?.target}
+      rel={link?.rel}
     >
       {children}
     </Tag>

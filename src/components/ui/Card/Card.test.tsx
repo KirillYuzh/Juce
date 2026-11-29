@@ -67,6 +67,64 @@ describe('Card', () => {
     const footer = container.querySelector('[data-slot="card-footer"]');
     expect(footer?.hasAttribute('data-tone')).toBe(false);
   });
+
+  it('drops an unsafe href and its interactive state', () => {
+    const { container } = render(
+      <Card href="javascript:alert(1)" interactive>
+        <CardBody>
+          <CardTitle>Опасная</CardTitle>
+        </CardBody>
+      </Card>
+    );
+
+    expect(container.querySelector('a')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(container.querySelector('[data-slot="card"]')?.hasAttribute('data-interactive')).toBe(
+      false
+    );
+  });
+
+  it('does not render an anchor when as="a" has an unsafe href', () => {
+    const { container } = render(
+      <Card as="a" href="javascript:alert(1)">
+        <CardBody>
+          <CardTitle>Опаснаяссылка</CardTitle>
+        </CardBody>
+      </Card>
+    );
+
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.firstElementChild?.tagName).toBe('SPAN');
+  });
+
+  it('keeps a hash href on the same page', () => {
+    render(
+      <Card href="#section" interactive>
+        <CardBody>
+          <CardTitle>Якорь</CardTitle>
+        </CardBody>
+      </Card>
+    );
+
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('#section');
+    expect(link.hasAttribute('target')).toBe(false);
+  });
+
+  it('opens an external href in a new tab', () => {
+    render(
+      <Card href="https://go.dev/doc" interactive>
+        <CardBody>
+          <CardTitle>Go</CardTitle>
+        </CardBody>
+      </Card>
+    );
+
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('https://go.dev/doc');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+  });
 });
 
 describe('DetailCard', () => {

@@ -75,7 +75,7 @@
 }
 
 @media (hover: hover) {
-  .link:hover {
+  a.link:hover {
     color: var(--tb-text-link);
   }
 }

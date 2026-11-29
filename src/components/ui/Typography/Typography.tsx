@@ -3,6 +3,7 @@ import styles from './Typography.module.css';
 import { Icon, type IconName } from '../Icon';
 import { Button } from '../Button';
 import { cx } from '../../../lib/cx';
+import { linkProps } from '../../../lib/link';
 
 export type TextSize = 'm' | 's' | 'xs' | 'l' | 'xl';
 export type TextTone =
@@ -55,9 +56,10 @@ export function Text({
   children,
   ...rest
 }: TextProps) {
-  const Tag: ElementType = as ?? (href ? 'a' : 'p');
-  const isAnchor = Tag === 'a';
-  const resolvedTone: TextTone = tone ?? (href ? 'link' : 'primary');
+  const link = href === undefined ? undefined : linkProps(href);
+  const Tag: ElementType = as ?? (link ? 'a' : 'p');
+  const isAnchor = Tag === 'a' && link !== undefined;
+  const resolvedTone: TextTone = tone ?? (isAnchor ? 'link' : 'primary');
 
   return (
     <Tag
@@ -70,7 +72,9 @@ export function Text({
         isAnchor && variant === 'hover' && styles.linkTextHover,
         className
       )}
-      href={isAnchor ? href : undefined}
+      href={isAnchor ? link?.href : undefined}
+      target={isAnchor ? link?.target : undefined}
+      rel={isAnchor ? link?.rel : undefined}
       {...rest}
     >
       {children}

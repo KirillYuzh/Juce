@@ -2,6 +2,7 @@ import styles from './Footer.module.css';
 import type { ReactNode } from 'react';
 import { footerSections, type FooterSection } from '../../data/footer';
 import { cx } from '../../lib/cx';
+import { linkProps } from '../../lib/link';
 
 export interface FooterProps {
   sections?: FooterSection[];
@@ -22,6 +23,8 @@ export function Footer({
   legal,
   copyright,
 }: FooterProps) {
+  const contact = email ? linkProps(`mailto:${email}`) : undefined;
+
   return (
     <footer className={cx(styles.footer, className)}>
       <div className="tb-container">
@@ -45,15 +48,17 @@ export function Footer({
                         <span className={styles.groupTitle}>{group.title}</span>
                         {group.links.map((link, linkIndex) => {
                           const title = typeof link === 'string' ? link : link.title;
-                          const linkHref = typeof link === 'string' ? undefined : link.href;
-                          return (
-                            <a
-                              className={styles.link}
-                              key={`${linkHref ?? '#'}-${title}-${linkIndex}`}
-                              href={linkHref ?? '#'}
-                            >
+                          const href = typeof link === 'string' ? undefined : link.href;
+                          const anchor = href === undefined ? undefined : linkProps(href);
+                          const key = `${href ?? '#'}-${title}-${linkIndex}`;
+                          return anchor ? (
+                            <a className={styles.link} key={key} {...anchor}>
                               {title}
                             </a>
+                          ) : (
+                            <span className={styles.link} key={key}>
+                              {title}
+                            </span>
                           );
                         })}
                       </div>
@@ -68,9 +73,13 @@ export function Footer({
         <div className={styles.bottom}>
           {email ? (
             <div className={styles.phoneBlock}>
-              <a className={styles.phone} href={`mailto:${email}`}>
-                {email}
-              </a>
+              {contact ? (
+                <a className={styles.phone} {...contact}>
+                  {email}
+                </a>
+              ) : (
+                <span className={styles.phone}>{email}</span>
+              )}
               <span>Ответим в течение рабочего дня</span>
               <span>Пн–Пт, 9:00–19:00</span>
             </div>

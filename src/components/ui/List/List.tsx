@@ -4,6 +4,7 @@ import { Button } from '../Button';
 import { Stack } from '../Layout';
 import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
+import { linkProps } from '../../../lib/link';
 import { useDomId } from '../../../lib/use-id';
 
 export interface ListProps {
@@ -41,14 +42,15 @@ export function ListRow({
   onClick,
   className,
 }: ListRowProps) {
-  const Tag: ElementType = href ? 'a' : onClick ? 'button' : 'div';
-  const interactive = Boolean(href || onClick);
+  const link = href === undefined ? undefined : linkProps(href);
+  const Tag: ElementType = link ? 'a' : onClick ? 'button' : 'div';
+  const interactive = Boolean(link || onClick);
 
   return (
     <li className={cx(styles.row, className)}>
       <Tag
         className={cx(styles.content, interactive && styles.interactive)}
-        href={href}
+        {...link}
         type={Tag === 'button' ? 'button' : undefined}
         onClick={onClick}
         data-interactive={interactive || undefined}

@@ -25,6 +25,23 @@ export interface LinkAttributes {
 
 const NEW_TAB_REL = 'noreferrer noopener';
 
+const ANCHOR_ONLY_PROPS = new Set([
+  'href',
+  'target',
+  'rel',
+  'download',
+  'ping',
+  'referrerPolicy',
+  'hrefLang',
+  'type',
+  'onClick',
+]);
+
+/** Drops anchor-only props so a rejected href can fall back to a non-link element. */
+export function withoutAnchorProps(props: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(props).filter(([key]) => !ANCHOR_ONLY_PROPS.has(key)));
+}
+
 /** True for absolute http(s) urls: the same answer on the server and in the browser. */
 export function isExternalHref(href: string): boolean {
   if (!/^https?:\/\//i.test(href)) return false;
