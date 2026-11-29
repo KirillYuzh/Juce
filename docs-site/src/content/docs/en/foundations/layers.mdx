@@ -37,7 +37,7 @@ Dependencies point downward: a layer takes only what sits below it. Imports are 
 
 `blocks` is the only place where `data` and `ui` meet.
 
-Third-party libraries live in `patterns`: `no-restricted-imports` bans `@antv/*` and `@joint/*` in `src/components/**` and `src/pages/**`. react-bits components sit in `src/patterns/using-other-libs/react-bits` and are called from stories without wrappers. They read colours through `getComputedStyle` and convert them to hex, because canvas does not understand `var()`.
+Third-party examples live in `patterns`: `no-restricted-imports` bans `@antv/*` and `@joint/*` in `src/components/**` and `src/pages/**`. Template pages use them directly. react-bits components sit in `src/patterns/using-other-libs/react-bits` and are called from stories without wrappers. They read colours through `getComputedStyle` and convert them to hex, because canvas does not understand `var()`.
 
 ## Linter
 

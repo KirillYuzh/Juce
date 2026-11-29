@@ -1,5 +1,9 @@
-/* @xyflow/react оставляет слой рёбер без размера: без этих правил стрелки
-   не видны, хотя path отрисован. */
+/* reset.css держит svg в display: block и max-width: 100%, поэтому слой рёбер
+   нуждается в явном боксе. */
+.graph :global(.react-flow) {
+  color-scheme: inherit;
+}
+
 .graph :global(.react-flow__edges) {
   inset: 0;
 }

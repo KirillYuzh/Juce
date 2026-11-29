@@ -40,7 +40,13 @@ export default meta;
 type Story = StoryObj<typeof ChatList>;
 
 export const Default: Story = {
-  args: { chats, activeId: 'c2', onCreate: () => undefined, onDelete: () => undefined },
+  args: {
+    chats,
+    activeId: 'c2',
+    onSelect: () => undefined,
+    onCreate: () => undefined,
+    onDelete: () => undefined,
+  },
   parameters: {
     docs: {
       source: {

@@ -37,7 +37,7 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 `blocks` это единственное место, где сходятся `data` и `ui`.
 
-Сторонние библиотеки живут в `patterns`: `no-restricted-imports` запрещает `@antv/*` и `@joint/*` в `src/components/**` и `src/pages/**`. Компоненты react-bits лежат в `src/patterns/using-other-libs/react-bits` и вызываются из сторис без обёрток. Цвета они читают через `getComputedStyle` и приводят к hex, потому что canvas не понимает `var()`.
+Примеры сторонних библиотек живут в `patterns`: `no-restricted-imports` запрещает `@antv/*` и `@joint/*` в `src/components/**` и `src/pages/**`. Шаблоны страниц собирают их напрямую. Компоненты react-bits лежат в `src/patterns/using-other-libs/react-bits` и вызываются из сторис без обёрток. Цвета они читают через `getComputedStyle` и приводят к hex, потому что canvas не понимает `var()`.
 
 ## Линтер
 

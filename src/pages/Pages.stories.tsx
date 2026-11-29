@@ -490,7 +490,7 @@ function WorkspaceStory() {
   const [language, setLanguage] = useState<RequestLanguage | 'all'>('all');
   const [sort, setSort] = useState<TableSort | null>({
     columnId: 'updatedMinutes',
-    direction: 'asc',
+    direction: 'desc',
   });
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string | number>>(new Set());
@@ -594,7 +594,7 @@ function WorkspaceStory() {
       next.delete(id);
       return next;
     });
-    toast({ title: 'Запрос удалён', description: `${id} убран из очереди`, tone: 'error' });
+    toast({ title: 'Запрос удалён', description: `${id} убран из очереди`, tone: 'neutral' });
   };
 
   const refresh = () => {
@@ -947,7 +947,7 @@ function WorkspaceStory() {
                         В очереди
                       </Text>
                       <Stack direction="row" gap="3" align="baseline" wrap>
-                        <Heading level={3}>{openCount}</Heading>
+                        <Heading level={3} as="p">{openCount}</Heading>
                         <Badge tone="warning">{urgentCount} срочных</Badge>
                       </Stack>
                       <Text as="p" size="s" tone="tertiary">
@@ -962,7 +962,7 @@ function WorkspaceStory() {
                         Среднее ожидание
                       </Text>
                       <Stack direction="row" gap="3" align="baseline" wrap>
-                        <Heading level={3}>{formatDuration(averageWait)}</Heading>
+                        <Heading level={3} as="p">{formatDuration(averageWait)}</Heading>
                         <Badge tone={averageWait <= 120 ? 'success' : 'error'}>SLA 2 ч</Badge>
                       </Stack>
                       <Text as="p" size="s" tone="tertiary">
@@ -977,7 +977,7 @@ function WorkspaceStory() {
                         Закрыто
                       </Text>
                       <Stack direction="row" gap="3" align="baseline" wrap>
-                        <Heading level={3}>{doneCount}</Heading>
+                        <Heading level={3} as="p">{doneCount}</Heading>
                         <Badge tone="success">{doneShare}%</Badge>
                       </Stack>
                       <Progress value={doneShare} label="Доля закрытых запросов" tone="brand" />
@@ -993,7 +993,7 @@ function WorkspaceStory() {
                         Оценка качества
                       </Text>
                       <Stack direction="row" gap="3" align="baseline" wrap>
-                        <Heading level={3}>4,8</Heading>
+                        <Heading level={3} as="p">4,8</Heading>
                         <Badge tone="success">+0,2</Badge>
                       </Stack>
                       <Text as="p" size="s" tone="tertiary">
@@ -1542,10 +1542,10 @@ function PlatformStory() {
 
       <Card ref={setHost} density="l">
         <CardMedia position="back">
-          {palette?.accent && palette.text ? (
+          {palette && tokens.accent && tokens.text ? (
             <SideRays
-              rayColor1={palette.accent}
-              rayColor2={palette.text}
+              rayColor1={tokens.accent}
+              rayColor2={tokens.text}
               lightMode={!tokens.dark}
               origin="right"
               intensity={2.1}
@@ -1593,7 +1593,7 @@ function PlatformStory() {
               {platformStats.map((stat) => (
                 <Card key={stat.label}>
                   <CardBody>
-                    <Heading level={3}>{stat.value}</Heading>
+                    <Heading level={3} as="p">{stat.value}</Heading>
                     <Text as="p" weight="medium">
                       {stat.label}
                     </Text>

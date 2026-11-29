@@ -70,7 +70,7 @@
 
 - Назначение: шаблоны страниц для Storybook (`Templates/Pages`), в пакет не входят.
 - Каталог: `src/pages/`.
-- Файлы: `HomePage.tsx` (+ `HomePage.module.css`), `AssistantPage.tsx`, `Pages.stories.tsx` (сторис `Home`, `Assistant`).
+- Файлы: `HomePage.tsx` (+ `HomePage.module.css`), `AssistantPage.tsx`, `Pages.stories.tsx` (сторис `Home`, `Assistant`, `Workspace`, `Platform`, граф в `Platform` на `Graph.module.css`).
 - Точки входа: только сторис `src/pages/Pages.stories.tsx`; в `src/index.ts` не экспортируются.
 - Основные типы: собственных публичных типов нет, страницы собирают `blocks`/`ui`/`ai`/`data`.
 - Тесты: `AssistantPage.test.tsx`.
