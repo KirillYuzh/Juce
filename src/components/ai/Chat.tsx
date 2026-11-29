@@ -69,16 +69,16 @@ export function Chat({
   onRetry,
   status,
   suggestions = [],
-  title = 'Джупсик',
+  title,
   titleLevel = 2,
-  subtitle = 'ИИ-ассистент по Java, Go и математике',
-  placeholder = 'Спросите про код, алгоритм или теорему…',
-  emptyTitle = 'Чем помочь?',
-  emptyText = 'Разберите код, объясните алгоритм или проверьте доказательство.',
+  subtitle,
+  placeholder,
+  emptyTitle,
+  emptyText,
   emptyState,
   messageActions,
   className,
-  footnote = 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
+  footnote,
   header,
   headerLeading,
   headerTrailing,
@@ -86,8 +86,8 @@ export function Chat({
   showAuthor = false,
   showReasoning = false,
   showSources = false,
-  authorName = 'Джупсик',
-  authorInitials = 'Дж',
+  authorName,
+  authorInitials,
   pendingLabel = 'Думаю…',
   conversationKey,
 }: ChatProps) {
@@ -98,27 +98,39 @@ export function Chat({
   const composerStatus = status ?? (anyStreaming ? 'streaming' : 'ready');
   const retry = useCallback((id: string) => onRetry?.(id), [onRetry]);
   const lastIndex = messages.length - 1;
+  const assistantLabel = authorName ?? 'Ответ ассистента';
+  const hasHeader =
+    title !== undefined ||
+    subtitle !== undefined ||
+    headerLeading !== undefined ||
+    headerTrailing !== undefined;
 
   return (
     <div className={cx(styles.chat, !framed && styles.plain, className)}>
       {header !== undefined ? (
         header
-      ) : (
+      ) : hasHeader ? (
         <div className={styles.header}>
           <div className={styles.headerMain}>
             {headerLeading}
-            <div className={styles.headerText}>
-              <Heading level={titleLevel} className={styles.title}>
-                {title}
-              </Heading>
-              <Text as="span" size="s" tone="secondary">
-                {subtitle}
-              </Text>
-            </div>
+            {(title !== undefined || subtitle !== undefined) && (
+              <div className={styles.headerText}>
+                {title !== undefined && (
+                  <Heading level={titleLevel} className={styles.title}>
+                    {title}
+                  </Heading>
+                )}
+                {subtitle !== undefined && (
+                  <Text as="span" size="s" tone="secondary">
+                    {subtitle}
+                  </Text>
+                )}
+              </div>
+            )}
           </div>
           {headerTrailing}
         </div>
-      )}
+      ) : null}
 
       <div className={styles.body}>
         <MessageScroller.Provider autoScroll defaultScrollPosition="end" resetKey={scrollKey}>
@@ -128,9 +140,9 @@ export function Chat({
                 {messages.length === 0 ? (
                   emptyState !== undefined ? (
                     emptyState
-                  ) : (
+                  ) : emptyTitle !== undefined ? (
                     <StateMessage title={emptyTitle} text={emptyText} />
-                  )
+                  ) : null
                 ) : (
                   messages.map((message, index) => (
                     <MessageScroller.Item
@@ -138,7 +150,7 @@ export function Chat({
                       messageId={message.id}
                       scrollAnchor={message.role === 'user'}
                       role="article"
-                      aria-label={message.role === 'user' ? 'Ваше сообщение' : authorName}
+                      aria-label={message.role === 'user' ? 'Ваше сообщение' : assistantLabel}
                     >
                       {message.role === 'user' ? (
                         <UserMessage message={message} />
@@ -232,15 +244,15 @@ const AssistantMessage = memo(function AssistantMessage({
   showSources: boolean;
   onRetry?: (id: string) => void;
   messageActions?: MessageActions;
-  authorName: string;
-  authorInitials: string;
+  authorName?: string;
+  authorInitials?: string;
   pendingLabel: string;
 }) {
   const pending = message.streaming && message.extra === undefined && !message.content?.trim();
 
   return (
     <Message>
-      {showAuthor && (
+      {showAuthor && authorName !== undefined && (
         <Text as="span" size="s" weight="medium" tone="secondary" className={styles.author}>
           <Avatar initials={authorInitials} size="s" />
           {authorName}

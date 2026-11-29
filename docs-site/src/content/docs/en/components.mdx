@@ -36,7 +36,26 @@ The assistant answer layer. Components render data but do not own transport: mes
 - **Conversation:** `Chat`, `ChatList`, `ChatLayout`, `MessageScroller`, `Message`, `Bubble`, `MessageContent`, `MessageFooter`, `MessageReactions`.
 - **Answer:** `Markdown`, `PromptInput`, `Reasoning`, `Sources`, `InlineCitation` and its parts, `Task`, `TaskItem`, `Trace` and its parts, `Suggestion`, `Suggestions`, `StackTrace`, `parseStackTrace`.
 
-Take them when you need a ready chat or a single answer block: reasoning, sources, a citation, a task, a trace. There are no network calls or conversation state inside — data and streaming stay with the application.
+Take it when you need a ready chat or a single answer block: reasoning, sources, a quote, a task, a trace. There are no network calls and no conversation state inside: data and streaming stay with the app.
+
+Header, empty-state, composer and footnote copy are app props. `Chat` ships no copy of its own: without them the header and footnote do not render, and the empty state is not shown.
+
+```tsx
+<Chat
+  title="Jupsi"
+  subtitle="AI assistant for Java, Go and math"
+  placeholder="Ask about code, an algorithm or a theorem…"
+  emptyTitle="How can I help?"
+  emptyText="Walk through code, explain an algorithm or check a proof."
+  footnote="Jupsi can be wrong. Verify code and results against primary sources."
+  authorName="Jupsi"
+  authorInitials="J"
+  messages={messages}
+  onSend={send}
+/>
+```
+
+`header` replaces the whole header when the screen draws its own.
 
 <StoryLink id="chat-conversation--conversation">Conversation</StoryLink> ·
 <StoryLink id="chat-message--user-and-assistant">Messages</StoryLink> ·

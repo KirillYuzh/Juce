@@ -15,6 +15,18 @@ const startMessages: ChatMessage[] = [
   },
 ];
 
+// Тексты продукта живут в приложении, а не в ките: Chat не подставляет чужие слова.
+const chatCopy = {
+  title: 'Джупсик',
+  subtitle: 'ИИ-ассистент по Java, Go и математике',
+  placeholder: 'Спросите про код, алгоритм или теорему…',
+  emptyTitle: 'Чем помочь?',
+  emptyText: 'Разберите код, объясните алгоритм или проверьте доказательство.',
+  footnote: 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
+  authorName: 'Джупсик',
+  authorInitials: 'Дж',
+};
+
 export function AssistantPage() {
   const [messages, setMessages] = useState<ChatMessage[]>(startMessages);
   const timer = useRef<number | null>(null);
@@ -110,6 +122,7 @@ export function AssistantPage() {
             style={{ width: '100%', maxWidth: 720, height: 'calc(100vh - 160px)', minHeight: 520 }}
           >
             <Chat
+              {...chatCopy}
               messages={messages}
               onSend={send}
               onStop={stop}

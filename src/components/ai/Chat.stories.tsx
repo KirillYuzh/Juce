@@ -41,6 +41,17 @@ const emptySuggestions = [
   'Что нового в Java 21',
 ];
 
+// Тексты шапки, пустого состояния и сноски задаёт приложение — у Chat нет своих.
+const chatCopy = {
+  subtitle: 'ИИ-ассистент по Java, Go и математике',
+  placeholder: 'Спросите про код, алгоритм или теорему…',
+  emptyTitle: 'Чем помочь?',
+  emptyText: 'Разберите код, объясните алгоритм или проверьте доказательство.',
+  footnote: 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
+  authorName: 'Джупсик',
+  authorInitials: 'Дж',
+};
+
 const chats: ChatListItem[] = [
   {
     id: 'c1',
@@ -135,11 +146,11 @@ function WorkspaceDemo({
         }
       >
         <Chat
+          {...chatCopy}
           framed={false}
           headerLeading={side === 'left' ? toggle : undefined}
           headerTrailing={side === 'left' ? undefined : toggle}
           title={active?.title ?? 'Диалог'}
-          subtitle="ИИ-ассистент по Java, Go и математике"
           conversationKey={activeId}
           messages={messages[activeId] ?? []}
           onSend={send}
@@ -308,8 +319,8 @@ export const PendingAnswer: Story = {
   render: () => (
     <div style={{ height: 560, maxWidth: 720, margin: '0 auto' }}>
       <Chat
+        {...chatCopy}
         title="Утечка горутины"
-        subtitle="ИИ-ассистент по Java, Go и математике"
         messages={[
           { id: 'u1', role: 'user', content: 'Почему горутина утекает?' },
           { id: 'a1', role: 'assistant', streaming: true },
@@ -366,7 +377,14 @@ export const MarkdownAnswer: Story = {
   parameters: {
     docs: {
       source: {
-        code: `<Chat messages={messages} onSend={handleSend} />`,
+        code: `<Chat
+  title="Джупсик"
+  subtitle="ИИ-ассистент по Java, Go и математике"
+  placeholder="Спросите про код, алгоритм или теорему…"
+  footnote="Джупсик может ошибаться. Проверяйте выкладки по первоисточникам."
+  messages={messages}
+  onSend={handleSend}
+/>`,
       },
     },
   },
