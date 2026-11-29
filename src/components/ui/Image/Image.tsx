@@ -53,12 +53,13 @@ export function Image({
   }, [src]);
 
   const state: ImageStatus = src ? status : 'error';
-  // role="img" makes the whole subtree presentational, so it is safe only while
-  // the fallback is absent or plain text; an element fallback must stay exposed.
-  const labelledAsImage =
-    state === 'error' &&
-    Boolean(alt) &&
-    (fallback == null || typeof fallback === 'string' || typeof fallback === 'number');
+  // role="img" turns the whole subtree presentational. That is safe only while the
+  // fallback has no semantics of its own (absent or plain text), so the container can
+  // carry `alt` as its name. An element fallback stays exposed, and `alt` is emitted
+  // as visually hidden text beside it instead of vanishing with the role.
+  const isTextFallback = typeof fallback === 'string' || typeof fallback === 'number';
+  const labelledAsImage = state === 'error' && Boolean(alt) && (fallback == null || isTextFallback);
+  const namesFallback = state === 'error' && Boolean(alt) && !labelledAsImage;
 
   return (
     <span
@@ -69,9 +70,10 @@ export function Image({
       aria-label={labelledAsImage ? alt : undefined}
     >
       {state === 'error' ? (
-        fallback ? (
-          <span className={styles.fallback}>{fallback}</span>
-        ) : null
+        <>
+          {fallback ? <span className={styles.fallback}>{fallback}</span> : null}
+          {namesFallback ? <span className="tb-visually-hidden">{alt}</span> : null}
+        </>
       ) : (
         <>
           <img
