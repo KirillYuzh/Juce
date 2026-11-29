@@ -1,0 +1,95 @@
+---
+title: Install
+description: Environment requirements, installing juce-ui, choosing a CSS entry, the theme before first paint and verifying the setup.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+The package is published as `juce-ui` under the MIT licence and is built as ESM.
+
+## Requirements
+
+- **Node.js** — the `engines` range: `^22.12.0 || ^24.0.0 || >=26.0.0`.
+- **React** — `react` and `react-dom` `>=19`; these are peer dependencies, install them in your project yourself.
+- **Modules** — the package is ESM-only: `require('juce-ui')` is not supported, use an ESM import or a bundler.
+
+## Install
+
+```bash
+npm install juce-ui
+```
+
+You can also install a build straight from the repository: `npm i github:KirillYuzh/Juce#develop`.
+
+## Styles
+
+The package exposes four CSS entries. Connect one of the first two, the rest as needed:
+
+- `juce-ui/styles.css` — the recommended entry: tokens, utilities, component styles and the brand `@font-face` rules in one file.
+- `juce-ui/styles-core.css` — the same CSS without `@font-face`. Use it when the project already has its own fonts.
+- `juce-ui/fonts.css` — only `@font-face` (Manrope, Linux Libertine, JetBrains Mono). Connect it together with `styles-core.css`.
+- `juce-ui/reset.css` — an optional normalizer for apps without their own reset.
+
+```tsx
+import 'juce-ui/styles.css';
+```
+
+None of the entries resets the document: `body`, `a`, `button`, `ul` and headings stay with the host. That is also why `reset.css` is not connected automatically.
+
+## Theme before first paint
+
+`ThemeProvider` sets `data-theme` in an effect, so during server rendering the first frame uses the default theme. To apply the stored theme before painting, put a blocking inline script in `<head>`, before the styles and the app:
+
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+`themeInitScript` reads `localStorage[storageKey]`, checks the value against the theme list and sets `data-theme`; an invalid value falls back to `defaultTheme`. `suppressHydrationWarning` is needed because the server does not know the user's theme. `color-scheme` is not written inline: CSS derives it from `data-theme`.
+
+After that the theme is driven by `ThemeProvider` with the same `storageKey`; without a key the choice is not persisted:
+
+```tsx
+import { ThemeProvider } from 'juce-ui';
+
+<ThemeProvider defaultTheme="light" storageKey="juce-theme">
+  <App />
+</ThemeProvider>;
+```
+
+## Verify
+
+1. `import { Button } from 'juce-ui'` resolves and bundles without errors.
+2. Styles are connected: the button looks like the kit's button, not a browser `button`.
+3. `<html>` carries `data-theme` — one of the values from `THEMES`.
+4. After a reload the stored theme applies without a flash of the light theme.
+
+Compare the behaviour: <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink> and <StoryLink id="primitives-forms--whole-form">Whole form</StoryLink>.
+
+<Aside type="note" title="Tokens only">
+  Colours, radii and spacing already come from `--tb-*` roles. Custom classes on top of the kit are
+  not needed: if a value is missing, take an existing role or change the theme — a component must
+  not know the theme name.
+</Aside>
+
+<Aside type="caution" title="Do not override colour with literals">
+  A literal colour in component CSS or a neutral override inside `[data-theme]` breaks the contract:
+  a theme changes accents only, while neutrals are declared once per mode. See the Tokens and Themes
+  pages.
+</Aside>

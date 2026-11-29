@@ -11,6 +11,7 @@ export default tseslint.config(
       'dist-demo/**',
       'storybook-static/**',
       'node_modules/**',
+      'docs-site/**',
       '.research/**',
       'artifacts/**',
       'tools/rules/fixtures/**',

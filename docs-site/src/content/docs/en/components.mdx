@@ -1,0 +1,106 @@
+---
+title: Components
+description: Kit groups, the single-card rule, field contract and Storybook links.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+This page maps the catalog: what each group contains, when to reach for it, and what it deliberately lacks. Live states, props and source code live in Storybook — only purpose and boundaries are repeated here. Focus and keyboard behaviour are covered in the [accessibility guide](/en/guides/accessibility/).
+
+## UI primitives
+
+The base layer. One implementation per purpose, variation through props, composition through parts.
+
+- **Actions:** `Button`, `IconButton`, `TextLink`.
+- **Containers and layout:** `Card` with `CardHeader`, `CardBody`, `CardFooter`, `CardMedia`; `Stack`, `Grid`, `Resizable`, `Section`, `Page`, `PageHeader`, `PageContent`, `Breadcrumbs`.
+- **Data:** `Table`, `DescriptionList`, `List`, `ListRow`, `CollapsibleList`, `Pagination`, `Timeline`, `Progress`, `Badge`, `Chip`, `Avatar`, `Logo`, `Divider`, `Skeleton`, `Spinner`, `StateMessage`.
+- **Fields:** `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `ChipSelect`, `FileUpload`.
+- **Navigation and layers:** `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
+- **Content:** `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, typography lists, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer`; the `date-picker` module (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
+
+Take a primitive when you build your own screen and need a predictable element with tokens, theme and keyboard support. Primitives do not assemble screens: compositions live in `Patterns`, ready-made cards in `Prebuilt`. There is no second implementation of the same purpose either: a second `Button` or a separate component per card look never appears.
+
+<StoryLink id="primitives-buttons--all-variants">Buttons</StoryLink> ·
+<StoryLink id="primitives-forms--inputs">Fields</StoryLink> ·
+<StoryLink id="primitives-card--default">Card</StoryLink> ·
+<StoryLink id="primitives-display--badges">Indicators</StoryLink> ·
+<StoryLink id="primitives-navigation--segmented-tabs">Tabs</StoryLink> ·
+<StoryLink id="primitives-table--default">Table</StoryLink> ·
+<StoryLink id="primitives-page--default">Page</StoryLink> ·
+<StoryLink id="primitives-layout--default">Layout</StoryLink>
+
+## AI components
+
+The assistant answer layer. Components render data but do not own transport: messages arrive as props, sending and stopping are callbacks.
+
+- **Conversation:** `Chat`, `ChatList`, `ChatLayout`, `MessageScroller`, `Message`, `Bubble`, `MessageContent`, `MessageFooter`, `MessageReactions`.
+- **Answer:** `Markdown`, `PromptInput`, `Reasoning`, `Sources`, `InlineCitation` and its parts, `Task`, `TaskItem`, `Trace` and its parts, `Suggestion`, `Suggestions`, `StackTrace`, `parseStackTrace`.
+
+Take them when you need a ready chat or a single answer block: reasoning, sources, a citation, a task, a trace. There are no network calls or conversation state inside — data and streaming stay with the application.
+
+<StoryLink id="chat-conversation--conversation">Conversation</StoryLink> ·
+<StoryLink id="chat-message--user-and-assistant">Messages</StoryLink> ·
+<StoryLink id="chat-prompt-input--default">Prompt input</StoryLink> ·
+<StoryLink id="chat-reasoning--complete">Reasoning</StoryLink> ·
+<StoryLink id="chat-sources--expanded">Sources</StoryLink>
+
+## Prebuilt
+
+Ready-made compositions from kit parts: `DetailCard`, `MediaPanel`, `ServiceCard`. Take them when you need a whole card rather than a blank slate. `DetailCard` places media in several positions, `MediaPanel` is a media panel with links, `ServiceCard` is a service card.
+
+New card components for a specific product are not created: a new look is expressed by a prop or a `Card` part, not by another component.
+
+<StoryLink id="prebuilt-detail-card--media-positions">DetailCard</StoryLink> ·
+<StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink> ·
+<StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>
+
+## Blocks
+
+`Header` and `Footer` frame a page. Navigation arrives as data (`NavItem`), the footer as groups (`FooterGroup`, `FooterSection`); inside, the block already uses our links and typography, and the header adds buttons and icons. Take them when a page needs a menu header or a footer, not when you need a single link.
+
+<StoryLink id="blocks-header--default">Header</StoryLink> ·
+<StoryLink id="blocks-footer--default">Footer</StoryLink>
+
+## Patterns
+
+`src/patterns` holds composition examples, not public API: they never ship in the package. `Patterns/Layout` assembles screens from primitives, `Patterns/Using other libs` shows third-party libraries called directly. Details and rules are on the [Patterns](/en/patterns/) page.
+
+<StoryLink id="patterns-layout--form">Form</StoryLink> ·
+<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--gallery">
+  react-bits backgrounds
+</StoryLink>
+
+## Page templates
+
+`HomePage` and `AssistantPage` in `src/pages` are demo pages assembled from blocks and components. They show the kit as a whole and are not exported from the package. Use them as a build reference, not as a dependency.
+
+<StoryLink id="templates-pages--home">Home</StoryLink> ·
+<StoryLink id="templates-pages--assistant">Assistant</StoryLink>
+
+## Catalog rules
+
+- There is one card — `Card` and its parts. Ready compositions are `DetailCard` and `MediaPanel` in `Prebuilt`; separate `ProductCard`, `PromoCard`, `TextCard` do not exist.
+- Layout belongs to the grid (`Grid`, `Stack`), not the card: `Card` has no `span`/`columns` props.
+- Primitive combinations live only in `Patterns`. If an example shows a ready component from `prebuilt`, it is not a pattern.
+- Third-party libraries are never wrapped in kit components: an example calls the library directly and passes `--tb-*` values on the spot.
+- A new component is assembled from existing primitives and tokens. A parallel implementation of the same primitive breaks the contract.
+
+## Form fields
+
+The form contract is the same for `Input`, `Textarea`, `Select` and choices:
+
+- The visible label is the `placeholder`. In an empty field it sits centred; on focus or when filled it floats above and stays visible.
+- `label` is the second option: a static caption above, while `placeholder` stays inside the field.
+- `required` adds a red asterisk by itself; `requiredMark={false}` removes it. The asterisk is decorative and hidden from screen readers: the attribute itself conveys the requirement.
+- The accessible name comes from `label`, then `aria-label`, then `placeholder`. If the caption is short or hints at something, set `aria-label`.
+- Sizes are `l`/`m`/`s`. Heights without the floating label are 56/44/36 px; with it — 56/52/44 px. Field text follows the `--tb-type-size-*` scale.
+
+<StoryLink id="primitives-forms--with-labels">Labels</StoryLink> ·
+<StoryLink id="primitives-forms--input-sizes">Sizes</StoryLink> ·
+<StoryLink id="primitives-forms--input-values">Values</StoryLink>
+
+## Finding things
+
+- **Storybook** — `npm run storybook`, `http://localhost:6006`: stories by group, states, a11y panel.
+- **`src/index.ts`** — the only public graph: if a name is not there, it is not in the package.
+- **`docs/features.md`** — the feature map: where it lives, how to open it, how to verify it.

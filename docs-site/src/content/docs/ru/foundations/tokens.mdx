@@ -1,0 +1,103 @@
+---
+title: Токены
+description: Группы токенов кита, шкалы и правила, которые проверяет lint:css.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Токены — единственный источник цвета, отступа, радиуса, шрифта и движения. Компонент не
+пишет литерал, а просит роль `--tb-*`; тогда тема и структурные настройки меняются без
+правки компонента.
+
+## Цвет и роли
+
+Нейтрали объявлены один раз через `light-dark()` и не имеют оттенка. Тема задаёт только
+акценты.
+
+| Роль                                                           | Назначение                                  |
+| -------------------------------------------------------------- | ------------------------------------------- |
+| `--tb-bg`, `--tb-surface`                                      | фон страницы и поверхность карточки         |
+| `--tb-text-primary`                                            | основной текст                              |
+| `--tb-text-secondary`, `--tb-text-tertiary`, `--tb-text-muted` | вторичный и вспомогательный текст           |
+| `--tb-border`                                                  | граница-разделитель                         |
+| `--tb-primary`                                                 | главный акцент (кнопка, активное состояние) |
+| `--tb-accent`, `--tb-accent-soft`, `--tb-accent-text`          | смысловой акцент и его подложка             |
+
+Роли не называются по цвету (`--tb-blue`): имя описывает назначение, а значение приходит из
+темы. Полный набор — <StoryLink id="foundations-tokens--colors">Цвета</StoryLink>.
+
+## Отступы
+
+Шкала `--tb-space-*` кратна 4px: `--tb-space-1: 4px`, `2: 8px`, `3: 12px`, `4: 16px`,
+`5: 20px`, `6: 24px`, `8: 32px`, `10: 40px`, `12: 48px`, `16: 64px`, `20: 80px`,
+`24: 96px`, `32: 128px`. Ключ — множитель, а не количество пикселей.
+
+`gap`, `padding` и `margin` берутся только из этой шкалы. Литерал в компоненте — ошибка
+`npm run lint:css`. Живой набор — <StoryLink id="foundations-tokens--spacing">Отступы</StoryLink>.
+
+## Радиусы
+
+Шкала и роли живут в `src/styles/structure.css`; форма от темы не зависит.
+
+| Токен              | Значение |
+| ------------------ | -------- |
+| `--tb-radius-xxs`  | 4px      |
+| `--tb-radius-xs`   | 8px      |
+| `--tb-radius-s`    | 12px     |
+| `--tb-radius-m`    | 16px     |
+| `--tb-radius-l`    | 24px     |
+| `--tb-radius-pill` | 999px    |
+
+Роли: `--tb-radius-control` (= `s`), `--tb-radius-surface` (= `l`), `--tb-radius-popover`
+(= `m`), `--tb-radius-chip` и `--tb-radius-switch` (= `pill`), `--tb-radius-avatar`
+(= `--tb-radius-circle`, 50%).
+
+Проп `radius` принимает только `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`; число
+не принимается. `radius="inset"` — радиус родителя минус его padding, с клампом от нуля:
+
+```
+max(0px, calc(var(--tb-radius-parent, var(--tb-radius-fallback, var(--tb-radius-m))) - var(--tb-radius-parent-padding, 0px)))
+```
+
+Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`, компонент — фолбэк
+`--tb-radius-fallback`. Вручную эту арифметику не повторяют: хелпер — `radiusStyle` из
+`lib/radius`.
+
+## Типографика
+
+Семейства: `--tb-font-heading` и `--tb-font-text` (Manrope), `--tb-font-quote` (Linux
+Libertine), `--tb-font-mono` (JetBrains Mono). Шкала размера и интерлиньяжа:
+
+| Токен                                     | Размер / строка |
+| ----------------------------------------- | --------------- |
+| `--tb-type-size-xs` / `--tb-type-line-xs` | 12 / 18px       |
+| `--tb-type-size-s` / `--tb-type-line-s`   | 13 / 20px       |
+| `--tb-type-size-m` / `--tb-type-line-m`   | 15 / 24px       |
+| `--tb-type-size-l` / `--tb-type-line-l`   | 17 / 24px       |
+| `--tb-type-size-xl` / `--tb-type-line-xl` | 20 / 28px       |
+
+Шкалой пользуются и `Text`, и поля ввода. Пример — <StoryLink id="foundations-tokens--typography">Типографика</StoryLink>,
+иконки — <StoryLink id="foundations-tokens--icons">Иконки</StoryLink>.
+
+## Движение
+
+Длительности: `--tb-duration-fast` (120ms), `--tb-duration-base` (180ms),
+`--tb-duration-slow` (280ms). Кривые: `--tb-ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`) и
+`--tb-ease-out`. Отдельные токены держат служебные циклы: `spin`, `blink`, `shimmer`,
+`ambient`, `ambient-slow`.
+
+## Что проверяет lint:css
+
+- цвет, отступы и радиусы — только токенами, литералы запрещены;
+- `:hover` объявляется только под `@media (hover: hover)`;
+- компонент не ветвится по имени темы;
+- `transition` — на токенах движения, свойство перечислено явно, `all` запрещён;
+- `prefers-reduced-motion` объявлен один раз, в `src/styles/motion.css`;
+- вендорный CSS в `src/patterns/using-other-libs` под правила кита не попадает.
+
+## Ратчет долга
+
+Литералы отступов, которые уже есть в коде, закреплены в `tools/css-token-baseline.json`.
+Проверка валит новый литерал, а база перезаписывается только вниз:
+`node scripts/check-css.mjs --write-baseline`. Рост долга — осознанное решение и требует
+явного `--force`.

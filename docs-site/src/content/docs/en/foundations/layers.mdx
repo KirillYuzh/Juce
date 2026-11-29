@@ -1,0 +1,78 @@
+---
+title: Layers and boundaries
+description: The layer table, allowed imports, and how the linter enforces the boundaries.
+---
+
+import ArchitectureFlow from '@docs/components/ArchitectureFlow';
+import StoryLink from '@docs/components/StoryLink.astro';
+
+The kit is split into layers, and the direction of imports is fixed in `eslint.config.js`
+by the `boundaries/dependencies` rule. Imports are denied by default
+(`default: 'disallow'`), and each policy lists exactly what its layer may import.
+Boundaries are a lint error, not a convention.
+
+## Diagram
+
+<ArchitectureFlow client:only="react" lang="en" />
+
+Dependencies point downward: no layer reaches for anything above it.
+
+## Table
+
+| Layer                     | May import                                                           |
+| ------------------------- | -------------------------------------------------------------------- |
+| `src/lib`                 | `lib`                                                                |
+| `src/data`                | `lib`, `data`                                                        |
+| `src/components/ui`       | `lib`, `ui`                                                          |
+| `src/components/ai`       | `lib`, `ui`, `ai`                                                    |
+| `src/components/prebuilt` | `lib`, `ui`, `prebuilt`                                              |
+| `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks`                            |
+| `src/patterns`            | `lib`, `ui`, `prebuilt`                                              |
+| `src/pages`               | `lib`, `data`, `ui`, `prebuilt`, `ai`, `blocks`, `patterns`, `pages` |
+
+A quick check: `blocks` is the only layer that sees data and composes `prebuilt` at the same
+time. `patterns` sees no data at all. `pages` is the only one allowed to open everything.
+
+## Why the boundaries look like this
+
+**UI primitives know nothing about data.** `src/components/ui` imports only `lib` and itself.
+A primitive receives values through props; tables, requests and API response shapes are not
+its business. That is also why `data` cannot import `ui`: the data layer must not depend on
+markup.
+
+**`ai` and `prebuilt` stay within primitives.** `ai` composes `ui` components into AI patterns
+and reuses its own elements; `prebuilt` holds ready-made compositions over `ui`. They exist as
+separate layers so `blocks` can take both primitives and compositions without reaching inside
+`ui` — not for abstraction's sake.
+
+**`blocks` joins data and view.** It is the only place where `data` and `ui` meet, so it sees
+both layers plus `prebuilt`, but not `ai` and not `patterns`.
+
+**Third-party libraries live only in `patterns`.** The `no-restricted-imports` rule bans
+`@antv/*` and `@joint/*` in `src/components/**` and `src/pages/**`. A library is demonstrated
+in an example and is not hidden behind a kit wrapper: a wrapper would mean the example stopped
+being an example.
+
+**Vendored copies are called directly.** react-bits components live in
+`src/patterns/using-other-libs/react-bits` and are called from stories without wrappers.
+Colours go in as props read through `getComputedStyle` and converted to hex, because canvas
+does not understand `var()`. This follows from the same boundary: the library stays in
+`patterns`.
+
+## Where it is enforced
+
+- `npm run lint` runs `eslint .`; a policy violation is an error that names the layer.
+- The policies live in `eslint.config.js`, in the `boundaries/dependencies` rule.
+- Stories and tests (`*.stories.tsx`, `*.test.*`) sit next to their component and are outside
+  the layer contract.
+- `src/*.tsx` (the application entry point) is outside the contract too.
+
+If a layer genuinely needs a new import, change the policy in `eslint.config.js` and explain
+why. Sidestepping the rule with relative paths or duplicated code is not an option: the next
+check brings the error back.
+
+## The theory in code
+
+The architecture graph in a Storybook story:
+
+<StoryLink id="patterns-using-other-libs-reactflow--architecture">Architecture graph</StoryLink>

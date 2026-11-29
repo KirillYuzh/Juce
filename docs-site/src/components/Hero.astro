@@ -1,0 +1,8 @@
+---
+import DocsHero from '@docs/components/DocsHero';
+
+const locale = Astro.locals.starlightRoute.locale ?? 'ru';
+const lang = locale === 'en' ? 'en' : 'ru';
+---
+
+<DocsHero client:only="react" lang={lang} installHref={`/${lang}/getting-started/install`} layersHref={`/${lang}/foundations/layers`} />

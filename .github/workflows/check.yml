@@ -37,3 +37,16 @@ jobs:
       - run: npm run build
       - run: npm run build-storybook
       - run: npm pack --dry-run --ignore-scripts
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - run: npm ci --prefix docs-site
+      - run: npm run docs:build

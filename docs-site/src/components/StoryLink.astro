@@ -1,0 +1,11 @@
+---
+import { storyUrl } from '@docs/lib/links';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<a href={storyUrl(id)}><slot /></a>

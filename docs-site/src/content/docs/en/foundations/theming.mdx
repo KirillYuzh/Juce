@@ -1,0 +1,91 @@
+---
+title: Theming
+description: One colour axis — data-theme, neutrals through light-dark, theme accents, and a first frame without flicker.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A kit theme is one axis: the `data-theme` attribute on a container, usually on `<html>`.
+There is no second axis for shape: radii, fonts and motion are structural roles declared in
+`src/styles/structure.css` and do not depend on colour. The `.dark` class is gone.
+
+## Values
+
+| `data-theme`                              | Mode            |
+| ----------------------------------------- | --------------- |
+| `light` (default)                         | light           |
+| `dark`                                    | dark            |
+| `heroui`, `heroui-dark`                   | HeroUI palettes |
+| `ocean`, `dune`, `dusk`, `silk`, `aurora` | dark presets    |
+
+The list used by pickers and types is `src/styles/themes.ts`; the value blocks live in
+`src/styles/tokens.css` and `src/styles/themes-presets.css`.
+
+A container carrying the attribute is a scope: it paints its own surface and resets the parent
+theme. Two themes on one page are therefore normal composition: `<ThemeScope theme="light">`
+and `<ThemeScope theme="dark">` side by side. `ThemeScope` is exported by the package and
+always sets `data-theme`, so nesting never mixes colours.
+
+## Neutrals and accents
+
+Surfaces, text, borders and the grey scale are declared once per mode through `light-dark()`
+and carry no hue. A theme sets accents only: `--tb-primary*`, `--tb-accent*`, `--link`,
+`--link-hover` and `--tb-border-on-primary`; dark presets additionally set
+`--tb-rb-horizon`, `--tb-rb-wave` and `--tb-rb-crest`.
+
+That is where the 60-30-10 rule comes from: theme colour lives in small details, not in the
+background and text. A test keeps it that way — `src/styles/contrast.test.ts`:
+
+- text on `--tb-bg`, `--tb-surface` and `--tb-bg-secondary` stays at 4.5 or above;
+- `--tb-border-control` on surfaces stays at 3 or above;
+- every theme resolves all colour roles;
+- a theme that overrides a neutral fails the test with the role and theme name;
+- neutral roles are achromatic in every theme.
+
+`color-scheme` is written from CSS only: `light` in the shared block, `dark` in dark themes and
+presets. Do not set it inline — system controls would drift away from the tokens.
+
+## First frame
+
+`ThemeProvider` sets `data-theme` in an effect, so the server-rendered first frame uses the
+default theme. To avoid a flicker, a blocking script sets it in `<head>` before styles and the
+app:
+
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+`themeInitScript` reads `localStorage[storageKey]`, checks the value against `THEMES` and sets
+`data-theme`; an invalid value falls back to `defaultTheme`. `suppressHydrationWarning` on
+`<html>` is needed because the server does not know the user's theme. On mount `ThemeProvider`
+reads the same storage, otherwise `defaultTheme`, while `setTheme` owns switching and writing.
+
+## How to verify
+
+`npm run test` runs `src/styles/contrast.test.ts` — AA contrast and role invariants. Live
+examples:
+
+- <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink>
+- <StoryLink id="foundations-tokens--themes">Themes</StoryLink>
+
+<Aside type="caution" title="Don't">
+  Don't branch a component on the theme name: `[data-theme='ocean'] .card` breaks the contract.
+  Don't set colours inline and don't write literals: use `--tb-*` roles only. A new theme is one
+  block of accent roles, not a component edit.
+</Aside>

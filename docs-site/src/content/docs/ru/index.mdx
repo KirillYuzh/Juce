@@ -1,0 +1,63 @@
+---
+title: Juce
+description: 'React UI-кит juce-ui: примитивы, AI-паттерны, блоки и страницы. Документация по установке, слоям, токенам и темам.'
+template: splash
+hero:
+  title: Juce
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Juce — React UI-кит на TypeScript. В одном пакете `juce-ui` лежат примитивы, AI-паттерны, блоки и страницы; компоненты рассчитаны на React 19 и работают как внутри приложения, так и в стороннем проекте.
+
+Кит нужен командам, которые собирают продуктовые интерфейсы на React: он задаёт единые токены, контракт темы и готовые элементы, поэтому экран собирается из существующих частей, а не с нуля.
+
+## Из чего состоит кит
+
+- **Примитивы** (`components/ui`): кнопки, карточки, поля ввода, навигация, диалоги, таблицы, сайдбар.
+- **AI-паттерны** (`components/ai`): `Chat`, `PromptInput`, `Message`, `Reasoning`, `Sources`, `Markdown`.
+- **Блоки** (`components/blocks`): `Header` и `Footer`.
+- **Страницы** — готовые экраны в Storybook, раздел `Templates/Pages`.
+
+## С чего начать
+
+<CardGrid>
+  <LinkCard
+    title="Установка"
+    description="Требования, пакет, четыре CSS-входа и тема до первого кадра."
+    href="/ru/getting-started/install"
+  />
+  <LinkCard
+    title="Быстрый старт"
+    description="Один экран из Page, Card, Input и Button, затем смена темы."
+    href="/ru/getting-started/quickstart"
+  />
+  <LinkCard
+    title="Слои и границы"
+    description="Кто кого может импортировать и где живёт каждый слой."
+    href="/ru/foundations/layers"
+  />
+  <LinkCard
+    title="Токены"
+    description="Цветовые роли, радиусы, типографика и отступы вместо литералов."
+    href="/ru/foundations/tokens"
+  />
+  <LinkCard
+    title="Темы"
+    description="data-theme, светлые и тёмные наборы, ThemeProvider и ThemeScope."
+    href="/ru/foundations/theming"
+  />
+  <LinkCard
+    title="Компоненты"
+    description="Что входит в кит и как найти нужное состояние в Storybook."
+    href="/ru/components"
+  />
+</CardGrid>
+
+## Storybook — источник правды
+
+Пропсы, состояния и a11y-панель живут в Storybook. Страницы документации описывают контракты, инварианты и порядок работы, но не переписывают API компонентов. Запуск: `npm run storybook`, адрес — `http://localhost:6006`.
+
+<Aside type="note" title="Перед первым компонентом">
+Подключите стили и поставьте `data-theme` на `<html>`: без этого компоненты отрисуются, но цвет и форма придут из темы по умолчанию. Пошагово — в разделе «Установка».
+</Aside>

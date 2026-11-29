@@ -1,0 +1,92 @@
+---
+title: Темы
+description: Одна ось цвета — data-theme, нейтрали через light-dark, акценты темы и первый кадр без мигания.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Тема кита — это одна ось: атрибут `data-theme` на контейнере, обычно на `<html>`. Второй оси
+для формы нет: радиусы, шрифты и движение объявлены структурными ролями в
+`src/styles/structure.css` и от цвета не зависят. Класс `.dark` удалён.
+
+## Значения
+
+| `data-theme`                              | Режим          |
+| ----------------------------------------- | -------------- |
+| `light` (по умолчанию)                    | светлая        |
+| `dark`                                    | тёмная         |
+| `heroui`, `heroui-dark`                   | палитры HeroUI |
+| `ocean`, `dune`, `dusk`, `silk`, `aurora` | тёмные пресеты |
+
+Список для переключателя и типов — `src/styles/themes.ts`, блоки значений — `src/styles/tokens.css`
+и `src/styles/themes-presets.css`.
+
+Контейнер с атрибутом — scope: он красит свою поверхность и сбрасывает тему родителя.
+Поэтому две темы на одной странице — обычная композиция: `<ThemeScope theme="light">` и
+`<ThemeScope theme="dark">` рядом. `ThemeScope` экспортируется из пакета и всегда ставит
+`data-theme`, так что вложенность не смешивает цвета.
+
+## Нейтрали и акценты
+
+Поверхности, текст, границы и серая шкала объявлены один раз на режим, через
+`light-dark()`, и не имеют оттенка. Тема задаёт только акценты: `--tb-primary*`,
+`--tb-accent*`, `--link`, `--link-hover` и `--tb-border-on-primary`; тёмные пресеты ещё и
+`--tb-rb-horizon`, `--tb-rb-wave`, `--tb-rb-crest`.
+
+Отсюда правило 60-30-10: цвет темы живёт в точечных деталях, а не в фоне и тексте. Держит его
+тест — `src/styles/contrast.test.ts`:
+
+- текст на `--tb-bg`, `--tb-surface` и `--tb-bg-secondary` — не ниже 4.5;
+- `--tb-border-control` на поверхностях — не ниже 3;
+- каждая тема разрешает все цветовые роли;
+- тема не переопределяет нейтраль, иначе тест падает с именем роли и темы;
+- нейтральные роли ахроматичны во всех темах.
+
+`color-scheme` пишется только из CSS: `light` в общем блоке, `dark` в тёмных темах и
+пресетах. Инлайн его не ставят — иначе системные контролы расходятся с токенами.
+
+## Первый кадр
+
+`ThemeProvider` ставит `data-theme` в эффекте, поэтому серверный первый кадр уходит в тему по
+умолчанию. Чтобы тема не мигала, её выставляет блокирующий скрипт в `<head>` до стилей и
+приложения:
+
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+`themeInitScript` читает `localStorage[storageKey]`, сверяет значение со списком `THEMES` и
+ставит `data-theme`; невалидное значение заменяется `defaultTheme`. `suppressHydrationWarning`
+на `<html>` нужен потому, что сервер не знает тему пользователя. `ThemeProvider` при
+монтировании читает то же хранилище, иначе `defaultTheme`, а `setTheme` владеет переключением
+и записью.
+
+## Как проверить
+
+`npm run test` прогоняет `src/styles/contrast.test.ts` — контраст AA и инварианты ролей.
+Живые примеры:
+
+- <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink>
+- <StoryLink id="foundations-tokens--themes">Темы</StoryLink>
+
+<Aside type="caution" title="Не так">
+  Не ветви компонент по имени темы: `[data-theme='ocean'] .card` — нарушение контракта. Не задавай
+  цвета инлайном и не пиши литералы: только роли `--tb-*`. Новая тема — один блок акцентных ролей, а
+  не правка компонентов.
+</Aside>
