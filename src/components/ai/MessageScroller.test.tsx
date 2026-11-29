@@ -266,4 +266,22 @@ describe('MessageScroller autoScroll', () => {
       vi.advanceTimersByTime(64);
     });
   });
+
+  it('uses a preserve change made in the same commit as the prepend', async () => {
+    const { rerender, viewport, resize } = mountScroller(false, ['one']);
+    flush();
+
+    resize(400);
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    rerender(tree(false, ['old', 'one'], false));
+    resize(600);
+
+    expect(viewport.scrollTop).toBe(150);
+    await act(async () => {
+      vi.advanceTimersByTime(64);
+    });
+  });
 });

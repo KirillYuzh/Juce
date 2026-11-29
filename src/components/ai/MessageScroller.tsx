@@ -31,7 +31,7 @@ interface ScrollerContextValue {
   scrollMargin: number;
   scrollPreviousItemPeek: number;
   viewport: HTMLDivElement | null;
-  registerViewport: (element: HTMLDivElement | null, preserve: boolean) => void;
+  registerViewport: (element: HTMLDivElement | null) => void;
   setPreserveScrollOnPrepend: (preserve: boolean) => void;
   scrollable: { start: boolean; end: boolean };
   autoscrolling: boolean;
@@ -91,8 +91,7 @@ export function MessageScrollerProvider({
     key: null,
   });
 
-  const registerViewport = useCallback((element: HTMLDivElement | null, preserve: boolean) => {
-    preserveRef.current = preserve;
+  const registerViewport = useCallback((element: HTMLDivElement | null) => {
     setViewport(element);
   }, []);
 
@@ -482,11 +481,9 @@ function ScrollerViewport({
 }: ComponentProps<'div'> & { preserveScrollOnPrepend?: boolean }) {
   const context = useScrollerContext();
   const { registerViewport, setPreserveScrollOnPrepend } = context;
-  const preserveLatest = useRef(preserveScrollOnPrepend);
-  preserveLatest.current = preserveScrollOnPrepend;
   const setRef = useCallback(
     (element: HTMLDivElement | null) => {
-      registerViewport(element, preserveLatest.current);
+      registerViewport(element);
       if (typeof ref === 'function') ref(element);
       else if (ref) ref.current = element;
     },
