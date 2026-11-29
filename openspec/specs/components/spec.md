@@ -204,7 +204,7 @@ Components SHALL follow the existing `theming`, `forms` and `motion` contracts: 
 
 ### Requirement: Один примитив изображения
 
-The system SHALL provide exactly one image primitive `Image` with `fallback` and `placeholder` as `ReactNode`, and SHALL NOT add a sibling image component or a second media wrapper.
+The system SHALL provide exactly one image primitive `Image` with `fallback` and `placeholder` as `ReactNode`, and SHALL NOT add a sibling image component or a second media wrapper. In the error state `alt` SHALL remain in the accessibility tree regardless of the fallback kind.
 
 #### Scenario: Пустой `src`
 
@@ -216,11 +216,12 @@ The system SHALL provide exactly one image primitive `Image` with `fallback` and
 - **WHEN** браузер не смог загрузить изображение
 - **THEN** показывается `fallback`, а не сломанная картинка
 
-#### Scenario: Интерактивный `fallback`
+#### Scenario: `fallback` с элементом
 
-- **WHEN** после ошибки загрузки `fallback` содержит элемент (кнопку, ссылку)
-- **THEN** контейнер не получает `role="img"` и `aria-label`, а интерактив внутри виден скринридеру по своей роли
-- **AND** `role="img"` с `alt` в качестве имени ставится только когда `fallback` нет или он текст
+- **WHEN** после ошибки загрузки `fallback` содержит элемент (кнопку, ссылку, иконку) и задан `alt`
+- **THEN** контейнер не получает `role="img"` и `aria-label`, чтобы интерактив и вложенная семантика остались видны скринридеру по своей роли
+- **AND** `alt` рендерится рядом с `fallback` как визуально скрытый текст, поэтому имя не теряется в дереве доступности
+- **AND** `role="img"` с `alt` в качестве имени ставится на контейнер только когда `fallback` нет или он текст
 
 #### Scenario: Загрузка
 
@@ -417,9 +418,9 @@ The system SHALL render every Markdown, Sources and InlineCitation link through 
 
 #### Scenario: Ссылка без href
 
-- **WHEN** Markdown-ссылка не получает `href` (например, отброшенный `javascript:`)
-- **THEN** без `onLinkClick` она рендерится текстом (`span`), а не `<a>`
-- **AND** с `onLinkClick` — `button type="button"` в tab-порядке, клик вызывает обработчик с пустым `href` и `preventDefault`
+- **WHEN** Markdown-ссылка не получает `href`: адреса нет или он отброшен `safeHref` (например, `javascript:`)
+- **THEN** она рендерится текстом (`span`), а не интерактивным элементом, и `onLinkClick` для неё не вызывается
+- **AND** обработчик есть только у настоящей ссылки и получает её реальный `href`
 
 #### Scenario: Второй рендер ссылки
 
@@ -562,8 +563,10 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 #### Scenario: Доступное поле
 
 - **WHEN** `FileUpload` отрисован
-- **THEN** нативный `<input type="file">` скрыт от AT через `aria-hidden`, а единственный доступный контрол — зона с `role="button"` и доступным именем из `label`
-- **AND** подпись, форматы и сообщение об ошибке связаны с зоной через `aria-labelledby`/`aria-describedby`, а `aria-invalid` отражает `error`
+- **THEN** видимая зона — нативный `<label htmlFor>`, связанный с одним `<input type="file">`, и это единственный контрол загрузки
+- **AND** input доступен AT и получает фокус с клавиатуры, оставаясь визуально скрытым, а зона не несёт собственной роли, `tabIndex` и ручной эмуляции клавиатуры: нажатие, фокус и выбор файла идут через input
+- **AND** фокус-ринг рисуется на зоне через `:focus-visible` у соседнего input
+- **AND** подпись, форматы и сообщение об ошибке связаны с input через `aria-labelledby`/`aria-describedby`, а `aria-invalid` отражает `error`
 
 ### Requirement: Время и тема на уровне приложения
 
@@ -683,3 +686,32 @@ The system SHALL render `Divider` as a hairline with no vertical margin, so symm
 
 - **WHEN** `Divider` стоит между блоками в контейнере с `gap`
 - **THEN** отступ сверху и снизу одинаковый, и демонстрация не добавляет односторонний padding
+
+### Requirement: Подменю в Header
+
+The system SHALL drive the desktop navigation submenu from a real `button` trigger with explicit pointer-type and keyboard rules, and SHALL NOT open it from touch hover or from activating a plain link.
+
+#### Scenario: Триггер пункта с детьми
+
+- **WHEN** у пункта навигации есть `children`
+- **THEN** триггер — `<button type="button">` с `aria-expanded` и `aria-controls` на панель, без `aria-haspopup`, потому что панель — список ссылок, а не меню; у пункта без детей остаётся `<a href>`
+
+#### Scenario: Открытие подменю
+
+- **WHEN** пользователь кликает или тапает по триггеру
+- **THEN** подменю переключается: первый клик открывает, повторный закрывает, а Enter и Space работают нативно через кнопку
+
+#### Scenario: Наведение только мышью
+
+- **WHEN** указатель с `pointerType: 'mouse'` входит в пункт, а при пустом `pointerType` браузер сообщает `(hover: hover)`
+- **THEN** подменю открывается; при `pointerType: 'touch'` наведение его не открывает и открытие происходит только по тапу
+
+#### Scenario: Клавиатура
+
+- **WHEN** фокус на триггере и нажата `ArrowDown`
+- **THEN** подменю открывается, а фокус переходит на первую ссылку панели
+
+#### Scenario: Закрытие
+
+- **WHEN** подменю открыто и пользователь нажимает `Escape`, кликает или фокусируется снаружи, либо уводит мышь из пункта, не держа в нём фокус
+- **THEN** подменю закрывается, а после `Escape` фокус возвращается на триггер
