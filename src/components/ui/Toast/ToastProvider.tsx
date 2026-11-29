@@ -6,6 +6,8 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
+  useLayoutEffect,
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,6 +16,7 @@ import { Icon, type IconName } from '../Icon';
 import { Button, IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
 import { useDomId } from '../../../lib/use-id';
+import { getModalLayer, getServerModalLayer, subscribeModalLayer } from '../../../lib/modal-layer';
 
 export type ToastTone = 'neutral' | 'success' | 'error' | 'warning';
 export type ToastPosition = 'top-right' | 'bottom-right' | 'bottom-center';
@@ -159,45 +162,36 @@ export function ToastProvider({
 
   const api = useMemo(() => ({ toast, dismiss }), [toast, dismiss]);
 
-  const [container, setContainer] = useState<HTMLElement | null>(() =>
-    typeof document === 'undefined' ? null : document.body
-  );
-  const containerRef = useRef(container);
+  const modalLayer = useSyncExternalStore(subscribeModalLayer, getModalLayer, getServerModalLayer);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-
-    const resolve = () => {
-      const dialogs = document.querySelectorAll<HTMLDialogElement>('dialog[open]');
-      const next = dialogs[dialogs.length - 1] ?? document.body;
-      if (containerRef.current === next) return;
-      containerRef.current = next;
-      setContainer(next);
-    };
-
-    resolve();
-    const observer = new MutationObserver(resolve);
-    observer.observe(document.body, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ['open'],
-    });
-
-    return () => observer.disconnect();
+    setMounted(true);
   }, []);
 
-  const region =
-    toasts.length > 0 && container
-      ? createPortal(
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const target = modalLayer ?? document.body;
+    if (host.parentElement !== target) target.appendChild(host);
+    return () => {
+      if (host.parentElement !== document.body) document.body.appendChild(host);
+    };
+  }, [modalLayer]);
+
+  const region = mounted
+    ? createPortal(
+        <div ref={hostRef}>
           <div className={styles.region} data-position={position}>
             {toasts.map((item) => (
               <ToastView key={item.id} item={item} onDismiss={dismiss} />
             ))}
-          </div>,
-          container
-        )
-      : null;
+          </div>
+        </div>,
+        document.body
+      )
+    : null;
 
   return (
     <ToastContext.Provider value={api}>

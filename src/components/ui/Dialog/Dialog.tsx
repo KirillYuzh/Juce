@@ -4,6 +4,7 @@ import { Button, IconButton } from '../Button';
 import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
 import { lockScroll } from '../../../lib/scroll-lock';
+import { registerModalLayer } from '../../../lib/modal-layer';
 
 export type DialogSize = 's' | 'm' | 'l';
 export type DialogRole = 'dialog' | 'alertdialog';
@@ -87,7 +88,10 @@ export function DialogContent({
       dialog.showModal();
     }
 
+    const unregister = registerModalLayer(dialog);
+
     return () => {
+      unregister();
       if (dialog.open) dialog.close();
       const restore = restoreRef.current;
       restoreRef.current = null;
