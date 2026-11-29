@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './PromptInput.module.css';
 import { Icon } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
+import { FileField } from '../ui/FileUpload/FileField';
 import { cx } from '../../lib/cx';
-import { matchesAccept } from '../../lib/file-accept';
+import { partitionFiles } from '../../lib/file-accept';
+import { formatBytes } from '../../lib/format-bytes';
 import { useDomId } from '../../lib/use-id';
 
 export type PromptInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
@@ -34,12 +36,6 @@ export interface PromptInputProps {
 
 const MAX_TEXTAREA_HEIGHT = 200;
 
-function formatSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} МБ`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} КБ`;
-  return `${bytes} Б`;
-}
-
 export function PromptInput({
   value,
   defaultValue = '',
@@ -64,7 +60,6 @@ export function PromptInput({
   const controlled = value !== undefined;
   const text = controlled ? value : inner;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const submitLock = useRef(false);
   const generatedId = useDomId();
@@ -98,22 +93,17 @@ export function PromptInput({
     onSubmit?.({ text: trimmed, files });
     update('');
     setFiles([]);
-    if (fileRef.current) fileRef.current.value = '';
   };
 
   const addFiles = (list: File[]) => {
-    const accepted: File[] = [];
+    const { accepted, oversized, mistyped } = partitionFiles(list, accept, maxFileSize);
+    const lastOversized = oversized.at(-1);
+    const lastMistyped = mistyped.at(-1);
     let rejected: string | null = null;
-    for (const file of list) {
-      if (maxFileSize !== undefined && file.size > maxFileSize) {
-        rejected = `Файл «${file.name}» больше ${formatSize(maxFileSize)}`;
-        continue;
-      }
-      if (!matchesAccept(file, accept)) {
-        rejected = `Файл «${file.name}» не подходит по типу`;
-        continue;
-      }
-      accepted.push(file);
+    if (lastOversized && maxFileSize !== undefined) {
+      rejected = `Файл «${lastOversized.name}» больше ${formatBytes(maxFileSize)}`;
+    } else if (lastMistyped) {
+      rejected = `Файл «${lastMistyped.name}» не подходит по типу`;
     }
     setRejection(rejected);
     if (accepted.length > 0) setFiles((current) => [...current, ...accepted]);
@@ -128,7 +118,7 @@ export function PromptInput({
         submit();
       }}
     >
-      <fieldset className={styles.group}>
+      <fieldset className={styles.group} disabled={disabled}>
         {files.length > 0 && (
           <div className={styles.attachments}>
             {files.map((file, index) => (
@@ -171,27 +161,17 @@ export function PromptInput({
         <div className={styles.toolbar}>
           <div className={styles.tools}>
             {actions}
-            <button
-              type="button"
-              className={styles.attachButton}
-              aria-label="Прикрепить файлы"
-              disabled={disabled}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Icon name="paperclip" size={20} />
-            </button>
-            <input
-              ref={fileRef}
-              className={styles.fileInput}
-              type="file"
+            <FileField
               accept={accept}
               multiple={multiple}
-              tabIndex={-1}
-              onChange={(event) => {
-                addFiles(Array.from(event.target.files ?? []));
-                event.target.value = '';
-              }}
-            />
+              disabled={disabled}
+              className={styles.attachButton}
+              inputClassName={styles.fileInput}
+              inputProps={{ 'aria-label': 'Прикрепить файлы' }}
+              onFiles={addFiles}
+            >
+              <Icon name="paperclip" size={20} />
+            </FileField>
           </div>
 
           {(rejection || hint) && (

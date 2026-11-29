@@ -26,9 +26,14 @@
   pointer-events: none;
 }
 
-.attachButton:disabled {
+.fileInput:disabled + .attachButton {
   opacity: 0.35;
   pointer-events: none;
+}
+
+.fileInput:focus-visible + .attachButton {
+  outline: var(--tb-focus-ring);
+  outline-offset: 2px;
 }
 
 .group:disabled .remove {
@@ -187,9 +192,4 @@
     background: var(--tb-gray-100);
     color: var(--tb-text-primary);
   }
-}
-
-.attachButton:focus-visible {
-  outline: var(--tb-focus-ring);
-  outline-offset: 2px;
 }

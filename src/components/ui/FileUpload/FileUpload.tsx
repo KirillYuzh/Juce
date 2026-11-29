@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import styles from './FileUpload.module.css';
+import { FileField } from './FileField';
 import { Icon } from '../Icon';
 import { IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
 import { cx } from '../../../lib/cx';
-import { matchesAccept } from '../../../lib/file-accept';
+import { partitionFiles } from '../../../lib/file-accept';
+import { formatBytes } from '../../../lib/format-bytes';
 import { useDomId } from '../../../lib/use-id';
 
 export interface FileUploadProps {
@@ -32,14 +34,9 @@ const MIME_FORMATS: Record<string, string> = {
   'image/jpeg': 'JPG',
 };
 
-function formatBytes(bytes: number) {
-  if (bytes >= 1024 * 1024) return `${Math.round(bytes / (1024 * 1024))} МБ`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} КБ`;
-  return `${bytes} Б`;
-}
-
 function formatToken(raw: string) {
   const token = raw.trim().toLowerCase();
+  if (token === '*/*') return '';
   if (token.startsWith('.')) return token.slice(1).toUpperCase();
   const known = MIME_FORMATS[token];
   if (known) return known;
@@ -49,7 +46,8 @@ function formatToken(raw: string) {
 
 function formatAccept(accept?: string) {
   if (!accept) return ANY_FILES;
-  return accept.split(',').map(formatToken).filter(Boolean).join(', ');
+  const tokens = accept.split(',').map(formatToken).filter(Boolean);
+  return tokens.length > 0 ? tokens.join(', ') : ANY_FILES;
 }
 
 export function FileUpload({
@@ -80,15 +78,9 @@ export function FileUpload({
     .filter((value): value is string => value !== null)
     .join(' ');
 
-  const isAccepted = (file: File) =>
-    matchesAccept(file, accept) && (maxSize === undefined || file.size <= maxSize);
-
   const acceptFiles = (files: File[]) => {
-    const accepted = files.filter(isAccepted);
+    const { accepted, oversized, mistyped } = partitionFiles(files, accept, maxSize);
     const picked = multiple ? accepted : accepted.slice(0, 1);
-    const rejected = files.filter((file) => !isAccepted(file));
-    const oversized = rejected.filter((file) => maxSize !== undefined && file.size > maxSize);
-    const mistyped = rejected.filter((file) => !oversized.includes(file));
 
     setRejection(
       [
@@ -110,26 +102,18 @@ export function FileUpload({
 
   return (
     <div className={cx(styles.root, className)}>
-      <input
-        id={generated}
-        type="file"
+      <FileField
         accept={accept}
         multiple={multiple}
         disabled={disabled}
-        aria-labelledby={labelId}
-        aria-describedby={describedBy}
-        aria-invalid={isError || undefined}
-        className={styles.input}
-        onChange={(event) => {
-          const files = Array.from(event.currentTarget.files ?? []);
-          event.currentTarget.value = '';
-          acceptFiles(files);
+        inputClassName={styles.input}
+        inputProps={{
+          'aria-labelledby': labelId,
+          'aria-describedby': describedBy,
+          'aria-invalid': isError || undefined,
         }}
-      />
-
-      <label
+        onFiles={acceptFiles}
         className={styles.zone}
-        htmlFor={generated}
         data-dragging={dragging || undefined}
         data-disabled={disabled || undefined}
         data-invalid={isError || undefined}
@@ -164,7 +148,7 @@ export function FileUpload({
             {hint}
           </Text>
         ) : null}
-      </label>
+      </FileField>
 
       {value && value.length > 0 ? (
         <ul className={styles.fileList}>

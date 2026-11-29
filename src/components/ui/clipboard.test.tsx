@@ -7,6 +7,11 @@ function CopyButton({ value }: { value: string }) {
   return <button onClick={copy}>{copied ? 'Скопировано' : 'Скопировать'}</button>;
 }
 
+function ExplicitTextButton() {
+  const { copy } = useCopy();
+  return <button onClick={() => void copy('explicit')}>Скопировать</button>;
+}
+
 const writeText = vi.fn();
 let execCommand: ReturnType<typeof vi.fn>;
 
@@ -48,6 +53,14 @@ describe('useCopy', () => {
       vi.advanceTimersByTime(2000);
     });
     expect(screen.getByRole('button').textContent).toBe('Скопировать');
+  });
+
+  it('copies text passed directly to copy without a hook argument', async () => {
+    writeText.mockResolvedValue(undefined);
+    render(<ExplicitTextButton />);
+
+    await click();
+    expect(writeText).toHaveBeenCalledWith('explicit');
   });
 
   it('falls back to execCommand when the clipboard API rejects', async () => {
