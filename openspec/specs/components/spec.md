@@ -753,3 +753,78 @@ The system SHALL keep `Tabs` active id as `string | undefined`, SHALL NOT auto-s
 
 - **WHEN** `Tabs` без `value` и `defaultValue`
 - **THEN** первая вкладка не выбирается сама: стартовое состояние пустое, а tablist остаётся достижимым с клавиатуры
+
+### Requirement: Таблица получает семантику grid только при действиях по строке
+
+The system SHALL expose `role="grid"` on the table element only when `onRowClick` or selection is enabled, SHALL keep native table semantics otherwise, SHALL NOT make rows focusable in a read-only table, and SHALL NOT emulate a button on `<tr>`.
+
+#### Scenario: Действие по строке
+
+- **WHEN** передан `onRowClick` или включён выбор
+- **THEN** таблица имеет `role="grid"` и `aria-multiselectable` при выборе, строки — `role="row"`, roving `tabIndex` (0 у активной, −1 у остальных) и `aria-selected` только при выборе
+
+#### Scenario: Только чтение
+
+- **WHEN** нет ни `onRowClick`, ни выбора
+- **THEN** таблица остаётся нативной, у строк нет `tabIndex`, `aria-selected` и фокус-ринга
+
+#### Scenario: Клавиатура
+
+- **WHEN** фокус на строке grid
+- **THEN** `ArrowDown`/`ArrowUp`/`Home`/`End` двигают фокус по строкам, `Enter` выполняет `onRowClick`, `Space` выбирает строку при включённом выборе и иначе выполняет действие, а клик по вложенному контролу строку не запускает
+
+### Requirement: Checkbox поддерживает indeterminate
+
+The system SHALL expose `indeterminate` on `Checkbox` through the native `input.indeterminate` property, SHALL NOT emit it as an HTML attribute, and SHALL show the mixed state visually.
+
+#### Scenario: Частичный выбор
+
+- **WHEN** выбрана часть видимых строк
+- **THEN** «выбрать все» имеет `indeterminate`, а при полном выборе — `checked` без `indeterminate`
+
+### Requirement: Всплывающие слои не притворяются модальными
+
+The system SHALL keep `HoverCard`'s trigger as the consumer's real control, SHALL render `date-picker`'s `Popover` as a non-modal dialog, and SHALL hide a closed `Sidebar` with `inert` only.
+
+#### Scenario: Триггер HoverCard
+
+- **WHEN** `HoverCardTrigger` получает кнопку или ссылку
+- **THEN** обёртка не несёт `role`, `tabIndex` и клавиатурной эмуляции, фокус и активация идут через настоящий элемент, а `Escape` закрывает карточку и возвращает фокус на этот элемент, не открывая её повторно
+
+#### Scenario: Popover
+
+- **WHEN** открыт `Popover` из `date-picker`
+- **THEN** он имеет `role="dialog"` без `aria-modal` и без Tab-ловушки, `Escape` и клик снаружи закрывают его, а фокус возвращается на триггер
+
+#### Scenario: Закрытая Sidebar
+
+- **WHEN** `Sidebar` закрыт
+- **THEN** он скрыт через `inert` без дублирующего `aria-hidden`; Tab-ловушка допускается только в открытом мобильном drawer
+
+### Requirement: Тост живёт внутри открытой модалки
+
+The system SHALL render the toast region inside the topmost open `Dialog` registered through `lib/modal-layer`, SHALL fall back to `document.body` without a modal layer, and SHALL NOT observe `document.body` to discover dialogs.
+
+#### Scenario: Тост из модалки
+
+- **WHEN** `toast` вызван при открытом нативном `<dialog>`
+- **THEN** регион тостов порталится внутрь этого диалога, поэтому не попадает под inert и остаётся озвучиваемым и кликабельным
+
+#### Scenario: Нет модалки
+
+- **WHEN** открытых диалогов нет
+- **THEN** регион рендерится в `document.body`, а `role="status"`/`alert` и тон не меняются
+
+### Requirement: Одно пустое состояние
+
+The system SHALL render empty states through `StateMessage` and SHALL NOT keep local empty-state markup with its own title/text classes.
+
+#### Scenario: Пустой чат
+
+- **WHEN** в `Chat` нет сообщений и `emptyState` не передан
+- **THEN** показывается `StateMessage` с `title=emptyTitle` и `text=emptyText` и ролью `status`, а `emptyState` заменяет его целиком
+
+#### Scenario: Пустой список диалогов
+
+- **WHEN** в `ChatList` нет диалогов или поиск не дал результатов
+- **THEN** показывается `StateMessage` с `emptyText` или «Ничего не найдено» без отдельной вёрстки подсказки
