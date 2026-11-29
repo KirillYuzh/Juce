@@ -55,7 +55,7 @@ export function ColorPicker({
   className,
   disabled,
 }: ColorPickerProps) {
-  const palette = colors.map((color) => normalizeHex(color) ?? color);
+  const palette = [...new Set(colors.map((color) => normalizeHex(color) ?? color))];
   const fallback = palette[0] ?? '#000000';
   const [selected, setSelected] = useControllableState<string>({
     value,
@@ -114,7 +114,7 @@ export function ColorPicker({
 
           return (
             <button
-              key={`${color}-${index}`}
+              key={color}
               ref={(node) => {
                 swatchRefs.current[index] = node;
               }}

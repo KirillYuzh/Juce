@@ -52,6 +52,40 @@ describe('ColorPicker', () => {
     expect(onChange).toHaveBeenCalledWith('#006fee');
   });
 
+  it('сохраняет фокус при переходе от кастомного цвета к пресету', () => {
+    render(<ColorPicker defaultValue="#aabbcc" colors={['#ff6574', '#006fee']} />);
+
+    const custom = screen.getByRole('radio', { name: '#aabbcc' });
+    custom.focus();
+    fireEvent.keyDown(custom, { key: 'ArrowRight' });
+
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: '#ff6574' }));
+  });
+
+  it('дедуплицирует повторяющиеся цвета палитры', () => {
+    render(
+      <ColorPicker value="#ff6574" onChange={vi.fn()} colors={['#ff6574', '#FF6574', '#006fee']} />
+    );
+
+    const labels = screen.getAllByRole('radio').map((node) => node.getAttribute('aria-label'));
+    expect(labels).toEqual(['#ff6574', '#006fee']);
+  });
+
+  it('оставляет один tab-стоп и порядок свотчей при смене выбранного цвета', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <ColorPicker value="#aabbcc" onChange={onChange} colors={['#ff6574', '#006fee']} />
+    );
+
+    rerender(
+      <ColorPicker value="#ff6574" onChange={onChange} colors={['#ff6574', '#006fee']} />
+    );
+
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((node) => node.getAttribute('aria-label'))).toEqual(['#ff6574', '#006fee']);
+    expect(radios.filter((node) => node.tabIndex === 0)).toHaveLength(1);
+  });
+
   it('нормализует HEX', () => {
     expect(normalizeHex('#ABC')).toBe('#aabbcc');
     expect(normalizeHex('ff6574')).toBe('#ff6574');

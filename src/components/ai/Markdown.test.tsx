@@ -38,10 +38,21 @@ describe('Markdown', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('drops javascript: links', () => {
+  it('renders a link without href as plain text', () => {
     render(<Markdown>[опасно](javascript:alert(1))</Markdown>);
-    const link = screen.getByText('опасно').closest('a');
-    expect(link?.getAttribute('href')).toBeNull();
+    const text = screen.getByText('опасно');
+    expect(text.tagName).toBe('SPAN');
+    expect(text.closest('a')).toBeNull();
+  });
+
+  it('renders a link without href as a button when onLinkClick is given', () => {
+    const onClick = vi.fn();
+    render(<Markdown onLinkClick={onClick}>[опасно](javascript:alert(1))</Markdown>);
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'опасно' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick.mock.calls[0][0]).toBe('');
+    expect(onClick.mock.calls[0][1].defaultPrevented).toBe(true);
   });
 
   it('renders links through a custom link component', () => {

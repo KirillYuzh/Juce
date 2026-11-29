@@ -71,16 +71,44 @@ export function Sources({
               const target = safeHref(source.href ?? source.url);
               const onOpen = source.onOpen;
               const external = source.href === undefined && onOpen === undefined;
-              const line = (
-                <TraceLine>
+              const label = (
+                <>
+                  {source.title ?? hostOf(source.url)}
+                  {external && target && (
+                    <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>
+                  )}
+                </>
+              );
+
+              return (
+                <TraceLine key={source.url}>
                   <TraceIcon>{source.icon ?? <Icon name="globe" size={16} />}</TraceIcon>
                   <span className={styles.text}>
-                    <TraceTitle className={styles.title}>
-                      {source.title ?? hostOf(source.url)}
-                      {external && target && (
-                        <span className="tb-visually-hidden"> (открывается в новой вкладке)</span>
-                      )}
-                    </TraceTitle>
+                    {onOpen ? (
+                      <button type="button" className={styles.link} onClick={() => onOpen(source)}>
+                        {label}
+                      </button>
+                    ) : !target ? (
+                      <span className={styles.link}>{label}</span>
+                    ) : Link ? (
+                      <Link
+                        className={styles.link}
+                        href={target}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noreferrer noopener' : undefined}
+                      >
+                        {label}
+                      </Link>
+                    ) : (
+                      <a
+                        className={styles.link}
+                        href={target}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noreferrer noopener' : undefined}
+                      >
+                        {label}
+                      </a>
+                    )}
                     {source.description !== undefined && (
                       <span className={styles.description}>{source.description}</span>
                     )}
@@ -91,53 +119,6 @@ export function Sources({
                     </TraceIcon>
                   )}
                 </TraceLine>
-              );
-
-              if (onOpen) {
-                return (
-                  <button
-                    type="button"
-                    className={styles.link}
-                    key={source.url}
-                    onClick={() => onOpen(source)}
-                  >
-                    {line}
-                  </button>
-                );
-              }
-
-              if (!target) {
-                return (
-                  <div className={styles.link} key={source.url}>
-                    {line}
-                  </div>
-                );
-              }
-
-              if (Link) {
-                return (
-                  <Link
-                    className={styles.link}
-                    key={source.url}
-                    href={target}
-                    target={external ? '_blank' : undefined}
-                    rel={external ? 'noreferrer noopener' : undefined}
-                  >
-                    {line}
-                  </Link>
-                );
-              }
-
-              return (
-                <a
-                  className={styles.link}
-                  key={source.url}
-                  href={target}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noreferrer noopener' : undefined}
-                >
-                  {line}
-                </a>
               );
             })}
           </Trace>

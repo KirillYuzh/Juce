@@ -48,6 +48,20 @@ describe('PopoverContent как модальный диалог', () => {
     expect(content.getAttribute('aria-label')).toBe('Выбор даты');
   });
 
+  it('не объявляет aria-modal для роли listbox', () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger>Выбрать</PopoverTrigger>
+        <PopoverContent role="listbox" aria-label="Список">
+          <div role="option">Пункт</div>
+        </PopoverContent>
+      </Popover>
+    );
+
+    const listbox = screen.getByRole('listbox', { name: 'Список' });
+    expect(listbox.hasAttribute('aria-modal')).toBe(false);
+  });
+
   it('Tab с последнего элемента уходит на первый, Shift+Tab — обратно', () => {
     const { first, last } = renderPopover();
     if (!first || !last) throw new Error('фокусируемые элементы не отрендерились');

@@ -366,4 +366,18 @@ describe('Select', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(trigger.textContent).toContain('Go');
   });
+
+  it('возвращает фокус на триггер после выбора мышью', () => {
+    render(<Select label="Язык" options={options} />);
+    const trigger = screen.getByRole('button', { name: 'Язык' });
+
+    fireEvent.click(trigger);
+    expect(document.activeElement).toBe(screen.getByRole('listbox'));
+
+    fireEvent.click(screen.getByRole('option', { name: 'Go' }));
+
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger);
+  });
 });

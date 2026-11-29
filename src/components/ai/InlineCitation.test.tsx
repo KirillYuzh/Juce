@@ -1,6 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { InlineCitationSource } from './InlineCitation';
+import {
+  InlineCitation,
+  InlineCitationCard,
+  InlineCitationCardBody,
+  InlineCitationCardTrigger,
+  InlineCitationSource,
+} from './InlineCitation';
 
 describe('InlineCitationSource', () => {
   it('renders the description', () => {
@@ -30,6 +36,30 @@ describe('InlineCitationSource', () => {
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('/docs/go');
     expect(link.hasAttribute('target')).toBe(false);
+  });
+
+  it('закрывает карточку по Escape, когда фокус на внутренней кнопке', () => {
+    render(
+      <InlineCitation>
+        <InlineCitationCard>
+          <InlineCitationCardTrigger sources={[{ url: 'https://arxiv.org/' }]} />
+          <InlineCitationCardBody>
+            <InlineCitationSource url="https://go.dev/" title="go.dev" />
+          </InlineCitationCardBody>
+        </InlineCitationCard>
+      </InlineCitation>
+    );
+    const trigger = screen.getByRole('button', { name: 'arxiv.org' });
+
+    act(() => {
+      trigger.focus();
+    });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('renders a button when onOpen is given and calls it', () => {

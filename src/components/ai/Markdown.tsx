@@ -38,14 +38,20 @@ function buildComponents({
   return {
     a: ({ href, children }) => {
       const onClick = onLinkClick
-        ? (event: MouseEvent<HTMLAnchorElement>) => {
+        ? (event: MouseEvent<HTMLElement>) => {
             event.preventDefault();
-            onLinkClick(href ?? '', event);
+            onLinkClick(href ?? '', event as MouseEvent<HTMLAnchorElement>);
           }
         : undefined;
 
       if (!href) {
-        return <a onClick={onClick}>{children}</a>;
+        return onClick ? (
+          <button type="button" onClick={onClick}>
+            {children}
+          </button>
+        ) : (
+          <span>{children}</span>
+        );
       }
 
       if (Link) {

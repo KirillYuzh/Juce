@@ -57,6 +57,46 @@ describe('Sources', () => {
     expect(screen.getByText('go.dev')).toBeTruthy();
   });
 
+  it('keeps an interactive description out of the source link', () => {
+    render(
+      <Sources
+        defaultOpen
+        sources={[
+          {
+            url: 'https://go.dev/',
+            title: 'go.dev',
+            description: <button type="button">Подробнее</button>,
+          },
+        ]}
+      />
+    );
+    const inner = screen.getByRole('button', { name: 'Подробнее' });
+    expect(inner.parentElement?.closest('button, a')).toBeNull();
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('https://go.dev/');
+  });
+
+  it('keeps an interactive description out of the source button', () => {
+    const onOpen = vi.fn();
+    render(
+      <Sources
+        defaultOpen
+        sources={[
+          {
+            url: 'https://go.dev/',
+            title: 'go.dev',
+            description: <button type="button">Подробнее</button>,
+            onOpen,
+          },
+        ]}
+      />
+    );
+    const inner = screen.getByRole('button', { name: 'Подробнее' });
+    expect(inner.parentElement?.closest('button, a')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'go.dev' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('renders a button when onOpen is given and calls it', () => {
     const onOpen = vi.fn();
     render(<Sources defaultOpen sources={[{ url: 'https://go.dev/', title: 'go.dev', onOpen }]} />);

@@ -21,3 +21,8 @@
   box-shadow: var(--tb-shadow-popover);
   outline: none;
 }
+
+.content:focus-visible {
+  outline: var(--tb-focus-ring);
+  outline-offset: 2px;
+}
