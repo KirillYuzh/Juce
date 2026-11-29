@@ -14,7 +14,8 @@ import { IconButton } from './Button';
 import { Skeleton } from './Display';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
-import { FOCUSABLE, focusablesWithin } from '../../lib/focus';
+import { safeHref } from '../../lib/url';
+import { withoutAnchorProps } from '../../lib/link';
 import { lockScroll } from '../../lib/scroll-lock';
 import { useControllableState } from '../../lib/use-controllable-state';
 
@@ -97,17 +98,6 @@ export function SidebarProvider({
   }, [openMobile]);
 
   useEffect(() => {
-    if (!openMobile) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      setOpenMobile(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openMobile]);
-
-  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if (event.key.toLowerCase() !== SIDEBAR_KEYBOARD_SHORTCUT) return;
@@ -181,61 +171,89 @@ export function Sidebar({
 }: SidebarProps) {
   const { state, openMobile, setOpenMobile, isMobile, sidebarId } = useSidebar();
   const titleId = useDomId();
-  const asideRef = useRef<HTMLElement>(null);
-
-  const dataState = isMobile ? (openMobile ? 'expanded' : 'collapsed') : state;
-  const closed = isMobile ? !openMobile : collapsible === 'offcanvas' && state === 'collapsed';
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!isMobile || !openMobile) return;
-    asideRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [isMobile, openMobile]);
+
+  useEffect(() => {
+    if (!isMobile || !openMobile) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const cancel = (event: Event) => {
+      event.preventDefault();
+      setOpenMobile(false);
+    };
+    dialog.addEventListener('cancel', cancel);
+    return () => dialog.removeEventListener('cancel', cancel);
+  }, [isMobile, openMobile, setOpenMobile]);
 
   useEffect(() => {
     if (!isMobile || !openMobile) return;
     return lockScroll();
   }, [isMobile, openMobile]);
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (!isMobile || !openMobile || event.key !== 'Tab') return;
-    const focusable = focusablesWithin(asideRef.current);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  return (
+  const content = (
     <>
-      {isMobile && openMobile && (
-        <div className={styles.backdrop} onClick={() => setOpenMobile(false)} aria-hidden="true" />
-      )}
-      <aside
-        ref={asideRef}
+      <span id={titleId} className={styles.srOnly}>
+        Боковая панель
+      </span>
+      {children}
+    </>
+  );
+
+  if (isMobile) {
+    if (!openMobile) return null;
+    return (
+      <dialog
+        ref={dialogRef}
         id={sidebarId}
-        className={cx(styles.sidebar, className)}
-        data-state={dataState}
+        className={cx(styles.sidebar, styles.drawer, className)}
+        data-state="expanded"
         data-side={side}
         data-variant={variant}
         data-collapsible={collapsible}
-        data-mobile={isMobile || undefined}
+        data-mobile
+        aria-modal="true"
         aria-labelledby={titleId}
-        inert={closed || undefined}
-        onKeyDown={onKeyDown}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const outside =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+          if (outside) setOpenMobile(false);
+        }}
       >
-        <span id={titleId} className={styles.srOnly}>
-          Боковая панель
-        </span>
-        {children}
-      </aside>
-    </>
+        {content}
+      </dialog>
+    );
+  }
+
+  const closed = collapsible === 'offcanvas' && state === 'collapsed';
+
+  return (
+    <aside
+      id={sidebarId}
+      className={cx(styles.sidebar, className)}
+      data-state={state}
+      data-side={side}
+      data-variant={variant}
+      data-collapsible={collapsible}
+      aria-labelledby={titleId}
+      inert={closed || undefined}
+    >
+      {content}
+    </aside>
   );
 }
 
@@ -388,11 +406,24 @@ export function SidebarMenuButton({
   );
 
   if (href) {
+    const destination = safeHref(href);
+    if (destination === undefined) {
+      return (
+        <button
+          type="button"
+          className={classes}
+          disabled
+          {...(withoutAnchorProps(rest) as React.ComponentProps<'button'>)}
+        >
+          {content}
+        </button>
+      );
+    }
     return (
       <a
         {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
         className={classes}
-        href={href}
+        href={destination}
         data-active={isActive || undefined}
         aria-current={isActive || undefined}
       >
@@ -459,11 +490,24 @@ export function SidebarMenuSubButton({
 }: SidebarMenuButtonProps) {
   const classes = cx(styles.menuSubButton, className);
   if (href) {
+    const destination = safeHref(href);
+    if (destination === undefined) {
+      return (
+        <button
+          type="button"
+          className={classes}
+          disabled
+          {...(withoutAnchorProps(rest) as React.ComponentProps<'button'>)}
+        >
+          <span className={styles.menuLabel}>{children}</span>
+        </button>
+      );
+    }
     return (
       <a
         {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
         className={classes}
-        href={href}
+        href={destination}
         data-active={isActive || undefined}
         aria-current={isActive || undefined}
       >

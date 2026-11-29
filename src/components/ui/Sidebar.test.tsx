@@ -234,6 +234,13 @@ describe('Sidebar в мобильном режиме', () => {
     })) as unknown as typeof window.matchMedia;
   }
 
+  function openDrawer() {
+    stubMobile();
+    render(<MobileSidebar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
+    return screen.getByRole('dialog', { name: 'Боковая панель' });
+  }
+
   it('блокирует прокрутку, пока открыт drawer, и снимает после закрытия', () => {
     stubMobile();
     render(<MobileSidebar />);
@@ -245,30 +252,85 @@ describe('Sidebar в мобильном режиме', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('не выпускает Tab из открытого мобильного drawer', () => {
-    const rect = new DOMRect(0, 0, 10, 10);
-    const rectList = Object.assign([rect], {
-      item: (index: number) => (index === 0 ? rect : null),
-    }) as DOMRectList;
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => rectList);
-
+  it('не держит закрытый drawer в дереве доступности', () => {
     stubMobile();
     render(<MobileSidebar />);
-    fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
 
-    const aside = document.querySelector('aside');
-    if (!aside) throw new Error('панель не отрендерилась');
-    const items = Array.from(aside.querySelectorAll<HTMLElement>('button'));
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (!first || !last) throw new Error('в панели нет фокусируемых элементов');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('aside')).toBeNull();
+  });
 
+  it('открывается нативным модальным <dialog>', () => {
+    const drawer = openDrawer();
+
+    expect(drawer.tagName).toBe('DIALOG');
+    expect(drawer.hasAttribute('open')).toBe(true);
+    expect(drawer.getAttribute('aria-modal')).toBe('true');
+    expect(drawer.getAttribute('aria-labelledby')).toBeTruthy();
+  });
+
+  it('закрывается по Escape, который dialog отдаёт событием cancel', () => {
+    const drawer = openDrawer();
+
+    fireEvent(drawer, new Event('cancel', { cancelable: true }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('закрывается кликом по подложке и не закрывается кликом внутри панели', () => {
+    const drawer = openDrawer();
+    vi.spyOn(drawer, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 280,
+      bottom: 800,
+      width: 280,
+      height: 800,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.click(drawer, { clientX: 10, clientY: 10 });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    fireEvent.click(drawer, { clientX: 500, clientY: 10 });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('не перехватывает Tab: фокус не перепрыгивает через концы панели', () => {
+    openDrawer();
+    const last = screen.getByRole('button', { name: 'Настройки' });
     last.focus();
-    fireEvent.keyDown(last, { key: 'Tab' });
-    expect(document.activeElement).toBe(first);
 
-    first.focus();
-    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(fireEvent.keyDown(last, { key: 'Tab' })).toBe(true);
     expect(document.activeElement).toBe(last);
+  });
+});
+
+describe('SidebarMenuButton и href', () => {
+  it('рендерит безопасный href ссылкой', () => {
+    render(
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton href="/docs">Документация</SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+
+    expect(screen.getByRole('link', { name: 'Документация' }).getAttribute('href')).toBe('/docs');
+  });
+
+  it('не пропускает небезопасный href в <a>', () => {
+    render(
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton href="javascript:alert(1)">Опасная</SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Опасная' }).hasAttribute('disabled')).toBe(true);
   });
 });
