@@ -391,7 +391,7 @@ export function ChatList({
                     {chat.title}
                   </Text>
                   {chat.preview && (
-                    <Text as="span" size="xs" tone="secondary" className={styles.preview}>
+                    <Text as="span" size="s" tone="secondary" className={styles.preview}>
                       {chat.preview}
                     </Text>
                   )}

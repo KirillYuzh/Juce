@@ -2,7 +2,7 @@
   --tb-radius-parent: var(--tb-radius-surface);
   --tb-radius-parent-padding: var(--tb-space-2);
   --tb-chat-title-line: 20px;
-  --tb-chat-preview-line: 18px;
+  --tb-chat-preview-line: 20px;
   --tb-chat-row-height: calc(
     var(--tb-space-3) * 2 + var(--tb-chat-title-line) + 2px + var(--tb-chat-preview-line) * 2
   );

@@ -96,7 +96,7 @@
   border: 0;
   background: transparent;
   color: var(--tb-text-primary);
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 var(--tb-type-size-m) / var(--tb-type-line-m) var(--tb-font-text);
   resize: none;
   outline: none;
 }

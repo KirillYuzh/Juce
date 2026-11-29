@@ -88,6 +88,37 @@ describe('Chat', () => {
     expect(screen.queryByLabelText('Скопировать ответ')).toBeNull();
   });
 
+  it('shows a shimmer instead of an empty streaming answer', () => {
+    render(
+      <Chat
+        messages={[{ id: 'p1', role: 'assistant', streaming: true }]}
+        onSend={noop}
+        pendingLabel="Собираю ответ…"
+      />
+    );
+
+    const pending = screen.getByRole('status');
+    expect(pending.textContent).toBe('Собираю ответ…');
+    expect(pending.querySelector('.tb-shimmer')).toBeTruthy();
+  });
+
+  it('replaces the whole header when a header node is passed', () => {
+    render(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        header={
+          <div>
+            <span>Свой заголовок</span>
+          </div>
+        }
+      />
+    );
+
+    expect(screen.getByText('Свой заголовок')).toBeTruthy();
+    expect(screen.queryByText('ИИ-ассистент по Java, Go и математике')).toBeNull();
+  });
+
   it('renders the title as a heading of the requested level', () => {
     const { rerender } = render(<Chat title="Ассистент" messages={[]} onSend={noop} />);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Ассистент');

@@ -8,6 +8,7 @@ import { Reasoning } from './Reasoning';
 import { Sources, type SourceItem } from './Sources';
 import { Markdown } from './Markdown';
 import { Avatar } from '../ui/Display';
+import { Shimmer } from '../ui/Shimmer';
 import { StateMessage } from '../ui/StateMessage';
 import { Heading, Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
@@ -46,6 +47,8 @@ export interface ChatProps {
   messageActions?: MessageActions;
   className?: string;
   footnote?: string;
+  /** Полностью заменяет стандартную шапку с заголовком и подзаголовком. */
+  header?: ReactNode;
   headerLeading?: ReactNode;
   headerTrailing?: ReactNode;
   framed?: boolean;
@@ -54,6 +57,8 @@ export interface ChatProps {
   showSources?: boolean;
   authorName?: string;
   authorInitials?: string;
+  /** Что показывать вместо пустого тела, пока приходит ответ. */
+  pendingLabel?: string;
   conversationKey?: string | number;
 }
 
@@ -74,6 +79,7 @@ export function Chat({
   messageActions,
   className,
   footnote = 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
+  header,
   headerLeading,
   headerTrailing,
   framed = true,
@@ -82,6 +88,7 @@ export function Chat({
   showSources = false,
   authorName = 'Джупсик',
   authorInitials = 'Дж',
+  pendingLabel = 'Думаю…',
   conversationKey,
 }: ChatProps) {
   const emptyKey = useDomId();
@@ -94,20 +101,24 @@ export function Chat({
 
   return (
     <div className={cx(styles.chat, !framed && styles.plain, className)}>
-      <div className={styles.header}>
-        <div className={styles.headerMain}>
-          {headerLeading}
-          <div className={styles.headerText}>
-            <Heading level={titleLevel} className={styles.title}>
-              {title}
-            </Heading>
-            <Text as="span" size="xs" tone="secondary">
-              {subtitle}
-            </Text>
+      {header !== undefined ? (
+        header
+      ) : (
+        <div className={styles.header}>
+          <div className={styles.headerMain}>
+            {headerLeading}
+            <div className={styles.headerText}>
+              <Heading level={titleLevel} className={styles.title}>
+                {title}
+              </Heading>
+              <Text as="span" size="s" tone="secondary">
+                {subtitle}
+              </Text>
+            </div>
           </div>
+          {headerTrailing}
         </div>
-        {headerTrailing}
-      </div>
+      )}
 
       <div className={styles.body}>
         <MessageScroller.Provider autoScroll defaultScrollPosition="end" resetKey={scrollKey}>
@@ -143,6 +154,7 @@ export function Chat({
                           messageActions={messageActions}
                           authorName={authorName}
                           authorInitials={authorInitials}
+                          pendingLabel={pendingLabel}
                         />
                       )}
                     </MessageScroller.Item>
@@ -180,7 +192,7 @@ export function Chat({
           placeholder={placeholder}
         />
         {footnote && (
-          <Text size="xs" tone="muted" className={styles.footnote}>
+          <Text size="s" tone="muted" className={styles.footnote}>
             {footnote}
           </Text>
         )}
@@ -212,6 +224,7 @@ const AssistantMessage = memo(function AssistantMessage({
   messageActions,
   authorName,
   authorInitials,
+  pendingLabel,
 }: {
   message: ChatMessage;
   showAuthor: boolean;
@@ -221,7 +234,10 @@ const AssistantMessage = memo(function AssistantMessage({
   messageActions?: MessageActions;
   authorName: string;
   authorInitials: string;
+  pendingLabel: string;
 }) {
+  const pending = message.streaming && message.extra === undefined && !message.content?.trim();
+
   return (
     <Message>
       {showAuthor && (
@@ -240,6 +256,10 @@ const AssistantMessage = memo(function AssistantMessage({
         )}
         {message.extra !== undefined ? (
           message.extra
+        ) : pending ? (
+          <Text as="span" size="s" tone="tertiary" role="status" className={styles.pending}>
+            <Shimmer>{pendingLabel}</Shimmer>
+          </Text>
         ) : message.content?.trim() ? (
           <Markdown streaming={message.streaming}>{message.content}</Markdown>
         ) : null}

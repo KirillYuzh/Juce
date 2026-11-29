@@ -292,7 +292,7 @@ export function Header({
                     {item.children ? (
                       <>
                         <div className={styles.mobileNavLink}>
-                          <Text as="span" size="xl" weight="medium">
+                          <Text as="span" size="m" weight="semibold">
                             {item.title}
                           </Text>
                         </div>
@@ -307,13 +307,13 @@ export function Header({
                                     {...anchor}
                                     onClick={() => setMenuOpen(false)}
                                   >
-                                    <Text as="span" size="xl" weight="medium">
+                                    <Text as="span" size="s">
                                       {child.title}
                                     </Text>
                                   </a>
                                 ) : (
                                   <span className={styles.mobileNavLink}>
-                                    <Text as="span" size="xl" weight="medium">
+                                    <Text as="span" size="s">
                                       {child.title}
                                     </Text>
                                   </span>
@@ -329,13 +329,13 @@ export function Header({
                         {...itemAnchor}
                         onClick={() => setMenuOpen(false)}
                       >
-                        <Text as="span" size="xl" weight="medium">
+                        <Text as="span" size="m" weight="semibold">
                           {item.title}
                         </Text>
                       </a>
                     ) : (
                       <span className={styles.mobileNavLink}>
-                        <Text as="span" size="xl" weight="medium">
+                        <Text as="span" size="m" weight="semibold">
                           {item.title}
                         </Text>
                       </span>

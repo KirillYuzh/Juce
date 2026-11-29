@@ -227,7 +227,7 @@
   overflow: hidden;
   border-radius: var(--tb-radius-control);
   background: transparent;
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 var(--tb-type-size-m) / var(--tb-type-line-m) var(--tb-font-text);
   color: var(--tb-text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -287,7 +287,7 @@
   padding: 10px 16px;
   border-radius: var(--tb-radius-control);
   text-align: left;
-  font: 400 15px/24px var(--tb-font-text);
+  font: 400 var(--tb-type-size-m) / var(--tb-type-line-m) var(--tb-font-text);
   color: var(--tb-text-primary);
   cursor: pointer;
   transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);

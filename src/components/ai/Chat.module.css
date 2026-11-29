@@ -48,7 +48,7 @@
 
 .title {
   margin: 0;
-  font: 500 17px/24px var(--tb-font-heading);
+  font: 600 var(--tb-type-size-m) / var(--tb-type-line-m) var(--tb-font-heading);
   letter-spacing: normal;
 }
 
@@ -77,7 +77,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 20px 16px;
-  border-top: 1px solid var(--tb-border);
+}
+
+.pending {
+  color: var(--tb-text-tertiary);
 }
 
 .footnote {
