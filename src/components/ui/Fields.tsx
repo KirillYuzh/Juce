@@ -560,12 +560,22 @@ export interface ChoiceProps extends React.InputHTMLAttributes<HTMLInputElement>
   label: ReactNode;
 }
 
-export function Checkbox({ label, className, ...rest }: ChoiceProps) {
+export interface CheckboxProps extends ChoiceProps {
+  indeterminate?: boolean;
+}
+
+export function Checkbox({ label, className, indeterminate, ...rest }: CheckboxProps) {
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = Boolean(indeterminate);
+  }, [indeterminate]);
+
   return (
     <label className={cx(styles.choice, className)}>
-      <input type="checkbox" {...rest} />
+      <input ref={ref} type="checkbox" {...rest} />
       <span className={styles.box} aria-hidden="true" />
-      <span>{label}</span>
+      {label != null && <span>{label}</span>}
     </label>
   );
 }

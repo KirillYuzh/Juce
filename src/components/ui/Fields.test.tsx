@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Input, Select, Textarea, ChipSelect } from './Fields';
+import { Input, Select, Textarea, ChipSelect, Checkbox } from './Fields';
 
 describe('поля', () => {
   it('берёт placeholder как доступное имя и помечает обязательное поле', () => {
@@ -55,6 +55,18 @@ describe('поля', () => {
 
     expect(textarea.getAttribute('aria-invalid')).toBe('true');
     expect(textarea.getAttribute('aria-describedby')).toBe(`${textarea.id}-error`);
+  });
+});
+
+describe('Checkbox', () => {
+  it('ставит indeterminate на DOM-узел и снимает его', () => {
+    const { rerender } = render(<Checkbox label="Все" indeterminate />);
+    const input = screen.getByRole('checkbox', { name: 'Все' }) as HTMLInputElement;
+
+    expect(input.indeterminate).toBe(true);
+
+    rerender(<Checkbox label="Все" />);
+    expect(input.indeterminate).toBe(false);
   });
 });
 

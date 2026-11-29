@@ -25,6 +25,8 @@ const rows: User[] = [
 
 const rowKey = (row: User) => row.id;
 
+const dataRows = () => screen.getAllByRole('row').slice(1);
+
 function makeColumns(): TableColumn<User>[] {
   return [
     {
@@ -82,6 +84,18 @@ function SelectableTable() {
       selectable
       selectedKeys={selected}
       onSelectionChange={setSelected}
+    />
+  );
+}
+
+function ClickableTable({ onRowClick }: { onRowClick: (row: User) => void }) {
+  return (
+    <Table
+      columns={makeColumns()}
+      rows={rows}
+      rowKey={rowKey}
+      rowLabel={(row) => row.name}
+      onRowClick={onRowClick}
     />
   );
 }
@@ -266,6 +280,174 @@ describe('Table', () => {
     const [, firstRowCheckbox] = screen.getAllByRole('checkbox');
     fireEvent.click(firstRowCheckbox);
     expect(onRowClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('делает таблицу grid только при выборе или клике по строке', () => {
+    const { rerender } = render(<Table columns={makeColumns()} rows={rows} rowKey={rowKey} />);
+
+    expect(screen.queryByRole('grid')).toBeNull();
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(dataRows().every((row) => row.getAttribute('tabindex') === null)).toBe(true);
+    expect(dataRows().every((row) => row.getAttribute('aria-selected') === null)).toBe(true);
+
+    rerender(<ClickableTable onRowClick={() => {}} />);
+
+    expect(screen.getByRole('grid')).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(dataRows().every((row) => row.getAttribute('role') === 'row')).toBe(true);
+  });
+
+  it('держит roving tabIndex: 0 у активной строки и -1 у остальных', () => {
+    render(<ClickableTable onRowClick={() => {}} />);
+
+    expect(dataRows().map((row) => row.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+  });
+
+  it('перемещает фокус стрелками и выполняет строку по Enter', () => {
+    const onRowClick = vi.fn();
+    render(<ClickableTable onRowClick={onRowClick} />);
+    const [first, second, third] = dataRows();
+
+    first.focus();
+    expect(first.getAttribute('tabindex')).toBe('0');
+
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(second);
+    expect(second.getAttribute('tabindex')).toBe('0');
+    expect(first.getAttribute('tabindex')).toBe('-1');
+
+    fireEvent.keyDown(second, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(third);
+
+    fireEvent.keyDown(third, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(third);
+
+    fireEvent.keyDown(third, { key: 'Home' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(first);
+
+    fireEvent.keyDown(first, { key: 'Enter' });
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+
+    fireEvent.keyDown(first, { key: ' ' });
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('держит roving-фокус по видимой позиции после сортировки', () => {
+    render(
+      <Table
+        columns={makeColumns()}
+        rows={rows}
+        rowKey={rowKey}
+        sort={{ columnId: 'name', direction: 'desc' }}
+        onRowClick={() => {}}
+      />
+    );
+
+    const visibleRows = dataRows();
+    expect(visibleRows[0]?.textContent).toContain('Грейс');
+    expect(visibleRows.map((row) => row.tabIndex)).toEqual([0, -1, -1]);
+
+    fireEvent.keyDown(visibleRows[0] as HTMLElement, { key: 'ArrowDown' });
+
+    expect(document.activeElement).toBe(visibleRows[1]);
+    expect(visibleRows.map((row) => row.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
+  it('оставляет tab-стоп на первой видимой строке после фильтрации', () => {
+    const { rerender } = render(
+      <Table columns={makeColumns()} rows={rows} rowKey={rowKey} onRowClick={() => {}} />
+    );
+
+    rerender(
+      <Table columns={makeColumns()} rows={rows.slice(1)} rowKey={rowKey} onRowClick={() => {}} />
+    );
+
+    const visibleRows = dataRows();
+    expect(visibleRows).toHaveLength(2);
+    expect(visibleRows.map((row) => row.tabIndex)).toEqual([0, -1]);
+  });
+
+  it('выбирает строку по Space, когда включён выбор, и не выполняет onRowClick', () => {
+    const onRowClick = vi.fn();
+    const onSelectionChange = vi.fn();
+    render(
+      <Table
+        columns={makeColumns()}
+        rows={rows}
+        rowKey={rowKey}
+        rowLabel={(row) => row.name}
+        selectable
+        selectedKeys={new Set()}
+        onSelectionChange={onSelectionChange}
+        onRowClick={onRowClick}
+      />
+    );
+
+    const [first] = dataRows();
+    first.focus();
+    fireEvent.keyDown(first, { key: ' ' });
+
+    expect(onSelectionChange).toHaveBeenCalledWith(new Set([1]));
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(first, { key: 'Enter' });
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+  });
+
+  it('отражает selectedKeys в aria-selected только при включённом выборе', () => {
+    const { rerender } = render(
+      <Table
+        columns={makeColumns()}
+        rows={rows}
+        rowKey={rowKey}
+        selectable
+        selectedKeys={new Set([2])}
+        onSelectionChange={() => {}}
+      />
+    );
+
+    expect(dataRows().map((row) => row.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+
+    rerender(<Table columns={makeColumns()} rows={rows} rowKey={rowKey} />);
+    expect(dataRows().every((row) => row.getAttribute('aria-selected') === null)).toBe(true);
+  });
+
+  it('делает «выбрать все» indeterminate при частичном выборе', () => {
+    const { rerender } = render(
+      <Table
+        columns={makeColumns()}
+        rows={rows}
+        rowKey={rowKey}
+        selectable
+        selectedKeys={new Set([1])}
+        onSelectionChange={() => {}}
+      />
+    );
+
+    const selectAll = () => screen.getAllByRole('checkbox')[0] as HTMLInputElement;
+
+    expect(selectAll().indeterminate).toBe(true);
+    expect(selectAll().checked).toBe(false);
+
+    rerender(
+      <Table
+        columns={makeColumns()}
+        rows={rows}
+        rowKey={rowKey}
+        selectable
+        selectedKeys={new Set([1, 2, 3])}
+        onSelectionChange={() => {}}
+      />
+    );
+
+    expect(selectAll().indeterminate).toBe(false);
+    expect(selectAll().checked).toBe(true);
   });
 
   it('sorts a column of mixed numbers and numeric strings as numbers', () => {

@@ -57,6 +57,7 @@ export {
   Textarea,
 } from './components/ui/Fields';
 export type {
+  CheckboxProps,
   ChoiceProps,
   ChipSelectOption,
   ChipSelectProps,

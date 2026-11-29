@@ -407,6 +407,21 @@
   transform: translate(-50%, -50%) scale(1);
 }
 
+.choice input:indeterminate + .box {
+  background: var(--tb-primary);
+  box-shadow: none;
+}
+
+.choice input:indeterminate + .box::after {
+  left: 6px;
+  top: 11px;
+  width: 12px;
+  height: 0;
+  border: solid var(--tb-on-primary);
+  border-width: 0 0 2px;
+  transform: none;
+}
+
 .choice input:focus-visible + .box,
 .choice input:focus-visible + .radioCircle {
   outline: var(--tb-focus-ring);
