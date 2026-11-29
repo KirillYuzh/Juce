@@ -154,11 +154,15 @@ class ResizeObserverProbe {
   disconnect() {}
 }
 
-const tree = (autoScroll: boolean) => (
+const tree = (autoScroll: boolean, ids: string[] = ['one'], preserve = true) => (
   <MessageScroller.Provider autoScroll={autoScroll}>
-    <MessageScroller.Viewport>
+    <MessageScroller.Viewport preserveScrollOnPrepend={preserve}>
       <MessageScroller.Content>
-        <MessageScroller.Item messageId="one">Первый</MessageScroller.Item>
+        {ids.map((id) => (
+          <MessageScroller.Item key={id} messageId={id}>
+            {id}
+          </MessageScroller.Item>
+        ))}
       </MessageScroller.Content>
     </MessageScroller.Viewport>
   </MessageScroller.Provider>
@@ -166,8 +170,8 @@ const tree = (autoScroll: boolean) => (
 
 const flush = (ms = 64) => act(() => vi.advanceTimersByTime(ms));
 
-const mountScroller = (autoScroll: boolean) => {
-  const result = render(tree(autoScroll));
+const mountScroller = (autoScroll: boolean, ids: string[] = ['one'], preserve = true) => {
+  const result = render(tree(autoScroll, ids, preserve));
   const viewport = result.getByRole('region', { name: 'Сообщения' });
   const scrollTo = vi.fn();
   let height = 0;
@@ -220,5 +224,46 @@ describe('MessageScroller autoScroll', () => {
     resize(600);
 
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('compensates prepended messages when scrolled away from the edge', async () => {
+    const { rerender, viewport, resize } = mountScroller(false);
+    flush();
+
+    resize(400);
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    rerender(tree(false, ['old', 'one']));
+    resize(600);
+
+    expect(viewport.scrollTop).toBe(350);
+    await act(async () => {
+      vi.advanceTimersByTime(64);
+    });
+  });
+
+  it('honours preserveScrollOnPrepend changes after mount', async () => {
+    const { rerender, viewport, resize } = mountScroller(false, ['one'], false);
+    flush();
+
+    resize(400);
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    rerender(tree(false, ['old', 'one'], false));
+    resize(600);
+    expect(viewport.scrollTop).toBe(150);
+
+    rerender(tree(false, ['old', 'one'], true));
+    rerender(tree(false, ['older', 'old', 'one'], true));
+    resize(800);
+
+    expect(viewport.scrollTop).toBe(350);
+    await act(async () => {
+      vi.advanceTimersByTime(64);
+    });
   });
 });
