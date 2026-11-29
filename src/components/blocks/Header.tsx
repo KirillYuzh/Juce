@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon';
 import { Button, IconButton } from '../ui/Button';
 import type { NavItem } from '../../data/home';
 import { cx } from '../../lib/cx';
+import { linkProps } from '../../lib/link';
 import { useDomId } from '../../lib/use-id';
 
 export interface HeaderProps {
@@ -23,7 +24,9 @@ function isMousePointer(event: ReactPointerEvent): boolean {
 }
 
 function focusFirstLink(panel: HTMLDivElement | null) {
-  panel?.querySelector<HTMLElement>('a[href]')?.focus();
+  if (!panel) return;
+  const link = panel.querySelector<HTMLElement>('a[href]');
+  (link ?? panel).focus();
 }
 
 function DesktopNavItem({ item }: { item: NavItem }) {
@@ -35,6 +38,7 @@ function DesktopNavItem({ item }: { item: NavItem }) {
   const hoverOpened = useRef(false);
   const panelId = `nav-panel-${useDomId()}`;
   const hasChildren = Boolean(item.children);
+  const triggerAnchor = item.children || !item.href ? undefined : linkProps(item.href);
 
   useEffect(() => {
     if (!open || !focusFirstOnOpen.current) return;
@@ -98,7 +102,7 @@ function DesktopNavItem({ item }: { item: NavItem }) {
         }
       }}
     >
-      {hasChildren ? (
+      {item.children ? (
         <button
           ref={(node) => {
             triggerRef.current = node;
@@ -122,24 +126,40 @@ function DesktopNavItem({ item }: { item: NavItem }) {
         >
           {item.title}
         </button>
-      ) : (
+      ) : triggerAnchor ? (
         <a
           ref={(node) => {
             triggerRef.current = node;
           }}
           className={styles.navLink}
-          href={item.href}
+          {...triggerAnchor}
         >
           {item.title}
         </a>
+      ) : (
+        <span
+          ref={(node) => {
+            triggerRef.current = node;
+          }}
+          className={styles.navLink}
+        >
+          {item.title}
+        </span>
       )}
       {item.children && open && (
-        <div className={styles.dropdown} id={panelId} ref={panelRef}>
-          {item.children.map((child) => (
-            <a className={styles.dropdownLink} key={child.title} href={child.href}>
-              {child.title}
-            </a>
-          ))}
+        <div className={styles.dropdown} id={panelId} ref={panelRef} tabIndex={-1}>
+          {item.children.map((child) => {
+            const anchor = linkProps(child.href);
+            return anchor ? (
+              <a className={styles.dropdownLink} key={child.title} {...anchor}>
+                {child.title}
+              </a>
+            ) : (
+              <span className={styles.dropdownLink} key={child.title}>
+                {child.title}
+              </span>
+            );
+          })}
         </div>
       )}
     </div>
@@ -188,13 +208,21 @@ export function Header({
   }, [menuOpen]);
 
   const label = loginLabel ?? 'Личный кабинет';
+  const logoAnchor = linkProps(homeHref);
+  const loginAnchor = linkProps(loginHref);
 
   return (
     <header className={cx(styles.header, scrolled && styles.scrolled, className)}>
       <div className={cx('tb-container', styles.inner)}>
-        <a className={styles.logo} href={homeHref} aria-label={brand}>
-          <Logo label={brand} />
-        </a>
+        {logoAnchor ? (
+          <a className={styles.logo} {...logoAnchor} aria-label={brand}>
+            <Logo label={brand} />
+          </a>
+        ) : (
+          <span className={styles.logo}>
+            <Logo label={brand} />
+          </span>
+        )}
 
         <nav className={styles.nav} aria-label="Основное меню">
           {nav.map((item) => (
@@ -207,10 +235,17 @@ export function Header({
             {onSearch && (
               <IconButton icon="search" label="Поиск" variant="plain" onClick={onSearch} />
             )}
-            <a className={styles.login} href={loginHref}>
-              <Icon name="user" size={24} />
-              {label}
-            </a>
+            {loginAnchor ? (
+              <a className={styles.login} {...loginAnchor}>
+                <Icon name="user" size={24} />
+                {label}
+              </a>
+            ) : (
+              <span className={styles.login}>
+                <Icon name="user" size={24} />
+                {label}
+              </span>
+            )}
           </div>
 
           <div className={styles.mobileActions}>
@@ -235,32 +270,48 @@ export function Header({
         <div className={styles.mobileMenu} id={menuId} ref={menuRef}>
           <div className="tb-container">
             <nav aria-label="Мобильное меню">
-              {nav.map((item) => (
-                <div key={item.title}>
-                  <a
-                    className={styles.mobileNavLink}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.title}
-                  </a>
-                  {item.children && (
-                    <ul aria-label={`Подразделы: ${item.title}`}>
-                      {item.children.map((child) => (
-                        <li key={child.title}>
-                          <a
-                            className={styles.mobileNavLink}
-                            href={child.href}
-                            onClick={() => setMenuOpen(false)}
-                          >
-                            {child.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
+              {nav.map((item) => {
+                const itemAnchor = item.children || !item.href ? undefined : linkProps(item.href);
+                return (
+                  <div key={item.title}>
+                    {item.children ? (
+                      <>
+                        <div className={styles.mobileNavLink}>{item.title}</div>
+                        <ul aria-label={`Подразделы: ${item.title}`}>
+                          {item.children.map((child) => {
+                            const anchor = linkProps(child.href);
+                            return (
+                              <li key={child.title}>
+                                {anchor ? (
+                                  <a
+                                    className={styles.mobileNavLink}
+                                    {...anchor}
+                                    onClick={() => setMenuOpen(false)}
+                                  >
+                                    {child.title}
+                                  </a>
+                                ) : (
+                                  <span className={styles.mobileNavLink}>{child.title}</span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </>
+                    ) : itemAnchor ? (
+                      <a
+                        className={styles.mobileNavLink}
+                        {...itemAnchor}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {item.title}
+                      </a>
+                    ) : (
+                      <span className={styles.mobileNavLink}>{item.title}</span>
+                    )}
+                  </div>
+                );
+              })}
             </nav>
             <div className={styles.mobileMenuFooter}>
               <Button variant="primary" size="m" href={loginHref} fullWidth>
