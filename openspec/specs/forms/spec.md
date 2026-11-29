@@ -77,6 +77,11 @@ The system SHALL keep the `Select` value as `string | undefined`, SHALL treat an
 - **WHEN** пользователь ничего не выбрал
 - **THEN** состояние — `undefined`, а не пустая строка; hidden input сериализует `''` только для формы
 
+#### Scenario: Когда вызывается onChange
+
+- **WHEN** `Select` монтируется, меняет `options` или получает контролируемый `value`
+- **THEN** `onChange` не вызывается; он срабатывает ровно один раз, когда пользователь выбирает опцию
+
 #### Scenario: Закрытие списка
 
 - **WHEN** список открыт и пользователь нажимает `Escape` или кликает снаружи

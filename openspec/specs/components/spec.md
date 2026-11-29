@@ -784,7 +784,7 @@ The system SHALL expose `indeterminate` on `Checkbox` through the native `input.
 
 ### Requirement: Всплывающие слои не притворяются модальными
 
-The system SHALL keep `HoverCard`'s trigger as the consumer's real control, SHALL render `date-picker`'s `Popover` as a non-modal dialog, and SHALL hide a closed `Sidebar` with `inert` only.
+The system SHALL keep `HoverCard`'s trigger as the consumer's real control, SHALL render `date-picker`'s `Popover` as a non-modal dialog, SHALL hide a closed desktop `Sidebar` with `inert` only, and SHALL render the open mobile drawer as a native modal `<dialog>` without a manual focus trap.
 
 #### Scenario: Триггер HoverCard
 
@@ -798,8 +798,13 @@ The system SHALL keep `HoverCard`'s trigger as the consumer's real control, SHAL
 
 #### Scenario: Закрытая Sidebar
 
-- **WHEN** `Sidebar` закрыт
-- **THEN** он скрыт через `inert` без дублирующего `aria-hidden`; Tab-ловушка допускается только в открытом мобильном drawer
+- **WHEN** `Sidebar` закрыт на десктопе
+- **THEN** он скрыт через `inert` без дублирующего `aria-hidden`, а закрытый мобильный drawer не рендерится вовсе
+
+#### Scenario: Мобильный drawer
+
+- **WHEN** мобильный drawer открыт
+- **THEN** это нативный `<dialog open>`, открытый `showModal()`, с `aria-labelledby`; Escape закрывает через `cancel`, клик по `::backdrop` закрывает, а фокус-ловушку и inert фона даёт сам `<dialog>`, не компонент
 
 ### Requirement: Тост живёт внутри открытой модалки
 
@@ -828,3 +833,31 @@ The system SHALL render empty states through `StateMessage` and SHALL NOT keep l
 
 - **WHEN** в `ChatList` нет диалогов или поиск не дал результатов
 - **THEN** показывается `StateMessage` с `emptyText` или «Ничего не найдено» без отдельной вёрстки подсказки
+
+#### Scenario: Результаты поиска объявляются
+
+- **WHEN** пользователь вводит запрос в поиск `ChatList`
+- **THEN** один постоянный live-region при непустом запросе объявляет «Найдено N» или «Ничего не найдено», без запроса молчит (кроме пустого списка с `emptyText`), не размонтируется при смене результатов, а визуальный `StateMessage` не дублирует объявление
+
+### Requirement: Пункт навигации не бывает мёртвой ссылкой
+
+The system SHALL type `NavItem` as a discriminated union: a leaf requires `href`, a parent requires `children` and MAY omit `href`, and the mobile menu SHALL render a parent as a label rather than an `<a href="#">`.
+
+#### Scenario: Родитель с детьми
+
+- **WHEN** у пункта есть `children`, но нет `href`
+- **THEN** на десктопе это `<button>` подменю, в мобильном меню — подпись с ссылками детей, без `<a>` без адреса или с `#`
+
+#### Scenario: Лист без детей
+
+- **WHEN** у пункта нет `children`
+- **THEN** `href` обязателен типом, и пункт рендерится ссылкой и на десктопе, и в мобильном меню
+
+### Requirement: Небезопасный href не делает примитив ссылкой
+
+The system SHALL run every `href` rendered as an anchor through `lib/link`, including `Card` and `List` rows.
+
+#### Scenario: Отклонённый href в карточке или строке
+
+- **WHEN** `Card`/`ListRow` получает `href`, который отбросил `safeHref`
+- **THEN** элемент не рендерит `<a>`, не получает `data-interactive` и не становится кликабельным; относительные и hash-адреса не меняются, внешние получают `target/rel` из `linkProps`
