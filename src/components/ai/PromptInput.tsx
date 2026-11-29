@@ -3,6 +3,7 @@ import styles from './PromptInput.module.css';
 import { Icon } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
 import { cx } from '../../lib/cx';
+import { matchesAccept } from '../../lib/file-accept';
 import { useDomId } from '../../lib/use-id';
 
 export type PromptInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
@@ -32,19 +33,6 @@ export interface PromptInputProps {
 }
 
 const MAX_TEXTAREA_HEIGHT = 200;
-
-function matchesAccept(file: File, accept?: string): boolean {
-  if (!accept) return true;
-  const type = file.type.toLowerCase();
-  const name = file.name.toLowerCase();
-  return accept.split(',').some((raw) => {
-    const token = raw.trim().toLowerCase();
-    if (!token) return false;
-    if (token.startsWith('.')) return name.endsWith(token);
-    if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
-    return type === token;
-  });
-}
 
 function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} МБ`;

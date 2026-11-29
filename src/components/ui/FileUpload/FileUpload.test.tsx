@@ -62,15 +62,15 @@ describe('FileUpload', () => {
     expect(onFiles).toHaveBeenCalledWith([file]);
   });
 
-  it('даёт input и зоне доступное имя', () => {
+  it('даёт зоне доступное имя', () => {
     const { unmount } = render(<FileUpload onFiles={() => {}} />);
 
-    expect(screen.getAllByLabelText(DEFAULT_LABEL)).toContain(fileInput());
+    expect(screen.getByRole('button', { name: DEFAULT_LABEL })).toBeTruthy();
 
     unmount();
     render(<FileUpload label="Резюме" onFiles={() => {}} />);
 
-    expect(screen.getAllByLabelText('Резюме')).toContain(fileInput());
+    expect(screen.getByRole('button', { name: 'Резюме' })).toBeTruthy();
   });
 
   it('открывает выбор файла по клику и клавиатуре', () => {
@@ -95,6 +95,39 @@ describe('FileUpload', () => {
 
     expect(input.getAttribute('accept')).toBe('image/*');
     expect(input.hasAttribute('multiple')).toBe(true);
+  });
+
+  it('не принимает drop файла с неподходящим типом', () => {
+    const onFiles = vi.fn();
+    render(<FileUpload accept="image/*" onFiles={onFiles} />);
+
+    drop(screen.getByRole('button', { name: DEFAULT_LABEL }), [
+      new File(['x'], 'note.txt', { type: 'text/plain' }),
+    ]);
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain('note.txt');
+  });
+
+  it.each([
+    ['image/*', new File(['x'], 'pic.png', { type: 'image/png' })],
+    ['.pdf', new File(['x'], 'отчёт.pdf', { type: 'application/pdf' })],
+    ['.pdf, image/*', new File(['x'], 'pic.webp', { type: 'image/webp' })],
+  ])('принимает drop файла по accept %s', (accept, file) => {
+    const onFiles = vi.fn();
+    render(<FileUpload accept={accept} onFiles={onFiles} />);
+
+    drop(screen.getByRole('button', { name: DEFAULT_LABEL }), [file]);
+
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
+
+  it('прячет нативный input от скринридера, оставляя одну зону-кнопку', () => {
+    render(<FileUpload onFiles={() => {}} />);
+
+    expect(fileInput().getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: DEFAULT_LABEL })).toBeTruthy();
   });
 
   it('берёт первый файл, когда multiple выключен', () => {

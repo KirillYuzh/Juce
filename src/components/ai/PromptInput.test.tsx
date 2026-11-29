@@ -139,6 +139,37 @@ describe('PromptInput', () => {
     expect(screen.queryByText('big.txt')).toBeNull();
   });
 
+  it('re-attaches the same file after the attachment is removed', () => {
+    render(<PromptInput />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const resetValue = vi.fn();
+    Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: resetValue });
+    const file = new File(['ok'], 'note.txt', { type: 'text/plain' });
+
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(screen.getByText('note.txt')).toBeTruthy();
+    expect(resetValue).toHaveBeenCalledWith('');
+
+    fireEvent.click(screen.getByLabelText('Убрать файл note.txt'));
+    expect(screen.queryByText('note.txt')).toBeNull();
+
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(screen.getByText('note.txt')).toBeTruthy();
+    expect(resetValue).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders one attach control when files are attached', () => {
+    render(<PromptInput />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['ok'], 'note.txt', { type: 'text/plain' })] },
+    });
+
+    expect(screen.getByText('note.txt')).toBeTruthy();
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Прикрепить файлы')).toHaveLength(1);
+  });
+
   it('rejects a file outside accept', () => {
     render(<PromptInput accept="image/*" />);
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;

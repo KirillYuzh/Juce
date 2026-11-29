@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import { IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
 import { cx } from '../../../lib/cx';
+import { matchesAccept } from '../../../lib/file-accept';
 import { useDomId } from '../../../lib/use-id';
 
 export interface FileUploadProps {
@@ -68,29 +69,41 @@ export function FileUpload({
   const generated = useDomId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [sizeError, setSizeError] = useState<string | null>(null);
+  const [rejection, setRejection] = useState<string | null>(null);
 
   const labelId = `${generated}-label`;
   const formatsId = `${generated}-formats`;
   const hintId = `${generated}-hint`;
   const errorId = `${generated}-error`;
-  const shownError = error ?? sizeError;
+  const shownError = error ?? rejection;
   const isError = Boolean(shownError);
   const describedBy = [formatsId, hint ? hintId : null, shownError ? errorId : null]
     .filter((value): value is string => value !== null)
     .join(' ');
 
-  const acceptFiles = (files: File[]) => {
-    const oversized = files.filter((file) => maxSize !== undefined && file.size > maxSize);
-    const fitting = files.filter((file) => maxSize === undefined || file.size <= maxSize);
-    const picked = multiple ? fitting : fitting.slice(0, 1);
+  const isAccepted = (file: File) =>
+    matchesAccept(file, accept) && (maxSize === undefined || file.size <= maxSize);
 
-    setSizeError(
-      oversized.length > 0 && maxSize !== undefined
-        ? `Превышен размер, максимум ${formatBytes(maxSize)}: ${oversized
-            .map((file) => file.name)
-            .join(', ')}`
-        : null
+  const acceptFiles = (files: File[]) => {
+    const accepted = files.filter(isAccepted);
+    const picked = multiple ? accepted : accepted.slice(0, 1);
+    const rejected = files.filter((file) => !isAccepted(file));
+    const oversized = rejected.filter((file) => maxSize !== undefined && file.size > maxSize);
+    const mistyped = rejected.filter((file) => !oversized.includes(file));
+
+    setRejection(
+      [
+        oversized.length > 0 && maxSize !== undefined
+          ? `Превышен размер, максимум ${formatBytes(maxSize)}: ${oversized
+              .map((file) => file.name)
+              .join(', ')}`
+          : null,
+        mistyped.length > 0
+          ? `Не подходит формат: ${mistyped.map((file) => file.name).join(', ')}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join('. ') || null
     );
 
     if (picked.length > 0) onFiles(picked);
@@ -106,10 +119,8 @@ export function FileUpload({
         multiple={multiple}
         disabled={disabled}
         tabIndex={-1}
+        aria-hidden="true"
         className={styles.input}
-        aria-labelledby={labelId}
-        aria-describedby={describedBy}
-        aria-invalid={isError || undefined}
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = '';
