@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import styles from './Header.module.css';
 import { Logo } from '../ui/Display';
 import { Icon } from '../ui/Icon';
@@ -17,36 +18,44 @@ export interface HeaderProps {
   className?: string;
 }
 
+function isMousePointer(event: ReactPointerEvent): boolean {
+  return event.pointerType === 'mouse';
+}
+
+function focusFirstLink(panel: HTMLDivElement | null) {
+  panel?.querySelector<HTMLElement>('a[href]')?.focus();
+}
+
 function DesktopNavItem({ item }: { item: NavItem }) {
   const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLAnchorElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const skipFocusOpen = useRef(false);
   const focusFirstOnOpen = useRef(false);
+  const hoverOpened = useRef(false);
   const panelId = `nav-panel-${useDomId()}`;
   const hasChildren = Boolean(item.children);
 
   useEffect(() => {
     if (!open || !focusFirstOnOpen.current) return;
     focusFirstOnOpen.current = false;
-    panelRef.current?.querySelector<HTMLElement>('a[href]')?.focus();
+    focusFirstLink(panelRef.current);
   }, [open]);
 
-  const openPanel = () => {
-    focusFirstOnOpen.current = true;
-    setOpen(true);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && rootRef.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open]);
 
   return (
     <div
+      ref={rootRef}
       className={styles.navItem}
-      onFocus={() => {
-        if (skipFocusOpen.current) {
-          skipFocusOpen.current = false;
-          return;
-        }
-        if (hasChildren) setOpen(true);
-      }}
       onBlur={(event) => {
         if (!hasChildren) return;
         if (
@@ -57,41 +66,73 @@ function DesktopNavItem({ item }: { item: NavItem }) {
         }
         setOpen(false);
       }}
-      onPointerEnter={() => {
-        if (hasChildren) setOpen(true);
+      onPointerEnter={(event) => {
+        if (!hasChildren || !isMousePointer(event) || open) return;
+        hoverOpened.current = true;
+        setOpen(true);
       }}
       onPointerLeave={(event) => {
-        if (!hasChildren) return;
+        if (!hasChildren || !isMousePointer(event)) return;
+        hoverOpened.current = false;
         if (event.currentTarget.contains(document.activeElement)) return;
         setOpen(false);
       }}
       onKeyDown={(event) => {
         if (!hasChildren) return;
         if (event.key === 'Escape') {
+          if (!open) return;
           event.preventDefault();
           setOpen(false);
-          if (document.activeElement !== triggerRef.current) {
-            skipFocusOpen.current = true;
-            triggerRef.current?.focus();
-          }
+          triggerRef.current?.focus();
           return;
         }
         if (event.target !== triggerRef.current) return;
-        if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+        if (event.key === 'ArrowDown') {
           event.preventDefault();
-          openPanel();
+          if (open) {
+            focusFirstLink(panelRef.current);
+          } else {
+            focusFirstOnOpen.current = true;
+            setOpen(true);
+          }
         }
       }}
     >
-      <a
-        ref={triggerRef}
-        className={styles.navLink}
-        href={item.href}
-        aria-expanded={hasChildren ? open : undefined}
-        aria-controls={hasChildren ? panelId : undefined}
-      >
-        {item.title}
-      </a>
+      {hasChildren ? (
+        <button
+          ref={(node) => {
+            triggerRef.current = node;
+          }}
+          type="button"
+          className={styles.navLink}
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          onClick={() => {
+            if (!open) {
+              hoverOpened.current = false;
+              setOpen(true);
+              return;
+            }
+            if (hoverOpened.current) {
+              hoverOpened.current = false;
+              return;
+            }
+            setOpen(false);
+          }}
+        >
+          {item.title}
+        </button>
+      ) : (
+        <a
+          ref={(node) => {
+            triggerRef.current = node;
+          }}
+          className={styles.navLink}
+          href={item.href}
+        >
+          {item.title}
+        </a>
+      )}
       {item.children && open && (
         <div className={styles.dropdown} id={panelId} ref={panelRef}>
           {item.children.map((child) => (
