@@ -1,0 +1,47 @@
+---
+title: Prompt input
+description: Composer with sending, stopping and files.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`PromptInput` takes text and files and sends them on Enter.
+
+## When to use
+
+For an assistant composer. The full screen already uses it inside `Chat`.
+
+## Import
+
+```tsx
+import { PromptInput } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<PromptInput status={status} onSubmit={({ text, files }) => send(text, files)} onStop={stop} />
+```
+
+## States
+
+- `status`: `ready`, `submitted`, `streaming`, `error`; `streaming` shows the stop button.
+- `value` and `onValueChange` make input controlled, `defaultValue` sets the start.
+- `accept`, `multiple` and `maxFileSize` restrict files.
+- `disabled` blocks sending, `hint` changes the caption under the field.
+
+## Accessibility
+
+- The field takes its name from `aria-label`; set it for the page language.
+- Enter sends, Shift+Enter adds a line, the hint describes this.
+- The stop button is available while streaming runs.
+
+## Bad practices
+
+- Catch Enter by hand on top of the form. The component already sends on Enter.
+- Send an empty line. The component blocks empty text.
+- Drop files from the payload. `onSubmit` receives `text` and `files`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="chat-prompt-input--default">Prompt input</StoryLink>.

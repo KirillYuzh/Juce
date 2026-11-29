@@ -9,6 +9,35 @@ Take a ready component from the group you need. Below is what each group holds a
 
 Props, states and code live in Storybook. Focus and keyboard behaviour are in the [accessibility guide](/en/guides/accessibility/).
 
+## Interface copy
+
+A component takes accessible names and status text from `defaultLabels`. An app overrides them with one provider:
+
+```tsx
+import { LabelsProvider } from 'juce-ui';
+
+<LabelsProvider labels={{ pendingAnswer: 'Thinking…', sendMessage: 'Send' }}>
+  <App />
+</LabelsProvider>;
+```
+
+A component prop wins over the dictionary: `label`, `aria-label`, `placeholder`.
+
+## Component pages
+
+- [Button](/en/components/button/)
+- [Card](/en/components/card/)
+- [Input](/en/components/input/)
+- [Select](/en/components/select/)
+- [Table](/en/components/table/)
+- [Tabs and accordion](/en/components/tabs/)
+- [Dialog](/en/components/dialog/)
+- [Sidebar](/en/components/sidebar/)
+- [Toasts](/en/components/toast/)
+- [Indicators](/en/components/badge/)
+- [Assistant conversation](/en/components/chat/)
+- [Prompt input](/en/components/prompt-input/)
+
 ## UI primitives
 
 - Actions: `Button`, `IconButton`, `TextLink`.

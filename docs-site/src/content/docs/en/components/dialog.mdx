@@ -1,0 +1,53 @@
+---
+title: Dialog
+description: Modal window with a title, description and actions.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A dialog shows a modal window above the page and keeps focus inside.
+
+## When to use
+
+For a confirmation, a short form or details that should not lose context.
+
+## Import
+
+```tsx
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger>Create project</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>New project</DialogTitle>
+    <DialogClose>Cancel</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+## States
+
+- `open` and `onOpenChange` hold the dialog state.
+- `size` sets the panel width: `s`, `m`, `l`.
+- `closable` turns off Escape, the outside click and the close button.
+- `role="alertdialog"` uses the confirmation role.
+
+## Accessibility
+
+- A native `<dialog>` with `showModal` keeps focus inside and closes on Escape.
+- The title from `DialogTitle` is linked through `aria-labelledby`, the description through `aria-describedby`.
+- After closing, focus returns to the element that opened the dialog.
+
+## Bad practices
+
+- Build a modal from `div`. Use `Dialog`, it keeps focus and locks scroll.
+- Open a dialog without a title. Add `DialogTitle` for the accessible name.
+- Close only from the cross icon. `DialogClose` and Escape work together.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-dialog--default">Dialog</StoryLink>.

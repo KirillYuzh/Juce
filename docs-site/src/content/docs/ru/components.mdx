@@ -9,6 +9,35 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 Пропсы, состояния и код смотрите в Storybook. Фокус и клавиатура в [гайде по доступности](/ru/guides/accessibility/).
 
+## Тексты интерфейса
+
+Доступные имена и статусы компонент берёт из `defaultLabels`. Приложение переопределяет их одним провайдером:
+
+```tsx
+import { LabelsProvider } from 'juce-ui';
+
+<LabelsProvider labels={{ pendingAnswer: 'Thinking…', sendMessage: 'Send' }}>
+  <App />
+</LabelsProvider>;
+```
+
+Проп компонента выигрывает у словаря: `label`, `aria-label`, `placeholder`.
+
+## Страницы компонентов
+
+- [Кнопка](/ru/components/button/)
+- [Карточка](/ru/components/card/)
+- [Поле ввода](/ru/components/input/)
+- [Выбор из списка](/ru/components/select/)
+- [Таблица](/ru/components/table/)
+- [Табы и аккордеон](/ru/components/tabs/)
+- [Диалог](/ru/components/dialog/)
+- [Боковая панель](/ru/components/sidebar/)
+- [Уведомления](/ru/components/toast/)
+- [Индикаторы](/ru/components/badge/)
+- [Диалог с ассистентом](/ru/components/chat/)
+- [Ввод запроса](/ru/components/prompt-input/)
+
 ## UI-примитивы
 
 - Действия: `Button`, `IconButton`, `TextLink`.

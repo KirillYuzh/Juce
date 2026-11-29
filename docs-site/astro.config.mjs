@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { fileURLToPath } from 'node:url';
 import remarkBaseLinks from './remark-base-links.mjs';
+import { componentDocs } from './src/data/components.ts';
 
 const kit = fileURLToPath(new URL('../src', import.meta.url));
 const docs = fileURLToPath(new URL('./src', import.meta.url));
@@ -33,6 +34,7 @@ export default defineConfig({
       customCss: ['./src/styles/docs.css'],
       components: {
         Hero: './src/components/Hero.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
       },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/KirillYuzh/Juce' }],
       sidebar: [
@@ -49,7 +51,14 @@ export default defineConfig({
         {
           label: 'Компоненты',
           translations: { en: 'Components' },
-          items: ['components'],
+          items: [
+            'components',
+            ...componentDocs.map((doc) => ({
+              label: doc.title.ru,
+              link: `components/${doc.slug}`,
+              translations: { en: doc.title.en },
+            })),
+          ],
         },
         {
           label: 'Практика',

@@ -1,0 +1,52 @@
+---
+title: Card
+description: Surface with a header, content and a footer.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A card groups related content on its own surface.
+
+## When to use
+
+For a record, product or summary in a list and grid. `Grid` handles the grid layout, the card only holds zones.
+
+## Import
+
+```tsx
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Release 0.6</CardTitle>
+    <CardDescription>Changes from the past week.</CardDescription>
+  </CardHeader>
+  <CardFooter>Updated today</CardFooter>
+</Card>
+```
+
+## States
+
+- `tone` sets the surface: `surface`, `secondary`, `inverse`; `density` changes spacing: `m` or `l`.
+- `CardBody` and `CardContent` hold content, `CardAction` holds an action.
+- `CardMedia` with `position` puts media on top, at the bottom or on the side.
+- `interactive` with `href` enables the link state and focus.
+
+## Accessibility
+
+- `Card as="article"` gives a semantic container, `CardTitle` renders an `h3` by default.
+- With `href` the card becomes a link and takes keyboard focus.
+
+## Bad practices
+
+- Add `ProductCard` or `PromoCard`. Use `Card` and its parts.
+- Give the card a `span` or `columns` prop. `Grid` and `Stack` handle layout.
+- Put a click on a card without `href`. For an action, use `Button`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-card--default">Card</StoryLink>.

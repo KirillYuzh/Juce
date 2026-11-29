@@ -1,0 +1,52 @@
+---
+title: Карточка
+description: Поверхность с заголовком, содержимым и подвалом.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Карточка группирует связанный контент на отдельной поверхности.
+
+## Когда брать
+
+Для записи, товара или сводки в списке и сетке. Раскладку сетки задаёт `Grid`, карточка держит только зоны.
+
+## Импорт
+
+```tsx
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Релиз 0.6</CardTitle>
+    <CardDescription>Сводка изменений за неделю.</CardDescription>
+  </CardHeader>
+  <CardFooter>Обновлено сегодня</CardFooter>
+</Card>
+```
+
+## Состояния
+
+- `tone` задаёт поверхность: `surface`, `secondary`, `inverse`, `density` меняет отступы: `m` или `l`.
+- `CardBody` и `CardContent` держат контент, `CardAction` даёт место под действие.
+- `CardMedia` с `position` ставит медиа сверху, снизу или сбоку.
+- `interactive` с `href` включает состояние ссылки и фокус.
+
+## Доступность
+
+- `Card as="article"` даёт семантический контейнер, `CardTitle` рендерит заголовок `h3` по умолчанию.
+- С `href` карточка становится ссылкой и получает фокус с клавиатуры.
+
+## Плохие практики
+
+- Заводить `ProductCard` или `PromoCard`. Берите `Card` и её части.
+- Задавать `span` или `columns`. Раскладку делает `Grid` и `Stack`.
+- Вешать клик на карточку без `href`. Для действия берите `Button`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-card--default">Карточка</StoryLink>.

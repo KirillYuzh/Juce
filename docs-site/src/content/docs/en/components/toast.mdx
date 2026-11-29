@@ -1,0 +1,53 @@
+---
+title: Toasts
+description: Short pop-up messages about the result of an action.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`ToastProvider` shows short messages, `useToast` fires them.
+
+## When to use
+
+For confirming the result of an action. For an important decision use `Dialog` or `AlertDialog`.
+
+## Import
+
+```tsx
+import { Button, ToastProvider, useToast } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+function SaveButton() {
+  const { toast } = useToast();
+  return (
+    <Button onClick={() => toast({ title: 'Draft saved' })}>Save</Button>
+  );
+}
+```
+
+## States
+
+- `tone` sets the look: `neutral`, `success`, `error`, `warning`.
+- `duration` sets the lifetime, 5000 ms by default.
+- `action` adds a button to the toast.
+- `position` on the provider: `top-right`, `bottom-right`, `bottom-center`.
+- `ToastProvider` wraps the app once, `useToast` works inside.
+
+## Accessibility
+
+- A toast gets `role="status"`, an error gets `role="alert"`.
+- Hover and focus pause the timer.
+- The close button has a text label.
+
+## Bad practices
+
+- Call `useToast` outside `ToastProvider`. The hook throws.
+- Use a toast for a choice. Use `AlertDialog` for a decision.
+- Give every message an endless `duration`. Keep the time short.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-toast--toasts">Toasts</StoryLink>.

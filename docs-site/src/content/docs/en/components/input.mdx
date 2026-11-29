@@ -1,0 +1,47 @@
+---
+title: Input
+description: Single-line field and multiline text with a label and error.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+An input takes text with a label, hint and error message.
+
+## When to use
+
+For short text use `Input`, for long text `Textarea`. Choosing from a list is `Select`.
+
+## Import
+
+```tsx
+import { Input, Textarea } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Input placeholder="Email" type="email" required />
+<Textarea label="Comment" placeholder="What have you tried?" rows={3} />
+```
+
+## States
+
+- `placeholder` works as a floating label, `label` puts a static caption on top.
+- `error` paints the field and prints a message with `role="alert"`.
+- `hint` adds a note under the field.
+- `size` takes `l`, `m`, `s`, `required` adds an asterisk.
+
+## Accessibility
+
+- The accessible name comes from `label`, then `aria-label`, then `placeholder`.
+- Error and hint are linked through `aria-describedby`, an invalid field gets `aria-invalid`.
+
+## Bad practices
+
+- Leave `label` empty and rely on the placeholder. Use `aria-label` for a short caption.
+- Paint a field with a literal colour. Colour comes from `--tb-*` roles.
+- Show an error with colour alone. Pass the text to `error`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-forms--inputs">Fields</StoryLink>, <StoryLink id="primitives-forms--with-labels">Labels</StoryLink>.
