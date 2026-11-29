@@ -75,19 +75,20 @@
 - Основные типы: собственных публичных типов нет, страницы собирают `blocks`/`ui`/`ai`/`data`.
 - Тесты: `AssistantPage.test.tsx`.
 
-## `patterns/layout` — композиция примитивов
+## `prebuilt/layout` — композиция примитивов
 
 - Назначение: показать сочетания примитивов (сетки, формы, кнопки) без своих компонентов.
-- Каталог: `src/patterns/layout/`.
-- Файлы: `Layout.stories.tsx` (одна сторис-страница, `Patterns/Layout`).
+- Каталог: `src/components/prebuilt/Layout.stories.tsx`.
+- Файлы: `Layout.stories.tsx` (одна сторис-страница, `Prebuilt/Layout`).
 - Точки входа: только Storybook. В `src/index.ts` не входит.
-- Правило: в `Patterns` только композиция импортированных компонентов, своих обёрток нет (`AGENTS.md`).
+- Правило: в `Prebuilt/Layout` только композиция импортированных компонентов, своих обёрток нет (`AGENTS.md`).
 - Тесты: отдельных нет — это витрина.
 
 ## `patterns/using-other-libs` — вендорные библиотеки без обёрток
 
 - Назначение: показать сторонние библиотеки (react-bits, AntV X6, JointJS, React Flow) поверх компонентов кита.
 - Каталог: `src/patterns/using-other-libs/`.
+- Storybook: `Prebuilt/Using other libs`.
 - Подкаталоги:
   - `antv/` — `Antv.stories.tsx` (X6);
   - `jointjs/` — `JointJs.stories.tsx`;

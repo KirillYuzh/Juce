@@ -1,13 +1,13 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../components/ui/Button';
-import { Input, Select, Textarea, Checkbox, Radio, Switch } from '../../components/ui/Fields';
-import { Chip, Badge, Avatar, Divider } from '../../components/ui/Display';
-import { Callout } from '../../components/ui/Typography';
-import { Icon } from '../../components/ui/Icon';
+import { Button } from '../ui/Button';
+import { Input, Select, Textarea, Checkbox, Radio, Switch } from '../ui/Fields';
+import { Chip, Badge, Avatar, Divider } from '../ui/Display';
+import { Callout } from '../ui/Typography';
+import { Icon } from '../ui/Icon';
 
 const meta: Meta = {
-  title: 'Patterns/Layout',
+  title: 'Prebuilt/Layout',
   parameters: {
     docs: {
       description: {
@@ -26,7 +26,7 @@ type Story = StoryObj;
 const doc = (...blocks: string[]) => blocks.join('\n\n');
 
 const DOC_META = `const meta: Meta = {
-  title: 'Patterns/Layout',
+  title: 'Prebuilt/Layout',
 };
 
 export default meta;
@@ -98,9 +98,9 @@ const formatOptions = [
 const FORM_SOURCE = doc(
   `import { type CSSProperties, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../components/ui/Button';
-import { Input, Select, Textarea, Checkbox, Radio } from '../../components/ui/Fields';
-import { Divider } from '../../components/ui/Display';`,
+import { Button } from '../ui/Button';
+import { Input, Select, Textarea, Checkbox, Radio } from '../ui/Fields';
+import { Divider } from '../ui/Display';`,
   DOC_META,
   DOC_STYLES.card,
   DOC_STYLES.stack,
@@ -235,8 +235,8 @@ const settings = [
 const SETTINGS_SOURCE = doc(
   `import { type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Divider } from '../../components/ui/Display';
-import { Switch } from '../../components/ui/Fields';`,
+import { Divider } from '../ui/Display';
+import { Switch } from '../ui/Fields';`,
   DOC_META,
   DOC_STYLES.card,
   DOC_STYLES.row,
@@ -390,10 +390,10 @@ function SearchFiltersDemo() {
 const SEARCH_FILTERS_SOURCE = doc(
   `import { useState, type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../components/ui/Button';
-import { Chip } from '../../components/ui/Display';
-import { Input } from '../../components/ui/Fields';
-import { Icon } from '../../components/ui/Icon';`,
+import { Button } from '../ui/Button';
+import { Chip } from '../ui/Display';
+import { Input } from '../ui/Fields';
+import { Icon } from '../ui/Icon';`,
   DOC_META,
   DOC_STYLES.card,
   DOC_STYLES.row,
@@ -473,8 +473,8 @@ export const SearchFilters: Story = {
 const EMPTY_STATE_SOURCE = doc(
   `import { type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../components/ui/Button';
-import { Icon } from '../../components/ui/Icon';`,
+import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';`,
   DOC_META,
   DOC_STYLES.card,
   DOC_STYLES.row,
@@ -583,8 +583,8 @@ const entities = [
 const ENTITY_ROW_SOURCE = doc(
   `import { type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../components/ui/Button';
-import { Avatar, Badge, Divider } from '../../components/ui/Display';`,
+import { Button } from '../ui/Button';
+import { Avatar, Badge, Divider } from '../ui/Display';`,
   DOC_META,
   DOC_STYLES.card,
   DOC_STYLES.row,
@@ -722,8 +722,8 @@ function NotificationDemo() {
 const NOTIFICATION_SOURCE = doc(
   `import { useState, type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../components/ui/Button';
-import { Callout } from '../../components/ui/Typography';`,
+import { Button } from '../ui/Button';
+import { Callout } from '../ui/Typography';`,
   DOC_META,
   DOC_STYLES.row,
   `function NotificationDemo() {

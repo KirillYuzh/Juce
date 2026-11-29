@@ -10,7 +10,7 @@ import TechText from './TextAnimations/TechText/TechText';
 import styles from './ReactBitsAnimations.module.css';
 
 const meta: Meta = {
-  title: 'Patterns/Using other libs/react-bits/Text and motion',
+  title: 'Prebuilt/Using other libs/react-bits/Text and motion',
   parameters: {
     docs: {
       description: {

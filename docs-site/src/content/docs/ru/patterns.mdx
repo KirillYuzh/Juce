@@ -11,23 +11,23 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 У раздела два смысла, третий не появляется:
 
-- `Patterns/Layout` — готовые компоновки из компонентов кита;
-- `Patterns/Using other libs` — сторонние библиотеки, вызванные напрямую.
+- `Prebuilt/Layout` — готовые компоновки из компонентов кита;
+- `Prebuilt/Using other libs` — сторонние библиотеки, вызванные напрямую.
 
 Отдельный показ одного компонента живёт в его истории, а не в паттернах. Паттерн не заменяет компонент: он показывает сочетание.
 
 ## Layout
 
-`Patterns/Layout` собирает экраны из примитивов: полей, кнопок, карточек, таблиц и навигации. Здесь видно, как элементы ведут себя вместе, — это и есть причина существования паттернов.
+`Prebuilt/Layout` собирает экраны из примитивов: полей, кнопок, карточек, таблиц и навигации. Здесь видно, как элементы ведут себя вместе, — это и есть причина существования паттернов.
 
 - **Форма** — сетка полей с подписями, обязательными полями и действиями. Показывает контракт `placeholder`/`label` в контексте.
 - **Настройки** — секции с переключателями, выборами и сохранением; проверка плотности и ритма.
 - **Фильтры поиска** — панель условий рядом с результатами.
 - **Пустое состояние** — иконка, заголовок, текст и действия «Сбросить фильтры»/«Новая задача» там, где данных нет.
 
-<StoryLink id="patterns-layout--form">Форма</StoryLink> ·
-<StoryLink id="patterns-layout--settings">Настройки</StoryLink> ·
-<StoryLink id="patterns-layout--empty-state">Пустое состояние</StoryLink>
+<StoryLink id="prebuilt-layout--form">Форма</StoryLink> ·
+<StoryLink id="prebuilt-layout--settings">Настройки</StoryLink> ·
+<StoryLink id="prebuilt-layout--empty-state">Пустое состояние</StoryLink>
 
 ## Сторонние библиотеки
 
@@ -42,23 +42,23 @@ import StoryLink from '@docs/components/StoryLink.astro';
 - `AeroShards` рисует через WebGPU (`vgpu`, devDependency). Там, где WebGPU нет, `onError` убирает фон, и сцену держит подложка `--tb-bg`.
 - Компоненты react-bits применяются к нашим компонентам, а не заменяют их: `PixelCard` стоит в `media` у `DetailCard`, `ProfileCard` — поверх нашей карточки, `SwipeRow` — с нашим контентом.
 
-<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--gallery">
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">
   Галерея фонов
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--side-rays-background">
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">
   SideRays
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-cards--profile-card-over-card">
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">
   ProfileCard
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-text-and-motion--specular-button-component">
+<StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">
   SpecularButton
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-text-and-motion--target-cursor-animation">
+<StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">
   TargetCursor
 </StoryLink>
 
@@ -70,9 +70,9 @@ AntV X6, JointJS и React Flow подключены примерами в `src/p
 - Тема контейнера задаётся через `data-theme`; при её смене граф пересоздаётся с новыми значениями.
 - Литеральный цвет в атрибутах графа — та же ошибка, что литерал в CSS: он не переживёт смену темы.
 
-<StoryLink id="patterns-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink> ·
-<StoryLink id="patterns-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink> ·
-<StoryLink id="patterns-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>
+<StoryLink id="prebuilt-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink> ·
+<StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink> ·
+<StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>
 
 ## Лицензии
 

@@ -18,7 +18,7 @@ import StoryLink from '@docs/components/StoryLink.astro';
 - **Навигация и слои:** `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
 - **Содержимое:** `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, списки типографики, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer`; модули `date-picker` (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
 
-Берите примитив, когда собираете собственный экран и нужен предсказуемый элемент с токенами, темой и клавиатурой. В примитивах нет сборки экрана: компоновка живёт в `Patterns`, готовые карточки — в `Prebuilt`. Нет и второй реализации того же назначения: второго `Button` или отдельного компонента на каждый вид карточки не бывает.
+Берите примитив, когда собираете собственный экран и нужен предсказуемый элемент с токенами, темой и клавиатурой. В примитивах нет сборки экрана: компоновка живёт в `Prebuilt/Layout`, готовые карточки — в корне `Prebuilt`. Нет и второй реализации того же назначения: второго `Button` или отдельного компонента на каждый вид карточки не бывает.
 
 <StoryLink id="primitives-buttons--all-variants">Кнопки</StoryLink> ·
 <StoryLink id="primitives-forms--inputs">Поля</StoryLink> ·
@@ -63,10 +63,10 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 ## Паттерны
 
-`src/patterns` — примеры композиции, а не публичный API: они не уезжают в пакет. `Patterns/Layout` собирает экраны из примитивов, `Patterns/Using other libs` показывает сторонние библиотеки напрямую. Подробности и правила — на странице [Паттерны](/ru/patterns/).
+`src/patterns` — примеры композиции, а не публичный API: они не уезжают в пакет. `Prebuilt/Layout` собирает экраны из примитивов, `Prebuilt/Using other libs` показывает сторонние библиотеки напрямую. Подробности и правила — на странице [Паттерны](/ru/patterns/).
 
-<StoryLink id="patterns-layout--form">Форма</StoryLink> ·
-<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--gallery">
+<StoryLink id="prebuilt-layout--form">Форма</StoryLink> ·
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">
   Фоны react-bits
 </StoryLink>
 
@@ -81,7 +81,7 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 - Карточка одна — `Card` и её части. Готовые композиции — `DetailCard` и `MediaPanel` в `Prebuilt`; отдельных `ProductCard`, `PromoCard`, `TextCard` не заводим.
 - Раскладку задаёт сетка (`Grid`, `Stack`), а не карточка: пропсов `span`/`columns` у `Card` нет.
-- Сочетания примитивов живут только в `Patterns`. Если пример показывает готовый компонент из `prebuilt`, это уже не паттерн.
+- Сочетания примитивов живут только в `Prebuilt/Layout`. Если пример показывает готовый компонент из `prebuilt`, это уже не паттерн.
 - Сторонние библиотеки не оборачиваются в компоненты кита: пример вызывает библиотеку напрямую и передаёт значения `--tb-*` на месте.
 - Новый компонент собирается из существующих примитивов и токенов. Параллельная реализация того же примитива — нарушение контракта.
 

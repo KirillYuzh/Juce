@@ -11,23 +11,23 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 The section has two meanings, never a third:
 
-- `Patterns/Layout` — ready compositions from kit components;
-- `Patterns/Using other libs` — third-party libraries called directly.
+- `Prebuilt/Layout` — ready compositions from kit components;
+- `Prebuilt/Using other libs` — third-party libraries called directly.
 
 Showing a single component on its own belongs in that component's story, not in patterns. A pattern does not replace a component: it shows a combination.
 
 ## Layout
 
-`Patterns/Layout` assembles screens from primitives: fields, buttons, cards, tables and navigation. It shows how elements behave together — that is the reason patterns exist.
+`Prebuilt/Layout` assembles screens from primitives: fields, buttons, cards, tables and navigation. It shows how elements behave together — that is the reason patterns exist.
 
 - **Form** — a grid of labelled fields with required inputs and actions. It shows the `placeholder`/`label` contract in context.
 - **Settings** — sections with switches, choices and saving; a check of density and rhythm.
 - **Search filters** — a condition panel next to results.
 - **Empty state** — an icon, a title, text and “Reset filters”/“New task” actions where there is no data.
 
-<StoryLink id="patterns-layout--form">Form</StoryLink> ·
-<StoryLink id="patterns-layout--settings">Settings</StoryLink> ·
-<StoryLink id="patterns-layout--empty-state">Empty state</StoryLink>
+<StoryLink id="prebuilt-layout--form">Form</StoryLink> ·
+<StoryLink id="prebuilt-layout--settings">Settings</StoryLink> ·
+<StoryLink id="prebuilt-layout--empty-state">Empty state</StoryLink>
 
 ## Third-party libraries
 
@@ -42,23 +42,23 @@ Backgrounds (`HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topogr
 - `AeroShards` renders through WebGPU (`vgpu`, a devDependency). Where WebGPU is unavailable, `onError` removes the background and the `--tb-bg` underlay holds the scene.
 - react-bits components are applied to our components rather than replacing them: `PixelCard` sits in `DetailCard` media, `ProfileCard` over our card, `SwipeRow` with our content.
 
-<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--gallery">
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">
   Background gallery
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--side-rays-background">
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">
   SideRays
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-cards--profile-card-over-card">
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">
   ProfileCard
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-text-and-motion--specular-button-component">
+<StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">
   SpecularButton
 </StoryLink>
 ·
-<StoryLink id="patterns-using-other-libs-react-bits-text-and-motion--target-cursor-animation">
+<StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">
   TargetCursor
 </StoryLink>
 
@@ -70,9 +70,9 @@ AntV X6, JointJS and React Flow are wired up as examples in `src/patterns/using-
 - The container theme is set through `data-theme`; when it changes, the graph is recreated with the new values.
 - A literal colour in graph attributes is the same mistake as a literal in CSS: it will not survive a theme change.
 
-<StoryLink id="patterns-using-other-libs-antv--flowchart">X6 flowchart</StoryLink> ·
-<StoryLink id="patterns-using-other-libs-jointjs--org-chart">JointJS org chart</StoryLink> ·
-<StoryLink id="patterns-using-other-libs-reactflow--architecture">
+<StoryLink id="prebuilt-using-other-libs-antv--flowchart">X6 flowchart</StoryLink> ·
+<StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">JointJS org chart</StoryLink> ·
+<StoryLink id="prebuilt-using-other-libs-reactflow--architecture">
   React Flow architecture
 </StoryLink>
 

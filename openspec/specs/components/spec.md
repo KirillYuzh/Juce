@@ -53,19 +53,24 @@ The system SHALL keep columns, spans and order in the layout primitives, and SHA
 - **WHEN** секция показывает массив карточек из данных
 - **THEN** секция раскладывает их сеткой и передаёт данные в Card, а не заводит компонент на каждый элемент
 
-### Requirement: Два смысла раздела Patterns
+### Requirement: Раздел Prebuilt и три его смысла
 
-The system SHALL expose exactly two Pattern sections: `Patterns/Layout` for ready screen compositions from kit components, and `Patterns/Using other libs` for direct third-party usage.
+The system SHALL expose all ready-made and example stories in a single `Prebuilt` Storybook section with exactly three groups: `Prebuilt` root for ready compositions from the public API (`Detail card`, `Media panel`, `Service card`), `Prebuilt/Layout` for screens assembled in place from primitives, and `Prebuilt/Using other libs` for direct third-party usage. A separate `Patterns` Storybook section SHALL NOT exist.
+
+#### Scenario: Готовая композиция из API
+
+- **WHEN** пользователю нужен `Detail card`, `Media panel` или `Service card`
+- **THEN** он находит их в корне раздела `Prebuilt`, а не в `Primitives`
 
 #### Scenario: Готовая компоновка
 
 - **WHEN** пример собирает страницу, дашборд или чат-лейаут из наших компонентов
-- **THEN** он лежит в `Patterns/Layout`
+- **THEN** он лежит в `Prebuilt/Layout`
 
 #### Scenario: Сторонняя библиотека напрямую
 
 - **WHEN** пример показывает стороннюю библиотеку
-- **THEN** он импортирует её напрямую и передаёт наши значения, например `color="var(--tb-primary)"`
+- **THEN** он лежит в `Prebuilt/Using other libs`, импортирует её напрямую и передаёт наши значения, например `color="var(--tb-primary)"`
 
 #### Scenario: Подгонка под кит
 
@@ -77,24 +82,15 @@ The system SHALL expose exactly two Pattern sections: `Patterns/Layout` for read
 - **WHEN** для чужой библиотеки появляется компонент-обёртка или адаптер
 - **THEN** это нарушение контракта: пример настраивает библиотеку пропсами и ролями на месте
 
-#### Scenario: Третий раздел
+#### Scenario: Четвёртый смысл
 
-- **WHEN** в `Patterns` появляется раздел, который не компоновка и не совместное использование
-- **THEN** это нарушение контракта: у `Patterns` два смысла, а отдельный показ одного компонента живёт в его истории
+- **WHEN** в `Prebuilt` появляется раздел, который не готовое API, не компоновка и не совместное использование
+- **THEN** это нарушение контракта: у раздела три смысла, а отдельный показ одного компонента живёт в его истории
 
-### Requirement: Готовые композиции в разделе Prebuilt
+#### Scenario: Возврат отдельного раздела
 
-The system SHALL expose ready-to-use compositions from the public API in a separate `Prebuilt` Storybook section, and SHALL keep `Patterns` for compositions built in place from primitives.
-
-#### Scenario: Готовая карточка
-
-- **WHEN** пользователю нужен `Detail card` или `Media panel`
-- **THEN** он находит их в разделе `Prebuilt`, а не в `Primitives` и не в `Patterns`
-
-#### Scenario: Пример вместо готового API
-
-- **WHEN** в `Patterns` показывают готовый компонент из `components/prebuilt`
-- **THEN** это нарушение контракта: `Prebuilt` — готовое API, `Patterns` — композиция на месте
+- **WHEN** рядом с `Prebuilt` появляется отдельный раздел `Patterns`
+- **THEN** это нарушение контракта: компоновка и сторонние библиотеки живут внутри `Prebuilt`
 
 ### Requirement: Единственный способ создать компонент
 
@@ -142,7 +138,7 @@ The system SHALL show every component in Storybook exactly once, with one story 
 #### Scenario: Вторая история
 
 - **WHEN** на один публичный компонент добавляют вторую историю
-- **THEN** это нарушение контракта: отдельная история допустима только для другого публичного компонента или для примера в `Patterns`
+- **THEN** это нарушение контракта: отдельная история допустима только для другого публичного компонента или для примера в `Prebuilt`
 
 ### Requirement: Наследование вместо дублирования стилей
 

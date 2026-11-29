@@ -18,7 +18,7 @@ The base layer. One implementation per purpose, variation through props, composi
 - **Navigation and layers:** `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
 - **Content:** `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, typography lists, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer`; the `date-picker` module (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
 
-Take a primitive when you build your own screen and need a predictable element with tokens, theme and keyboard support. Primitives do not assemble screens: compositions live in `Patterns`, ready-made cards in `Prebuilt`. There is no second implementation of the same purpose either: a second `Button` or a separate component per card look never appears.
+Take a primitive when you build your own screen and need a predictable element with tokens, theme and keyboard support. Primitives do not assemble screens: compositions live in `Prebuilt/Layout`, ready-made cards in the root of `Prebuilt`. There is no second implementation of the same purpose either: a second `Button` or a separate component per card look never appears.
 
 <StoryLink id="primitives-buttons--all-variants">Buttons</StoryLink> ·
 <StoryLink id="primitives-forms--inputs">Fields</StoryLink> ·
@@ -63,10 +63,10 @@ New card components for a specific product are not created: a new look is expres
 
 ## Patterns
 
-`src/patterns` holds composition examples, not public API: they never ship in the package. `Patterns/Layout` assembles screens from primitives, `Patterns/Using other libs` shows third-party libraries called directly. Details and rules are on the [Patterns](/en/patterns/) page.
+`src/patterns` holds composition examples, not public API: they never ship in the package. `Prebuilt/Layout` assembles screens from primitives, `Prebuilt/Using other libs` shows third-party libraries called directly. Details and rules are on the [Patterns](/en/patterns/) page.
 
-<StoryLink id="patterns-layout--form">Form</StoryLink> ·
-<StoryLink id="patterns-using-other-libs-react-bits-cards-backgrounds--gallery">
+<StoryLink id="prebuilt-layout--form">Form</StoryLink> ·
+<StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">
   react-bits backgrounds
 </StoryLink>
 
@@ -81,7 +81,7 @@ New card components for a specific product are not created: a new look is expres
 
 - There is one card — `Card` and its parts. Ready compositions are `DetailCard` and `MediaPanel` in `Prebuilt`; separate `ProductCard`, `PromoCard`, `TextCard` do not exist.
 - Layout belongs to the grid (`Grid`, `Stack`), not the card: `Card` has no `span`/`columns` props.
-- Primitive combinations live only in `Patterns`. If an example shows a ready component from `prebuilt`, it is not a pattern.
+- Primitive combinations live only in `Prebuilt/Layout`. If an example shows a ready component from `prebuilt`, it is not a pattern.
 - Third-party libraries are never wrapped in kit components: an example calls the library directly and passes `--tb-*` values on the spot.
 - A new component is assembled from existing primitives and tokens. A parallel implementation of the same primitive breaks the contract.
 

@@ -55,7 +55,6 @@ const preview: Preview = {
           'Foundations',
           'Primitives',
           'Prebuilt',
-          'Patterns',
           'Utilities',
           'Chat',
           'Blocks',
