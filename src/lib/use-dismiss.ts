@@ -1,8 +1,10 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
+export type DismissReason = 'escape' | 'outside';
+
 export interface DismissOptions {
   open: boolean;
-  onDismiss: () => void;
+  onDismiss: (reason: DismissReason) => void;
   ref: RefObject<HTMLElement | null>;
   outside?: boolean;
   escape?: boolean;
@@ -24,11 +26,11 @@ export function useDismiss({
     const handlePointerDown = (event: PointerEvent) => {
       const root = ref.current;
       if (root && event.target instanceof Node && !root.contains(event.target)) {
-        dismissRef.current();
+        dismissRef.current('outside');
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dismissRef.current();
+      if (event.key === 'Escape') dismissRef.current('escape');
     };
 
     if (outside) document.addEventListener('pointerdown', handlePointerDown);

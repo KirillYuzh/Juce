@@ -288,6 +288,7 @@ export const RepositoryPage: Story = {
         <Stack gap="6">
           <Tabs
             variant="underline"
+            defaultValue="code"
             label="Разделы репозитория"
             items={[
               { id: 'code', label: 'Код' },
@@ -511,6 +512,7 @@ export const IssuesPage: Story = {
           </Stack>
           <Tabs
             variant="underline"
+            defaultValue="open"
             label="Состояние задач"
             items={[
               {

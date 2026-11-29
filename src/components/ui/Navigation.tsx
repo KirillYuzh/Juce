@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import styles from './Navigation.module.css';
 import { Icon } from './Icon';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './Collapsible';
@@ -35,24 +35,17 @@ export function Tabs({
   label = 'Разделы',
 }: TabsProps) {
   const baseId = useDomId();
-  const [active, setActive] = useControllableState({
+  const [active, setActive] = useControllableState<string | undefined>({
     value,
-    defaultValue: defaultValue ?? items[0]?.id ?? '',
-    onChange,
+    defaultValue,
+    onChange: (next) => {
+      if (next !== undefined) onChange?.(next);
+    },
   });
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  useEffect(() => {
-    if (value !== undefined) return;
-    if (!items.length) return;
-    if (!items.some((item) => item.id === active)) {
-      const first = items[0];
-      if (first) setActive(first.id);
-    }
-  }, [items, value, active, setActive]);
-
-  const activeIndex = items.findIndex((item) => item.id === active);
-  const currentIndex = activeIndex >= 0 ? activeIndex : items.length ? 0 : -1;
+  const currentIndex = items.findIndex((item) => item.id === active);
+  const focusIndex = currentIndex >= 0 ? currentIndex : items.length ? 0 : -1;
   const hasPanels = items.some((item) => item.content !== undefined);
   const tabId = (index: number) => `${baseId}-tab-${index}`;
   const panelId = (index: number) => `${baseId}-panel-${index}`;
@@ -91,7 +84,7 @@ export function Tabs({
               role="tab"
               aria-selected={selected}
               aria-controls={hasPanels ? panelId(index) : undefined}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={index === focusIndex ? 0 : -1}
               className={cx(styles.tab, selected && styles.tabActive)}
               onClick={() => setActive(item.id)}
               onKeyDown={onTabKeyDown}

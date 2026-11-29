@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Accordion, Tabs } from './Navigation';
 
@@ -16,7 +16,7 @@ describe('Tabs', () => {
   });
 
   it('переключает табы стрелками и синхронизирует панель', () => {
-    render(<Tabs items={items} label="Разделы" />);
+    render(<Tabs items={items} defaultValue="java" label="Разделы" />);
     const [first, second, third] = screen.getAllByRole('tab');
 
     expect(first.getAttribute('tabindex')).toBe('0');
@@ -41,7 +41,7 @@ describe('Tabs', () => {
   });
 
   it('переводит фокус с последнего таба на первый', () => {
-    render(<Tabs items={items} label="Разделы" />);
+    render(<Tabs items={items} defaultValue="java" label="Разделы" />);
     const [first, second, third] = screen.getAllByRole('tab');
 
     fireEvent.keyDown(first, { key: 'ArrowRight' });
@@ -52,6 +52,40 @@ describe('Tabs', () => {
     fireEvent.keyDown(third, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(first);
     expect(first.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('не выбирает вкладку, если controlled value отсутствует в items', () => {
+    const onChange = vi.fn();
+    render(<Tabs items={items} value="ghost" onChange={onChange} label="Разделы" />);
+
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true);
+    expect(screen.queryByRole('tabpanel')).toBeNull();
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toHaveLength(1);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('выбирает первый таб стрелкой, когда активного таба нет', () => {
+    render(<Tabs items={items} defaultValue="ghost" label="Разделы" />);
+    const [first] = screen.getAllByRole('tab');
+
+    expect(first.getAttribute('aria-selected')).toBe('false');
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+
+    expect(first.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Первый раздел');
+  });
+
+  it('выбирает последний таб стрелкой назад, когда активного таба нет', () => {
+    render(<Tabs items={items} defaultValue="ghost" label="Разделы" />);
+    const [first, , third] = screen.getAllByRole('tab');
+
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowLeft' });
+
+    expect(third.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Третий раздел');
   });
 });
 

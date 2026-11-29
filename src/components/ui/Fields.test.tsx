@@ -294,15 +294,55 @@ describe('Select', () => {
     expect(screen.getByRole('button', { name: 'Язык' }).textContent).toContain('Go');
   });
 
-  it('переводит в пустое состояние значение, которого больше нет в опциях', () => {
-    const { rerender } = render(<Select label="Язык" options={options} defaultValue="go" />);
+  it('сохраняет выбранное значение, когда опции приходят позже', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Select label="Язык" options={[options[0]]} defaultValue="go" onChange={onChange} />
+    );
+
+    rerender(<Select label="Язык" options={options} defaultValue="go" onChange={onChange} />);
+
+    expect(screen.getByRole('button', { name: 'Язык' }).textContent).toContain('Go');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('не стирает выбор пользователя при обновлении опций', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Select label="Язык" options={options} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Язык' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Go' }));
+    expect(onChange).toHaveBeenLastCalledWith('go');
+
+    rerender(<Select label="Язык" options={[options[0]]} onChange={onChange} />);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('не пишет в родителя, если controlled value отсутствует в опциях', () => {
+    const onChange = vi.fn();
+    render(<Select label="Язык" options={options} value="rust" onChange={onChange} />);
+
+    expect(screen.getByRole('button', { name: 'Язык' }).textContent).toContain('Выберите');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('не выбирает значение, которого нет в опциях, и возвращает его с опциями', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Select label="Язык" options={options} defaultValue="go" onChange={onChange} />
+    );
     expect(screen.getByRole('button', { name: 'Язык' }).textContent).toContain('Go');
 
-    rerender(<Select label="Язык" options={[options[0]]} defaultValue="go" />);
+    rerender(<Select label="Язык" options={[options[0]]} defaultValue="go" onChange={onChange} />);
     const trigger = screen.getByRole('button', { name: 'Язык' });
 
     expect(trigger.textContent).toContain('Выберите');
     expect(trigger.textContent).not.toContain('Java');
+    expect(onChange).not.toHaveBeenCalled();
+
+    rerender(<Select label="Язык" options={options} defaultValue="go" onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Язык' }).textContent).toContain('Go');
   });
 
   it('закрывает список по Escape с триггера и возвращает фокус триггеру', () => {

@@ -13,7 +13,8 @@ import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 import { radiusStyle, type RadiusValue } from '../../lib/radius';
 import { useControllableState } from '../../lib/use-controllable-state';
-import { useDismiss } from '../../lib/use-dismiss';
+import { useDismiss, type DismissReason } from '../../lib/use-dismiss';
+import { useRovingFocus } from '../../lib/use-roving-focus';
 
 interface FieldShellProps {
   label?: string;
@@ -321,10 +322,12 @@ export function Select({
   const triggerId = id ?? generated;
   const listId = `${triggerId}-listbox`;
 
-  const [current, setCurrent] = useControllableState({
+  const [current, setCurrent] = useControllableState<string | undefined>({
     value,
-    defaultValue: defaultValue ?? '',
-    onChange,
+    defaultValue,
+    onChange: (next) => {
+      if (next !== undefined) onChange?.(next);
+    },
   });
   const selectedIndex = options.findIndex((option) => option.value === current);
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
@@ -350,20 +353,12 @@ export function Select({
     setOpen(false);
   };
 
-  const dismissWithFocus = useCallback(() => {
-    restoreFocus.current = true;
+  const dismiss = useCallback((reason: DismissReason) => {
+    restoreFocus.current = reason === 'escape';
     setOpen(false);
   }, []);
 
-  const dismissKeepingFocus = useCallback(() => setOpen(false), []);
-
-  useDismiss({ open, onDismiss: dismissWithFocus, ref: wrapperRef, outside: false });
-  useDismiss({ open, onDismiss: dismissKeepingFocus, ref: wrapperRef, escape: false });
-
-  useEffect(() => {
-    if (value !== undefined || current === '') return;
-    if (!options.some((option) => option.value === current)) setCurrent('');
-  }, [options, value, current, setCurrent]);
+  useDismiss({ open, onDismiss: dismiss, ref: wrapperRef });
 
   useEffect(() => {
     if (!options.length) setOpen(false);
@@ -384,34 +379,24 @@ export function Select({
     document.getElementById(`${triggerId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
   }, [open, activeIndex, triggerId]);
 
+  const moveActive = useRovingFocus({
+    count: options.length,
+    index: activeIndex,
+    orientation: 'vertical',
+    onMove: setActiveIndex,
+  });
+
   const onListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
-    if (!options.length) return;
-    switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        setActiveIndex((index) => (index + 1) % options.length);
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        setActiveIndex((index) => (index - 1 + options.length) % options.length);
-        break;
-      case 'Home':
-        event.preventDefault();
-        setActiveIndex(0);
-        break;
-      case 'End':
-        event.preventDefault();
-        setActiveIndex(options.length - 1);
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        choose(activeIndex);
-        break;
-      case 'Tab':
-        setOpen(false);
-        break;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      choose(activeIndex);
+      return;
     }
+    if (event.key === 'Tab') {
+      setOpen(false);
+      return;
+    }
+    moveActive(event);
   };
 
   return (
@@ -425,7 +410,7 @@ export function Select({
       className={fieldClassName}
     >
       <div ref={wrapperRef} className={styles.selectWrap}>
-        {name && <input type="hidden" name={name} value={current} />}
+        {name && <input type="hidden" name={name} value={current ?? ''} />}
         <button
           {...rest}
           ref={triggerRef}
