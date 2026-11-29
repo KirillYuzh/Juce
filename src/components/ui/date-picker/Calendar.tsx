@@ -26,8 +26,19 @@ import {
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
+import { isDateRange } from './date-range';
 
 export type CalendarMode = 'single' | 'range';
+
+function assertModeMatchesValue(mode: CalendarMode, value: Date | DateRange | null | undefined) {
+  if (value == null) return;
+  if (mode === 'range' && !isDateRange(value)) {
+    throw new Error('Calendar: режим "range" ожидает DateRange, а получил Date');
+  }
+  if (mode === 'single' && isDateRange(value)) {
+    throw new Error('Calendar: режим "single" ожидает Date, а получил DateRange');
+  }
+}
 
 export function shiftFocusedDay(day: Date, months: number, min?: Date, max?: Date): Date {
   return clampDate(addMonths(day, months), min, max);
@@ -67,8 +78,9 @@ export function Calendar({
   autoFocus = true,
   className,
 }: CalendarProps) {
-  const selectedDay = mode === 'single' ? toValidDate(value as Date | null | undefined) : null;
-  const rangeValue = mode === 'range' ? (value as DateRange | null | undefined) : null;
+  assertModeMatchesValue(mode, value);
+  const selectedDay = mode === 'single' ? toValidDate(isDateRange(value) ? null : value) : null;
+  const rangeValue = mode === 'range' && isDateRange(value) ? value : null;
   const range: DateRange | null = rangeValue
     ? { from: toValidDate(rangeValue.from), to: toValidDate(rangeValue.to) }
     : null;

@@ -7,7 +7,9 @@ describe('ColorPicker', () => {
     render(<ColorPicker defaultValue="#ff6574" />);
 
     expect(screen.getByRole('radiogroup', { name: 'Цвет' })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: '#ff6574' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: '#ff6574' }).getAttribute('aria-checked')).toBe(
+      'true'
+    );
   });
 
   it('вызывает onChange при клике по свотчу', () => {
@@ -43,9 +45,7 @@ describe('ColorPicker', () => {
 
   it('двигает выбор стрелками', () => {
     const onChange = vi.fn();
-    render(
-      <ColorPicker value="#ff6574" onChange={onChange} colors={['#ff6574', '#006fee']} />
-    );
+    render(<ColorPicker value="#ff6574" onChange={onChange} colors={['#ff6574', '#006fee']} />);
 
     fireEvent.keyDown(screen.getByRole('radio', { name: '#ff6574' }), { key: 'ArrowRight' });
 
@@ -77,13 +77,44 @@ describe('ColorPicker', () => {
       <ColorPicker value="#aabbcc" onChange={onChange} colors={['#ff6574', '#006fee']} />
     );
 
-    rerender(
-      <ColorPicker value="#ff6574" onChange={onChange} colors={['#ff6574', '#006fee']} />
-    );
+    rerender(<ColorPicker value="#ff6574" onChange={onChange} colors={['#ff6574', '#006fee']} />);
 
     const radios = screen.getAllByRole('radio');
     expect(radios.map((node) => node.getAttribute('aria-label'))).toEqual(['#ff6574', '#006fee']);
     expect(radios.filter((node) => node.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('отбрасывает невалидные пресеты', () => {
+    render(<ColorPicker value="#ff6574" colors={['nope', '#ff6574', 'rgb(1,2,3)', '#006fee']} />);
+
+    const labels = screen.getAllByRole('radio').map((node) => node.getAttribute('aria-label'));
+    expect(labels).toEqual(['#ff6574', '#006fee']);
+  });
+
+  it('пустая палитра не даёт чёрный свотч', () => {
+    render(<ColorPicker colors={[]} />);
+
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('radio', { name: '#000000' })).toBeNull();
+  });
+
+  it('без defaultValue отмечает первый пресет, чтобы у группы был tab-стоп', () => {
+    render(<ColorPicker colors={['#ff6574', '#006fee']} />);
+
+    const radios = screen.getAllByRole('radio');
+    expect(radios[0]?.getAttribute('aria-checked')).toBe('true');
+    expect(radios.filter((node) => node.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('не подставляет литерал для выбранного цвета, который не парсится', () => {
+    render(<ColorPicker value="nope" colors={['#ff6574']} />);
+
+    expect(screen.queryByRole('radio', { name: 'nope' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: '#000000' })).toBeNull();
+    expect(screen.getAllByRole('radio').filter((node) => node.tabIndex === 0)).toHaveLength(1);
+    expect((screen.getByRole('textbox', { name: 'HEX-код цвета' }) as HTMLInputElement).value).toBe(
+      'nope'
+    );
   });
 
   it('нормализует HEX', () => {

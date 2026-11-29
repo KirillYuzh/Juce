@@ -41,4 +41,14 @@ describe('Calendar roving tabindex', () => {
 
     expect(active).toHaveLength(0);
   });
+
+  it('падает при режиме single и значении-диапазоне вместо тихого null', () => {
+    expect(() =>
+      render(<Calendar mode="single" value={{ from: new Date(2024, 5, 1), to: null }} />)
+    ).toThrow(/single/);
+  });
+
+  it('падает при режиме range и значении-дате вместо тихого null', () => {
+    expect(() => render(<Calendar mode="range" value={new Date(2024, 5, 1)} />)).toThrow(/range/);
+  });
 });

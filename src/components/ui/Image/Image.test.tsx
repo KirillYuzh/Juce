@@ -50,7 +50,8 @@ describe('Image', () => {
 
     const root = container.querySelector('[data-slot="image"]');
     expect(root?.getAttribute('role')).toBeNull();
-    expect(screen.getByText('Обложка').className).toContain('tb-visually-hidden');
+    expect(screen.getByRole('img', { name: 'Обложка' })).toBeTruthy();
+    expect(screen.queryByText('Обложка')).toBeNull();
   });
 
   it('does not turn an interactive fallback into a presentational image', () => {
@@ -71,8 +72,9 @@ describe('Image', () => {
     const root = container.querySelector('[data-slot="image"]');
     expect(root?.getAttribute('role')).toBeNull();
     expect(root?.getAttribute('aria-label')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Обложка' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeTruthy();
-    expect(screen.getByText('Обложка')).toBeTruthy();
+    expect(screen.queryByText('Обложка')).toBeNull();
   });
 
   it('retries when src changes after an error', () => {

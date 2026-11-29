@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/Collapsible';
 import type { CollapsibleProps } from '../ui/Collapsible';
 import styles from './Trace.module.css';
@@ -48,31 +48,10 @@ export function TraceCollapsible(props: CollapsibleProps) {
   return <Collapsible {...props} className={cx(styles.collapsible, props.className)} />;
 }
 
-export function TraceCollapsibleTrigger({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <CollapsibleTrigger className={cx(styles.trigger, className)}>{children}</CollapsibleTrigger>
-  );
+export function TraceCollapsibleTrigger(props: ComponentProps<typeof CollapsibleTrigger>) {
+  return <CollapsibleTrigger {...props} className={cx(styles.trigger, props.className)} />;
 }
 
-export function TraceCollapsibleContent({
-  children,
-  className,
-  ...rest
-}: {
-  children: ReactNode;
-  className?: string;
-  hidden?: boolean;
-  id?: string;
-}) {
-  return (
-    <CollapsibleContent className={cx(styles.content, className)} {...rest}>
-      {children}
-    </CollapsibleContent>
-  );
+export function TraceCollapsibleContent(props: ComponentProps<typeof CollapsibleContent>) {
+  return <CollapsibleContent {...props} className={cx(styles.content, props.className)} />;
 }

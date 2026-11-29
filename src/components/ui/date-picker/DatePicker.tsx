@@ -2,6 +2,7 @@ import { useState } from 'react';
 import styles from './DatePicker.module.css';
 import { Icon } from '../Icon';
 import { Calendar, type CalendarMode } from './Calendar';
+import { isDateRange } from './date-range';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
 import {
   addDays,
@@ -13,6 +14,7 @@ import {
   type DateRange,
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
+import { useControllableState } from '../../../lib/use-controllable-state';
 
 export interface DateRangePreset {
   label: string;
@@ -69,10 +71,6 @@ export type DatePickerProps =
       onChange?: (value: DateRange | null) => void;
     } & DatePickerBaseProps);
 
-function isDateRange(value: Date | DateRange | null): value is DateRange {
-  return value !== null && typeof value === 'object' && !(value instanceof Date);
-}
-
 export function DatePicker(props: DatePickerProps) {
   const {
     placeholder,
@@ -93,12 +91,14 @@ export function DatePicker(props: DatePickerProps) {
       : { mode: 'single' as const, onSelect: props.onChange };
   const mode: CalendarMode = binding.mode;
 
-  const [innerValue, setInnerValue] = useState<Date | DateRange | null>(props.value ?? null);
+  const [value, setValue] = useControllableState<Date | DateRange | null>({
+    value: props.value,
+    defaultValue: null,
+  });
   const [open, setOpen] = useState(false);
-  const value = props.value !== undefined ? props.value : innerValue;
 
   const commit = (next: Date | DateRange | null) => {
-    setInnerValue(next);
+    setValue(next);
     if (binding.mode === 'range') {
       binding.onSelect?.(isDateRange(next) ? next : null);
     } else {

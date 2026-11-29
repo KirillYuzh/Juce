@@ -33,6 +33,20 @@ describe('Collapsible', () => {
     expect(trigger.getAttribute('aria-controls')).toBe(screen.getByText('Текст').id);
   });
 
+  it('убирает закрытый контент из дерева доступности через hidden и inert', () => {
+    render(
+      <Collapsible keepMounted>
+        <CollapsibleTrigger>Открыть</CollapsibleTrigger>
+        <CollapsibleContent>Текст</CollapsibleContent>
+      </Collapsible>
+    );
+
+    const content = screen.getByText('Текст');
+    expect(content.hasAttribute('hidden')).toBe(true);
+    expect(content.hasAttribute('inert')).toBe(true);
+    expect(content.hasAttribute('aria-hidden')).toBe(false);
+  });
+
   it('ставит aria-атрибуты после пропсов', () => {
     render(
       <Collapsible>

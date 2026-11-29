@@ -1,4 +1,4 @@
-import { useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
+import { isValidElement, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import styles from './Image.module.css';
 import { cx } from '../../../lib/cx';
 
@@ -30,6 +30,27 @@ const ratioClass: Record<ImageRatio, string | undefined> = {
   photo: styles.photo,
 };
 
+const INTERACTIVE_TAGS = new Set(['a', 'button', 'input', 'select', 'textarea', 'summary']);
+
+function isInteractiveFallback(node: ReactNode): boolean {
+  if (Array.isArray(node)) return node.some(isInteractiveFallback);
+  if (!isValidElement(node)) return false;
+  if (typeof node.type !== 'string') return true;
+  const props = node.props as {
+    children?: ReactNode;
+    href?: unknown;
+    onClick?: unknown;
+    tabIndex?: unknown;
+  };
+  return (
+    INTERACTIVE_TAGS.has(node.type) ||
+    props.href != null ||
+    typeof props.onClick === 'function' ||
+    props.tabIndex != null ||
+    isInteractiveFallback(props.children)
+  );
+}
+
 export function Image({
   src,
   alt,
@@ -53,27 +74,33 @@ export function Image({
   }, [src]);
 
   const state: ImageStatus = src ? status : 'error';
-  // role="img" turns the whole subtree presentational. That is safe only while the
-  // fallback has no semantics of its own (absent or plain text), so the container can
-  // carry `alt` as its name. An element fallback stays exposed, and `alt` is emitted
-  // as visually hidden text beside it instead of vanishing with the role.
   const isTextFallback = typeof fallback === 'string' || typeof fallback === 'number';
-  const labelledAsImage = state === 'error' && Boolean(alt) && (fallback == null || isTextFallback);
-  const namesFallback = state === 'error' && Boolean(alt) && !labelledAsImage;
+  const namedAsImage = state === 'error' && Boolean(alt) && (fallback == null || isTextFallback);
+  const namedFallback = state === 'error' && Boolean(alt) && !namedAsImage;
+  const fallbackRole = namedFallback
+    ? isInteractiveFallback(fallback)
+      ? 'group'
+      : 'img'
+    : undefined;
 
   return (
     <span
       className={cx(styles.root, ratioClass[ratio], className)}
       data-slot="image"
       data-state={state}
-      role={labelledAsImage ? 'img' : undefined}
-      aria-label={labelledAsImage ? alt : undefined}
+      role={namedAsImage ? 'img' : undefined}
+      aria-label={namedAsImage ? alt : undefined}
     >
       {state === 'error' ? (
-        <>
-          {fallback ? <span className={styles.fallback}>{fallback}</span> : null}
-          {namesFallback ? <span className="tb-visually-hidden">{alt}</span> : null}
-        </>
+        fallback ? (
+          <span
+            className={styles.fallback}
+            role={fallbackRole}
+            aria-label={fallbackRole ? alt : undefined}
+          >
+            {fallback}
+          </span>
+        ) : null
       ) : (
         <>
           <img

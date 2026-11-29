@@ -100,7 +100,6 @@ export function CollapsibleContent({
       data-state={open ? 'open' : 'closed'}
       hidden={!open}
       inert={!open}
-      aria-hidden={!open || undefined}
     >
       {children}
     </div>

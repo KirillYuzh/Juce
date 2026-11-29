@@ -55,23 +55,25 @@ export function ColorPicker({
   className,
   disabled,
 }: ColorPickerProps) {
-  const palette = [...new Set(colors.map((color) => normalizeHex(color) ?? color))];
-  const fallback = palette[0] ?? '#000000';
+  const palette = [
+    ...new Set(
+      colors.map((color) => normalizeHex(color)).filter((color): color is string => color !== null)
+    ),
+  ];
   const [selected, setSelected] = useControllableState<string>({
     value,
-    defaultValue: normalizeHex(defaultValue ?? '') ?? fallback,
+    defaultValue:
+      defaultValue === undefined ? (palette[0] ?? '') : (normalizeHex(defaultValue) ?? ''),
     onChange,
   });
   const [draft, setDraft] = useState(selected);
   const swatchRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const swatches = palette.some((color) => color.toLowerCase() === selected.toLowerCase())
-    ? palette
-    : [selected, ...palette];
-  const currentIndex = swatches.findIndex(
-    (color) => color.toLowerCase() === selected.toLowerCase()
-  );
+  const selectedHex = normalizeHex(selected);
+  const swatches =
+    selectedHex && !palette.includes(selectedHex) ? [selectedHex, ...palette] : palette;
+  const currentIndex = selectedHex ? swatches.indexOf(selectedHex) : -1;
 
   useEffect(() => {
     if (document.activeElement !== inputRef.current) setDraft(selected);
@@ -102,36 +104,38 @@ export function ColorPicker({
 
   return (
     <div className={cx(styles.root, className)}>
-      <div
-        role="radiogroup"
-        aria-label={label}
-        aria-disabled={disabled || undefined}
-        className={styles.swatches}
-        onKeyDown={onSwatchKeyDown}
-      >
-        {swatches.map((color, index) => {
-          const checked = color.toLowerCase() === selected.toLowerCase();
+      {swatches.length > 0 ? (
+        <div
+          role="radiogroup"
+          aria-label={label}
+          aria-disabled={disabled || undefined}
+          className={styles.swatches}
+          onKeyDown={onSwatchKeyDown}
+        >
+          {swatches.map((color, index) => {
+            const checked = color === selectedHex;
 
-          return (
-            <button
-              key={color}
-              ref={(node) => {
-                swatchRefs.current[index] = node;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              aria-label={color}
-              title={color}
-              disabled={disabled}
-              tabIndex={checked ? 0 : -1}
-              className={styles.swatch}
-              style={{ backgroundColor: color }}
-              onClick={() => choose(color)}
-            />
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={color}
+                ref={(node) => {
+                  swatchRefs.current[index] = node;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                aria-label={color}
+                title={color}
+                disabled={disabled}
+                tabIndex={checked || (currentIndex < 0 && index === 0) ? 0 : -1}
+                className={styles.swatch}
+                style={{ backgroundColor: color }}
+                onClick={() => choose(color)}
+              />
+            );
+          })}
+        </div>
+      ) : null}
       <Input
         ref={inputRef}
         size="s"
