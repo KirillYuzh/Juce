@@ -1,0 +1,10 @@
+/* @xyflow/react оставляет слой рёбер без размера: без этих правил стрелки
+   не видны, хотя path отрисован. */
+.graph :global(.react-flow__edges) {
+  inset: 0;
+}
+
+.graph :global(.react-flow__edges svg) {
+  width: 100%;
+  height: 100%;
+}
