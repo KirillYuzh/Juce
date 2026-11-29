@@ -168,6 +168,30 @@ describe('Dialog', () => {
     expect(screen.queryByRole('button', { name: 'Закрыть' })).toBeNull();
   });
 
+  it('не закрывается по Escape и клику по backdrop, когда closable выключен', () => {
+    render(<Harness closable={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть' }));
+
+    fireEvent(dialog(), new Event('cancel'));
+    expect(dialog().open).toBe(true);
+
+    fireEvent.click(dialog());
+    expect(dialog().open).toBe(true);
+  });
+
+  it('закрывается по Escape и клику по backdrop, когда closable включён', () => {
+    render(<Harness closable />);
+    const trigger = screen.getByRole('button', { name: 'Открыть' });
+
+    fireEvent.click(trigger);
+    fireEvent(dialog(), new Event('cancel'));
+    expect(dialog().open).toBe(false);
+
+    fireEvent.click(trigger);
+    fireEvent.click(dialog());
+    expect(dialog().open).toBe(false);
+  });
+
   it('блокирует прокрутку документа, пока открыт', () => {
     render(<Harness />);
 

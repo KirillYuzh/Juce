@@ -53,14 +53,20 @@ export function Image({
   }, [src]);
 
   const state: ImageStatus = src ? status : 'error';
+  // role="img" makes the whole subtree presentational, so it is safe only while
+  // the fallback is absent or plain text; an element fallback must stay exposed.
+  const labelledAsImage =
+    state === 'error' &&
+    Boolean(alt) &&
+    (fallback == null || typeof fallback === 'string' || typeof fallback === 'number');
 
   return (
     <span
       className={cx(styles.root, ratioClass[ratio], className)}
       data-slot="image"
       data-state={state}
-      role={state === 'error' && alt ? 'img' : undefined}
-      aria-label={state === 'error' && alt ? alt : undefined}
+      role={labelledAsImage ? 'img' : undefined}
+      aria-label={labelledAsImage ? alt : undefined}
     >
       {state === 'error' ? (
         fallback ? (

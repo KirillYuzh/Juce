@@ -61,6 +61,7 @@ export interface DialogContentProps {
   children: ReactNode;
   size?: DialogSize;
   role?: DialogRole;
+  /** Можно ли закрыть пользователем: Esc, клик мимо панели и кнопка «Закрыть». По умолчанию да. */
   closable?: boolean;
   className?: string;
 }
@@ -105,12 +106,12 @@ export function DialogContent({
 
     const cancel = (event: Event) => {
       event.preventDefault();
-      setOpen(false);
+      if (closable) setOpen(false);
     };
 
     dialog.addEventListener('cancel', cancel);
     return () => dialog.removeEventListener('cancel', cancel);
-  }, [setOpen]);
+  }, [closable, setOpen]);
 
   return (
     <dialog
@@ -124,7 +125,7 @@ export function DialogContent({
       aria-labelledby={titleId ?? undefined}
       aria-describedby={descriptionId ?? undefined}
       onClick={(event) => {
-        if (event.target === event.currentTarget) setOpen(false);
+        if (event.target === event.currentTarget && closable) setOpen(false);
       }}
     >
       <div className={styles.panel}>

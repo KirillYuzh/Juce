@@ -28,11 +28,40 @@ describe('Image', () => {
   });
 
   it('keeps the alt text as an accessible name after an error', () => {
-    const { container } = render(<Image src="/broken.png" alt="Обложка" fallback={<span />} />);
+    const { container } = render(<Image src="/broken.png" alt="Обложка" />);
 
     fireEvent.error(container.querySelector('img')!);
 
     expect(screen.getByRole('img', { name: 'Обложка' })).toBeTruthy();
+  });
+
+  it('keeps the alt name when the fallback is plain text', () => {
+    const { container } = render(<Image src="/broken.png" alt="Обложка" fallback="Нет обложки" />);
+
+    fireEvent.error(container.querySelector('img')!);
+
+    expect(screen.getByRole('img', { name: 'Обложка' })).toBeTruthy();
+  });
+
+  it('does not turn an interactive fallback into a presentational image', () => {
+    const { container } = render(
+      <Image
+        src="/broken.png"
+        alt="Обложка"
+        fallback={
+          <button type="button" onClick={() => {}}>
+            Повторить
+          </button>
+        }
+      />
+    );
+
+    fireEvent.error(container.querySelector('img')!);
+
+    const root = container.querySelector('[data-slot="image"]');
+    expect(root?.getAttribute('role')).toBeNull();
+    expect(root?.getAttribute('aria-label')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Повторить' })).toBeTruthy();
   });
 
   it('retries when src changes after an error', () => {
