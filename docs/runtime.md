@@ -46,6 +46,21 @@ npm run drive -- screenshot artifacts/assistant-mobile.png
 
 Драйвер понимает и демо (`#/...`), и Storybook (`--base http://localhost:6006` и путь `iframe.html?id=...`).
 
+## Визуальная регрессия
+
+`scripts/visual.mjs` снимает экраны в Chrome по CDP и сравнивает с базовыми линиями через `pixelmatch`. Список шотов фиксирован в скрипте, а темы читаются из `src/styles/themes.ts`: новая тема сама добавляет шот `buttons-<тема>`.
+
+```bash
+npm run build-storybook
+python3 -m http.server 6006 --directory storybook-static &
+npm run test:visual          # сравнить, упасть при расхождении > 0.2% пикселей
+npm run test:visual:update   # перезаписать базовые линии
+```
+
+Базовые линии — `tests/visual/baseline/`, диффы и актуальные снимки при провале — `artifacts/visual/` (папка в `.gitignore`). `--only <подстрока>` гоняет часть шотов, `--themes` проверяет только роли `--tb-*` и контраст в браузере. Скрипт сам поднимает Chrome на порту 9223 (`--no-launch` — подключиться к уже открытому).
+
+CI-джоба `visual` в `.github/workflows/check.yml` идёт на `macos-latest`: шрифты и рендеринг Chrome должны совпадать с теми, на которых сняты базовые линии.
+
 ## Bombadil
 
 Property-based фаззинг UI. Спека `bombadil/chat.spec.ts` проверяет, что строки списка чатов не выходят за границы списка и страница не получает горизонтальный скролл. Это регрессия на сдвиг строки вправо при выборе.

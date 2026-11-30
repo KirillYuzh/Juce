@@ -90,3 +90,34 @@ jobs:
           echo "Storybook did not answer on http://localhost:6006/iframe.html" >&2
           exit 1
       - run: node scripts/bombadil.mjs --no-server
+
+  visual:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run build-storybook
+      - name: Serve Storybook
+        run: |
+          python3 -m http.server 6006 --directory storybook-static > /tmp/storybook-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf http://localhost:6006/iframe.html > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Storybook did not answer on http://localhost:6006/iframe.html" >&2
+          exit 1
+      - run: npm run test:visual
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: artifacts/visual
+          if-no-files-found: ignore
