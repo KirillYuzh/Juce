@@ -1,0 +1,52 @@
+---
+title: Typography
+description: Text, headings, callouts, quotes, code and lists.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Text`, `Heading`, `Callout`, `Quote`, `InlineCode` and lists set the text layer of a page.
+
+## When to use
+
+For paragraphs, headings, toned callouts, quotes, short code and unordered or ordered lists.
+
+## Import
+
+```tsx
+import { Callout, Heading, InlineCode, ListItem, OrderedList, Quote, Text, UnorderedList } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Heading level={2}>Limits</Heading>
+<Text tone="secondary">Every request is written to the log.</Text>
+<Callout tone="warning" title="Quota">Ten requests left.</Callout>
+<Text>The <InlineCode>--dry-run</InlineCode> flag prints the plan.</Text>
+```
+
+## States
+
+- `Text size` is `m`, `s`, `xs`, `l` or `xl`, `tone` sets the colour, `weight` sets the density.
+- `Text href` turns the text into a link, `variant` picks a permanent underline or one on hover.
+- `Heading level` from 1 to 6 sets the tag and size, `as` separates the look from the tag.
+- `Callout tone` is `info`, `note`, `important`, `warning`, `error` or `success`, `action` adds a button.
+- `Quote cite` prints the source line in the quote footer.
+- `OrderedList start` sets the first number, `ListItem` is the shared item of both lists.
+
+## Accessibility
+
+- `Heading` keeps the level order, do not skip levels for size.
+- `Callout` with `tone="error"` gets `role="alert"`, the rest get `role="note"`.
+- `Quote` renders a `blockquote`, the source goes into `cite`.
+
+## Bad practices
+
+- Draw a heading with `Text`. Use `Heading`.
+- Set font size in pixels. The `size` and `level` scales do the work.
+- Carry meaning with the callout colour only. Add text and a title.
+
+## Storybook
+
+Example in Storybook: <StoryLink id="primitives-typography--default">Typography</StoryLink>.

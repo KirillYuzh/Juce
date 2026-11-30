@@ -1,0 +1,49 @@
+---
+title: Блоки страницы
+description: Шапка сайта с навигацией и футер с группами ссылок.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Header` и `Footer` держат рамку сайта.
+
+## Когда брать
+
+Для общей шапки с навигацией и поиском и для футера с группами ссылок и контактом.
+
+## Импорт
+
+```tsx
+import { Footer, Header } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Header nav={nav} brand="Juce" loginHref="/login" onSearch={openSearch} />
+<Footer brand="Juce" email="hi@example.com" sections={sections} />
+```
+
+## Состояния
+
+- `Header nav` это `NavItem[]` с `title` и `href` или `children`.
+- `Header` принимает `brand`, `homeHref`, `loginHref`, `loginLabel` и `onSearch`.
+- На узком экране `Header` показывает кнопку меню с `aria-expanded`.
+- `Footer sections` это `FooterSection[]`, без пропа берётся `footerSections`.
+- `Footer` принимает `brand`, `email`, `year`, `legal` и `copyright`.
+
+## Доступность
+
+- `Header` даёт навигацию с подписью, мобильное меню закрывается по Escape.
+- Логотип это ссылка с `aria-label` из `brand`.
+- `Footer` это один ориентир `footer`, подписи групп остаются визуальным текстом.
+
+## Плохие практики
+
+- Рисовать вторую шапку для мобильного. Она уже внутри `Header`.
+- Класть контент страницы в `Header`.
+- Собирать навигацию разметкой вместо `nav`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="blocks-header--default">Шапка</StoryLink>, <StoryLink id="blocks-footer--default">Футер</StoryLink>.

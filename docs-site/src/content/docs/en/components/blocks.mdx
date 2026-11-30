@@ -1,0 +1,49 @@
+---
+title: Page blocks
+description: Site header with navigation and footer with link groups.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Header` and `Footer` hold the site frame.
+
+## When to use
+
+For a shared header with navigation and search, and a footer with link groups and a contact.
+
+## Import
+
+```tsx
+import { Footer, Header } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Header nav={nav} brand="Juce" loginHref="/login" onSearch={openSearch} />
+<Footer brand="Juce" email="hi@example.com" sections={sections} />
+```
+
+## States
+
+- `Header nav` is `NavItem[]` with `title` and `href` or `children`.
+- `Header` takes `brand`, `homeHref`, `loginHref`, `loginLabel` and `onSearch`.
+- On a narrow screen `Header` shows a menu button with `aria-expanded`.
+- `Footer sections` is `FooterSection[]`, without the prop `footerSections` is used.
+- `Footer` takes `brand`, `email`, `year`, `legal` and `copyright`.
+
+## Accessibility
+
+- `Header` gives a labelled navigation, the mobile menu closes on Escape.
+- The logo is a link with an `aria-label` from `brand`.
+- `Footer` is one `footer` landmark, group headings stay visual text.
+
+## Bad practices
+
+- Draw a second header for mobile. `Header` already has it.
+- Put page content inside `Header`.
+- Build navigation from markup instead of `nav`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="blocks-header--default">Header</StoryLink>, <StoryLink id="blocks-footer--default">Footer</StoryLink>.

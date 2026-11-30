@@ -1,0 +1,56 @@
+---
+title: Page
+description: Page frame, header with breadcrumbs and content.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Page`, `PageHeader`, `PageContent` and `Breadcrumbs` build a page for one entity.
+
+## When to use
+
+For an entity screen, a report or a section with a title, actions and breadcrumbs.
+
+## Import
+
+```tsx
+import { Breadcrumbs, Button, Page, PageContent, PageHeader } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Page>
+  <PageHeader
+    title="Repository"
+    description="Builds, releases and checks"
+    breadcrumbs={<Breadcrumbs items={items} />}
+    actions={<Button>Edit</Button>}
+  />
+  <PageContent>{children}</PageContent>
+</Page>
+```
+
+## States
+
+- `Page` is a `Stack` with no gap, it sets the vertical frame.
+- `PageHeader` takes `title`, `description`, `breadcrumbs`, `actions`, `leading` and `media`.
+- `leading` holds an avatar or icon, `media` draws a cover above the title.
+- `PageContent` adds the container with side padding.
+- `Breadcrumbs items` takes `label`, `href` and `onClick`, the last item is the current page.
+
+## Accessibility
+
+- `PageHeader` renders the title as `h1`.
+- `Breadcrumbs` is a `nav` with a label, the current item is marked with `aria-current="page"`.
+- An item with `onClick` becomes a button, the rest stay text.
+
+## Bad practices
+
+- Draw a second `h1` on the page. `PageHeader` owns the title.
+- Make the current page a link in the crumbs.
+- Build the header from `Stack` by hand. Use `PageHeader`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-page--entity-page">Entity page</StoryLink>, <StoryLink id="primitives-breadcrumbs--default">Breadcrumbs</StoryLink>.

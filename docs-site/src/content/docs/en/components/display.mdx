@@ -1,0 +1,51 @@
+---
+title: Dividers and progress
+description: Dividers, logo, progress and loading indicators.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Divider`, `Logo`, `Progress`, `Spinner`, `Icon` and `Shimmer` cover small display jobs.
+
+## When to use
+
+`Divider` separates blocks, `Logo` places the mark, `Progress` shows task progress, `Spinner` waits without a count, `Icon` draws a pictogram, `Shimmer` swaps text.
+
+## Import
+
+```tsx
+import { Divider, Icon, Logo, Progress, Shimmer, Spinner } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Logo />
+<Progress value={64} label="File upload" />
+<Spinner size={20} />
+<Divider />
+```
+
+## States
+
+- `Progress` takes `value` from 0 to 100, clamps it, `tone` sets `accent` or `brand`, `label` names the bar.
+- `Spinner size` is in pixels, 24 by default, the label comes from `defaultLabels.loading`.
+- `Icon name` picks an icon, `size` is 24 by default, other props go to `svg`.
+- `Shimmer` rotates `values` or shows `value`, `once`, `reverse` and `duration` change behaviour.
+- `Divider` is an `hr`, `Logo label` defaults to `Джус`.
+
+## Accessibility
+
+- `Progress` has `role="progressbar"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, without `label` the bar is unnamed.
+- `Spinner` announces `role="status"` and the loading label.
+- `Icon` is `aria-hidden` by default, for a meaningful icon set `aria-label` and `aria-hidden={false}`.
+
+## Bad practices
+
+- Animate the bar width by hand. Use `Progress`.
+- Place the logo as an image. Use `Logo`.
+- Show an unknown wait as progress. Use `Spinner`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-display--dividers">Dividers</StoryLink>, <StoryLink id="primitives-display--logos">Logos</StoryLink>, <StoryLink id="primitives-display--progress-bars">Progress</StoryLink>, <StoryLink id="primitives-display--spinners">Spinners</StoryLink>, <StoryLink id="primitives-display--icons-gallery">Icons</StoryLink>, <StoryLink id="utilities-effects--shimmer-story">Shimmer</StoryLink>.

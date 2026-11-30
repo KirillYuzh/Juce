@@ -1,0 +1,55 @@
+---
+title: Chat shell
+description: Chat list, panel layout and message scrolling.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`ChatList`, `ChatLayout`, `ChatSidebarToggle`, `MessageScroller` and `MessageScrollerProvider` build a chat shell.
+
+## When to use
+
+When a screen holds a chat list on one side, the main feed and scrolling to the latest message.
+
+## Import
+
+```tsx
+import { ChatLayout, ChatList, ChatSidebarToggle, MessageScroller, MessageScrollerProvider } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<ChatLayout sidebar={<><ChatSidebarToggle /><ChatList chats={chats} activeId={id} onSelect={openChat} /></>}>
+  <MessageScrollerProvider autoScroll>
+    <MessageScroller.Root><MessageScroller.Viewport>{messages}</MessageScroller.Viewport></MessageScroller.Root>
+  </MessageScrollerProvider>
+</ChatLayout>
+```
+
+## States
+
+- `ChatLayout sidebarSide` is `left` or `right`, `sidebarOpen` and `defaultSidebarOpen` drive the panel, `sidebarWidth` is 240 by default.
+- `ChatList` takes `chats`, `activeId`, `onSelect`, `onCreate`, `onDelete`, `onCopy` and `onDownload`.
+- `ChatList loading` shows skeletons, `searchable` adds search, `emptyText` sets the empty state.
+- `ChatSidebarToggle` flips the panel and swaps the arrow by side.
+- `MessageScrollerProvider` takes `autoScroll`, `defaultScrollPosition`, `resetKey` and the edge threshold.
+- `MessageScroller` is the set `Root`, `Viewport`, `Content`, `Item` and `Button`.
+- `MessageScroller.Item scrollAnchor` sets the anchor, `Button direction` scrolls to the start or the end.
+
+## Accessibility
+
+- `ChatLayout` makes a closed panel `inert`, focus does not enter the hidden list.
+- `ChatSidebarToggle` carries `aria-expanded` and a label from `defaultLabels`.
+- `MessageScroller.Viewport` is a labelled region, `Content` has `role="log"` and `aria-relevant="additions"`.
+- `MessageScroller.Button` is disabled when there is nowhere to scroll.
+
+## Bad practices
+
+- Keep scroll in your own `useEffect` on every message. Use `MessageScrollerProvider`.
+- Draw your own panel button. `ChatSidebarToggle` does it.
+- Keep the selected chat inside the list. Pass `activeId`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="chat-sidebar--default">Chat list</StoryLink>, <StoryLink id="chat-sidebar--loading">Loading list</StoryLink>, <StoryLink id="chat-message-scroller--default">Scrolling</StoryLink>, <StoryLink id="chat-conversation--sidebar-left">Shell</StoryLink>.

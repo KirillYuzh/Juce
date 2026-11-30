@@ -270,6 +270,13 @@ function exportedNames(file = 'src/index.ts', seen = new Set()) {
       names.set(name, { file, line: local ? lineAt(source, block.index + local.index) : 1 });
     }
   }
+  for (const decl of withoutTypes.matchAll(
+    /export\s+(?:async\s+)?(?:function|class|const|let|var)\s+([A-Za-z_$][\w$]*)/g
+  )) {
+    const name = decl[1];
+    if (!names.has(name)) names.set(name, { file, line: lineAt(source, decl.index) });
+  }
+
   for (const star of withoutTypes.matchAll(/export\s*\*\s*from\s*['"]([^'"]+)['"]/g)) {
     const target = resolveModule(file, star[1]);
     if (!target) continue;

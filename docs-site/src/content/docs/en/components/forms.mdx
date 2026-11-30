@@ -1,0 +1,53 @@
+---
+title: Form controls
+description: Checkboxes, switches, files, questions and colour.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Checkbox`, `Radio`, `Switch`, `FileUpload`, `Questionnaire`, `ColorPicker` and `COLOR_PRESETS` cover choices in forms.
+
+## When to use
+
+`Checkbox` for several answers, `Radio` for one of a group, `Switch` for on and off, `FileUpload` for files, `Questionnaire` for steps with questions, `ColorPicker` for colour.
+
+## Import
+
+```tsx
+import { Checkbox, COLOR_PRESETS, ColorPicker, FileUpload, Radio, Switch } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Checkbox label="Send updates" />
+<Radio name="plan" value="monthly" label="Monthly" />
+<Switch label="Public repository" />
+<ColorPicker label="Accent" colors={COLOR_PRESETS} />
+```
+
+## States
+
+- `Checkbox` takes `label` and `indeterminate`, the rest goes to the native `input`.
+- `Radio label` wraps the `input`, the native `name` sets the group.
+- `Switch` is a checkbox with `role="switch"` and a `label`.
+- `FileUpload` takes `accept`, `multiple`, `maxSize`, `value`, `onFiles` and `onRemove`, it drops extra files with an error text.
+- `Questionnaire items` describes the steps, `QuestionnaireChoice`, `QuestionnaireInput` and the buttons build a step, `onSubmit` returns answers.
+- `ColorPicker` takes `value`, `defaultValue` and `onChange`, `colors` defaults to `COLOR_PRESETS`.
+
+## Accessibility
+
+- `Checkbox`, `Radio` and `Switch` are wrapped in a `label`, so the caption is clickable.
+- `Switch` keeps checkbox semantics and the switch role.
+- `FileUpload` ties the zone to hint and error with `aria-describedby` and `aria-invalid`.
+- `ColorPicker` is a `radiogroup` with arrow key traversal.
+
+## Bad practices
+
+- Draw a checkbox on a `div`. Use `Checkbox`.
+- Collect files by hand. `FileUpload` checks type and size.
+- Store a colour string without a check. `ColorPicker` normalises hex.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-forms--checkboxes">Checkboxes</StoryLink>, <StoryLink id="primitives-forms--radios">Radios</StoryLink>, <StoryLink id="primitives-forms--switches">Switches</StoryLink>, <StoryLink id="primitives-file-upload--upload">Files</StoryLink>, <StoryLink id="primitives-questionnaire--default">Questions</StoryLink>, <StoryLink id="primitives-color-picker--default">Colour</StoryLink>.

@@ -1,0 +1,54 @@
+---
+title: Overlays and disclosure
+description: Tooltips, hover cards, cookies, confirmation and disclosure.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Tooltip`, `HoverCard`, `CookieNotice`, `AlertDialog` and `Collapsible` show a layer over the page or reveal a detail.
+
+## When to use
+
+`Tooltip` for a short hint, `HoverCard` for a card on hover, `CookieNotice` for a consent bar, `AlertDialog` for a dangerous confirmation, `Collapsible` for a hidden detail.
+
+## Import
+
+```tsx
+import { AlertDialog, Collapsible, CollapsibleContent, CollapsibleTrigger, CookieNotice, HoverCard, HoverCardContent, HoverCardTrigger, Tooltip } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Tooltip text="Copy link">
+  <IconButton icon="link" label="Copy link" />
+</Tooltip>
+<Collapsible>
+  <CollapsibleTrigger>Details</CollapsibleTrigger>
+  <CollapsibleContent>Three requests per day.</CollapsibleContent>
+</Collapsible>
+```
+
+## States
+
+- `Tooltip text` opens on hover and focus, Escape closes it, the trigger gets `aria-describedby`.
+- `HoverCard` takes `delay`, `closeDelay` and `defaultOpen`, Escape returns focus to the trigger.
+- `CookieNotice` takes `text`, `actionLabel` and `onAccept`, it hides after the click.
+- `AlertDialog` is driven by `open` and `onOpenChange`, the buttons take `confirmLabel` and `cancelLabel`.
+- `Collapsible` takes `open`, `defaultOpen`, `onOpenChange` and `keepMounted`.
+
+## Accessibility
+
+- `Tooltip` is tied to the trigger with `aria-describedby`, the text does not replace the accessible name.
+- `AlertDialog` is a modal `alertdialog` without a close button, focus stays inside.
+- `CollapsibleTrigger` carries `aria-expanded` and `aria-controls`, closed content gets `inert`.
+
+## Bad practices
+
+- Hide important text in `Tooltip`. It is reachable only by hover and focus.
+- Build a confirmation on `Dialog`. Use `AlertDialog` for a dangerous action.
+- Leave `Tooltip` with an icon and no label.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-feedback--tooltips">Tooltips</StoryLink>, <StoryLink id="primitives-feedback--cookie">Cookies</StoryLink>, <StoryLink id="primitives-hover-card--default">Hover card</StoryLink>, <StoryLink id="primitives-alert-dialog--default">Confirmation</StoryLink>, <StoryLink id="primitives-collapsible--default">Disclosure</StoryLink>.

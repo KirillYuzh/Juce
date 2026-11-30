@@ -1,0 +1,64 @@
+---
+title: Списки и данные
+description: Строки, пары ключ-значение, история, страницы и пустые состояния.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`List`, `ListRow`, `CollapsibleList`, `DescriptionList`, `Timeline`, `Pagination` и `StateMessage` показывают данные и состояния экрана.
+
+## Когда брать
+
+`List` для строк, `DescriptionList` для свойств, `Timeline` для истории, `Pagination` для страниц, `StateMessage` для пустоты и ошибки.
+
+## Импорт
+
+```tsx
+import {
+  CollapsibleList,
+  DescriptionList,
+  List,
+  ListRow,
+  Pagination,
+  StateMessage,
+  Timeline,
+} from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<DescriptionList items={items} columns={2} />
+<List divided>
+  {rows.map((row) => (
+    <ListRow key={row.id} title={row.title} description={row.note} href={row.href} />
+  ))}
+</List>
+```
+
+## Состояния
+
+- `List divided` добавляет разделители между строками.
+- `ListRow` принимает `leading`, `title`, `description`, `meta` и `trailing`, `href` делает ссылку, `onClick` кнопку.
+- `CollapsibleList items` показывает `initial` строк, кнопка получает `aria-expanded` и `aria-controls`.
+- `DescriptionList items` берёт `label`, `value` и `id`, `columns` принимает от 1 до 4.
+- `Timeline items` принимает `title`, `description`, `time`, `icon` и `tone` это `neutral`, `accent`, `success` или `error`.
+- `Pagination` берёт `page`, `pageCount` и `onPageChange`, `siblingCount` и `labels` уточняют вид.
+- `StateMessage tone` это `neutral` или `error`, `title`, `text` и `action` собирают сообщение.
+
+## Доступность
+
+- `List` и `DescriptionList` используют `ul` и `dl` с `dt` и `dd`.
+- `ListRow` с `href` рендерит ссылку, с `onClick` кнопку.
+- `Pagination` это `nav` с кнопками страниц и `aria-current="page"`.
+- `StateMessage tone="error"` получает `role="alert"`, обычный режим `role="status"`.
+
+## Плохие практики
+
+- Собирать строки на `div`. Берите `List` и `ListRow`.
+- Делать `ListRow` со ссылкой и отдельной кнопкой внутри.
+- Держать пустой экран без текста. `StateMessage` объясняет состояние.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-list--default">Список</StoryLink>, <StoryLink id="primitives-description-list--default">Свойства</StoryLink>, <StoryLink id="primitives-timeline--default">История</StoryLink>, <StoryLink id="primitives-pagination--default">Страницы</StoryLink>, <StoryLink id="primitives-state-message--default">Состояние</StoryLink>.

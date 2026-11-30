@@ -1,0 +1,52 @@
+---
+title: Раскладка и сетки
+description: Flex, сетка, секция и панели с изменяемым размером.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Stack`, `Grid`, `Section` и `ResizablePanelGroup` раскладывают блоки без ручных стилей.
+
+## Когда брать
+
+`Stack` держит одну ось, `Grid` даёт колонки, `Section` собирает блок с заголовком, `ResizablePanelGroup` делит экран на панели.
+
+## Импорт
+
+```tsx
+import { Grid, ResizableHandle, ResizablePanel, ResizablePanelGroup, Section, Stack } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Grid columns={2} gap="4">
+  <Section title="Usage"><Stack gap="3">Requests per day</Stack></Section>
+  <Section title="Limits" description="Per workspace">Two projects.</Section>
+</Grid>
+```
+
+## Состояния
+
+- `Stack direction` это `column` или `row`, `gap` берёт шаг шкалы, `align`, `justify` и `wrap` управляют потоком.
+- `Grid columns` принимает 1, 2, 3, 4 или 6, `minItemWidth` задаёт порог `s`, `m` или `l`.
+- `Section` принимает `title`, `description` и `actions`, заголовок связывается с секцией.
+- `ResizablePanelGroup orientation` это `horizontal` или `vertical`, `onLayoutChange` отдаёт проценты.
+- `ResizablePanel` берёт `defaultSize`, `minSize` и `maxSize`, размеры нормализуются до 100 процентов.
+- `ResizableHandle withHandle` рисует ручку, клавиши стрелок и Home/End двигают границу.
+
+## Доступность
+
+- `Section` рендерит `section` с `aria-labelledby` на своём заголовке.
+- `ResizableHandle` имеет `role="separator"`, `aria-orientation` и текущие значения размера.
+- Ручка фокусируется и двигается с клавиатуры.
+
+## Плохие практики
+
+- Собирать колонки на `Stack`. Для сетки есть `Grid`.
+- Задавать панели в пикселях. Работайте с процентами и пределами.
+- Рисовать заголовок секции вручную. Проп `title` держит связь с разметкой.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-layout--default">Раскладка</StoryLink>, <StoryLink id="primitives-section--default">Секция</StoryLink>, <StoryLink id="primitives-resizable--horizontal">Панели</StoryLink>.

@@ -1,0 +1,64 @@
+---
+title: Lists and data
+description: Rows, key-value pairs, history, pages and empty states.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`List`, `ListRow`, `CollapsibleList`, `DescriptionList`, `Timeline`, `Pagination` and `StateMessage` show data and screen states.
+
+## When to use
+
+`List` for rows, `DescriptionList` for properties, `Timeline` for history, `Pagination` for pages, `StateMessage` for empty and error states.
+
+## Import
+
+```tsx
+import {
+  CollapsibleList,
+  DescriptionList,
+  List,
+  ListRow,
+  Pagination,
+  StateMessage,
+  Timeline,
+} from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<DescriptionList items={items} columns={2} />
+<List divided>
+  {rows.map((row) => (
+    <ListRow key={row.id} title={row.title} description={row.note} href={row.href} />
+  ))}
+</List>
+```
+
+## States
+
+- `List divided` adds dividers between rows.
+- `ListRow` takes `leading`, `title`, `description`, `meta` and `trailing`, `href` makes a link, `onClick` a button.
+- `CollapsibleList items` shows `initial` rows, the button gets `aria-expanded` and `aria-controls`.
+- `DescriptionList items` takes `label`, `value` and `id`, `columns` takes 1 to 4.
+- `Timeline items` takes `title`, `description`, `time`, `icon` and `tone` as `neutral`, `accent`, `success` or `error`.
+- `Pagination` takes `page`, `pageCount` and `onPageChange`, `siblingCount` and `labels` refine the look.
+- `StateMessage tone` is `neutral` or `error`, `title`, `text` and `action` build the message.
+
+## Accessibility
+
+- `List` and `DescriptionList` use `ul` and `dl` with `dt` and `dd`.
+- `ListRow` with `href` renders a link, with `onClick` a button.
+- `Pagination` is a `nav` with page buttons and `aria-current="page"`.
+- `StateMessage tone="error"` gets `role="alert"`, the normal mode gets `role="status"`.
+
+## Bad practices
+
+- Build rows from `div`. Use `List` and `ListRow`.
+- Put a separate button inside a clickable `ListRow` link.
+- Leave an empty screen without text. `StateMessage` explains the state.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-list--default">List</StoryLink>, <StoryLink id="primitives-description-list--default">Properties</StoryLink>, <StoryLink id="primitives-timeline--default">History</StoryLink>, <StoryLink id="primitives-pagination--default">Pages</StoryLink>, <StoryLink id="primitives-state-message--default">State</StoryLink>.

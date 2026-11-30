@@ -1,0 +1,55 @@
+---
+title: Media and code
+description: Images, gallery, carousel and code blocks.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Image`, `PhotoGallery`, `Carousel` and `CodeBlock` show media and code.
+
+## When to use
+
+`Image` for one picture, `PhotoGallery` for a grid with a viewer, `Carousel` for slides, `CodeBlock` for a listing with highlighting and copy.
+
+## Import
+
+```tsx
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, CodeBlock, CodeBlockContent, Image, PhotoGallery } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Carousel aria-label="Screens">
+  <CarouselContent>
+    <CarouselItem><Image src="/home.png" alt="Home" ratio="video" /></CarouselItem>
+  </CarouselContent>
+  <CarouselPrevious /><CarouselNext />
+</Carousel>
+```
+
+## States
+
+- `Image alt` is required, `ratio` is `auto`, `square`, `video` or `photo`, `placeholder` shows while loading, `fallback` on error.
+- `PhotoGallery items` takes `src`, `alt`, `caption` and `fallback`, `columns` takes 2, 3 or 4.
+- `Carousel orientation` is `horizontal` or `vertical`, `opts` sets `loop` and `align`, `setApi` gives control.
+- `CarouselItem basis` sets the slide width, `CarouselDots` hides when there is one slide.
+- `CodeBlock variant` is `default` or `destructive`, `size` is `default` or `sm`.
+- `CodeBlockContent` takes `language`, `lineNumbers`, `startLine` and `wrap`, `CodeBlockCopyButton` copies `value`.
+
+## Accessibility
+
+- `Image` requires `alt`, a decorative picture takes an empty `alt`.
+- Gallery buttons are labelled, arrows step photos in the viewer too.
+- `CarouselContent` scrolls with arrow keys and Home/End, slides have the group role.
+- `CodeBlockContent` is a group with a label and focus, copying is announced with `role="status"`.
+
+## Bad practices
+
+- Leave `alt` empty on a meaningful picture.
+- Load every gallery photo at once. `Image` defaults to `loading="lazy"`.
+- Wrap code in your own `pre`. Use `CodeBlock`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-image--default">Image</StoryLink>, <StoryLink id="primitives-photo-gallery--default">Gallery</StoryLink>, <StoryLink id="primitives-carousel--default">Carousel</StoryLink>, <StoryLink id="primitives-code-block--basic">Code</StoryLink>.
