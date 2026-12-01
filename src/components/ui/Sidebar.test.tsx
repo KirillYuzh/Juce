@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Sidebar,
   SidebarMenu,
@@ -41,6 +41,10 @@ beforeEach(() => {
     removeEventListener: () => {},
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function CollapsedIconSidebar() {
@@ -178,6 +182,24 @@ describe('Sidebar', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('button', { name: 'Свернуть панель' })).toBeTruthy();
   });
+
+  it('скрывает закрытую панель через inert и не дублирует это aria-hidden', () => {
+    render(
+      <SidebarProvider defaultOpen={false}>
+        <Sidebar>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton>Профиль</SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </Sidebar>
+      </SidebarProvider>
+    );
+    const aside = document.querySelector('aside');
+
+    expect(aside?.hasAttribute('inert')).toBe(true);
+    expect(aside?.hasAttribute('aria-hidden')).toBe(false);
+  });
 });
 
 describe('Sidebar в мобильном режиме', () => {
@@ -188,6 +210,9 @@ describe('Sidebar в мобильном режиме', () => {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton>Профиль</SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>Настройки</SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </Sidebar>
@@ -209,6 +234,13 @@ describe('Sidebar в мобильном режиме', () => {
     })) as unknown as typeof window.matchMedia;
   }
 
+  function openDrawer() {
+    stubMobile();
+    render(<MobileSidebar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
+    return screen.getByRole('dialog', { name: 'Боковая панель' });
+  }
+
   it('блокирует прокрутку, пока открыт drawer, и снимает после закрытия', () => {
     stubMobile();
     render(<MobileSidebar />);
@@ -218,5 +250,87 @@ describe('Sidebar в мобильном режиме', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('не держит закрытый drawer в дереве доступности', () => {
+    stubMobile();
+    render(<MobileSidebar />);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('aside')).toBeNull();
+  });
+
+  it('открывается нативным модальным <dialog>', () => {
+    const drawer = openDrawer();
+
+    expect(drawer.tagName).toBe('DIALOG');
+    expect(drawer.hasAttribute('open')).toBe(true);
+    expect(drawer.getAttribute('aria-modal')).toBe('true');
+    expect(drawer.getAttribute('aria-labelledby')).toBeTruthy();
+  });
+
+  it('закрывается по Escape, который dialog отдаёт событием cancel', () => {
+    const drawer = openDrawer();
+
+    fireEvent(drawer, new Event('cancel', { cancelable: true }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('закрывается кликом по подложке и не закрывается кликом внутри панели', () => {
+    const drawer = openDrawer();
+    vi.spyOn(drawer, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 280,
+      bottom: 800,
+      width: 280,
+      height: 800,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    fireEvent.click(drawer, { clientX: 10, clientY: 10 });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    fireEvent.click(drawer, { clientX: 500, clientY: 10 });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('не перехватывает Tab: фокус не перепрыгивает через концы панели', () => {
+    openDrawer();
+    const last = screen.getByRole('button', { name: 'Настройки' });
+    last.focus();
+
+    expect(fireEvent.keyDown(last, { key: 'Tab' })).toBe(true);
+    expect(document.activeElement).toBe(last);
+  });
+});
+
+describe('SidebarMenuButton и href', () => {
+  it('рендерит безопасный href ссылкой', () => {
+    render(
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton href="/docs">Документация</SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+
+    expect(screen.getByRole('link', { name: 'Документация' }).getAttribute('href')).toBe('/docs');
+  });
+
+  it('не пропускает небезопасный href в <a>', () => {
+    render(
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton href="javascript:alert(1)">Опасная</SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Опасная' }).hasAttribute('disabled')).toBe(true);
   });
 });

@@ -1,0 +1,50 @@
+---
+title: Индикаторы
+description: Метки, чипы, аватары и заглушки загрузки.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Badge`, `Chip`, `Avatar` и `Skeleton` показывают состояние и заполняют место до загрузки данных.
+
+## Когда брать
+
+Для статуса берите `Badge`, для фильтра или выбора `Chip`, для пользователя `Avatar`, для ожидания `Skeleton`.
+
+## Импорт
+
+```tsx
+import { Avatar, Badge, Chip, Skeleton } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Badge tone="success">Активен</Badge>
+<Chip active onClick={toggle}>Go</Chip>
+<Avatar initials="АЛ" size="m" />
+<Skeleton width={160} height={20} />
+```
+
+## Состояния
+
+- `Badge tone`: `neutral`, `accent`, `success`, `error`, `warning`.
+- `Chip` с `active` получает `aria-pressed`, `variant` задаёт `solid` или `outline`.
+- `Avatar` показывает `src` или `initials`, `size` принимает `s`, `m`, `l`.
+- `Skeleton` принимает `width`, `height` и `radius`.
+
+## Доступность
+
+- `Chip` это кнопка, состояние передаёт `aria-pressed`.
+- `Avatar` с `initials` или `alt` получает `role="img"` и имя, без них скрыт от скринридера.
+- `Skeleton` не объявляет загрузку, подпись для скринридера держите рядом.
+
+## Плохие практики
+
+- Передавать в `Badge` только иконку. Смысл теряется для скринридера.
+- Красить бейдж литералом. Цвет приходит из `tone`.
+- Оставлять `Skeleton` после загрузки. Показывайте данные.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-display--badges">Метки</StoryLink>, <StoryLink id="primitives-display--chips">Чипы</StoryLink>, <StoryLink id="primitives-display--avatars">Аватары</StoryLink>.

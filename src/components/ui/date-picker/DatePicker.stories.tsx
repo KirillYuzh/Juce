@@ -59,8 +59,8 @@ export const RangeWithPresets: Story = {
       source: {
         code: `<DatePicker
   mode="range"
-  value={range}
-  onChange={setRange}
+  value={value}
+  onChange={setValue}
   presets={[...defaultRangePresets, lastMonthPreset]}
 />`,
       },
@@ -106,8 +106,8 @@ export const MinMax: Story = {
   mode="single"
   value={value}
   onChange={setValue}
-  min={min}
-  max={max}
+  min={addDays(today(), -10)}
+  max={addDays(today(), 10)}
   placeholder="Доступны 3 недели"
 />`,
       },

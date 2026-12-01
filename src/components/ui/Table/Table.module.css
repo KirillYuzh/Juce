@@ -64,7 +64,7 @@
   transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
-.row[data-interactive]:focus-visible {
+.row[data-grid]:focus-visible {
   outline: var(--tb-focus-ring);
   outline-offset: -2px;
 }

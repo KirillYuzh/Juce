@@ -1,0 +1,63 @@
+---
+title: Answers and messages
+description: Markdown, messages, citations, steps, sources and errors.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Markdown`, `Message`, `Bubble`, `Reasoning`, `Sources`, `Task`, `Trace` and their parts build an assistant answer.
+
+## When to use
+
+`Markdown` for the answer text, `Message` and `Bubble` for turns, `Reasoning` for the thought trace, `Sources` and `InlineCitation` for links, `Task` and `Trace` for steps, `StackTrace` for an error.
+
+## Import
+
+```tsx
+import {
+  Bubble,
+  BubbleContent,
+  Markdown,
+  Message,
+  MessageContent,
+  MessageFooter,
+  MessageReactions,
+  Sources,
+} from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Message>
+  <MessageContent><Markdown streaming>{answer}</Markdown></MessageContent>
+  <MessageFooter><MessageReactions content={answer} onRetry={retry} /></MessageFooter>
+</Message>
+<Bubble align="end"><BubbleContent>{question}</BubbleContent></Bubble>
+```
+
+## States
+
+- `Markdown` takes a string, `streaming` keeps the flow, `linkComponent` and `linkTarget` drive links.
+- `Message align` is `start` or `end`, `Bubble variant` is `muted`, `accent` or `outline`.
+- `MessageReactions` takes `content`, `onRetry` and `retryOnly`, copying is announced separately.
+- `Reasoning` takes `text`, `isStreaming`, `duration` and `open`, it opens itself while streaming.
+- `Sources sources` drops repeats by `url`, `InlineCitationCard` opens the card on hover.
+- `Task status` is `running`, `error`, `done` or `pending`, `TaskItem` takes a `step`.
+- `Trace` gives a line, icon, title and disclosure, `StackTrace` parses the error text with `parseStackTrace`.
+
+## Accessibility
+
+- `Markdown` renders semantic `h2`, `ul` and `a`, without raw HTML.
+- `MessageReactions` changes the copy button label after the click.
+- `Task` and `Trace` open from a button with `aria-expanded`, steps stay text.
+
+## Bad practices
+
+- Insert answer HTML with `dangerouslySetInnerHTML`. Use `Markdown`.
+- Write source links as plain text. Use `Sources`.
+- Build steps by hand. They have `Task` and `Trace`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="chat-markdown--default">Markdown</StoryLink>, <StoryLink id="chat-message--bubbles">Messages</StoryLink>, <StoryLink id="chat-inline-citation--in-text">Citations</StoryLink>, <StoryLink id="chat-reasoning--complete">Reasoning</StoryLink>, <StoryLink id="chat-sources--expanded">Sources</StoryLink>, <StoryLink id="chat-task--running">Task</StoryLink>, <StoryLink id="chat-trace--default">Trace</StoryLink>, <StoryLink id="chat-stack-trace--expanded">Error</StoryLink>.

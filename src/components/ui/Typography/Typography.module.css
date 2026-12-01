@@ -1,42 +1,46 @@
-.text {
+:where(.text) {
   margin: 0;
   font-family: var(--tb-font-text);
 }
 
-.sizeXl {
-  font-size: 20px;
-  line-height: 28px;
+:where(.sizeXl) {
+  font-size: var(--tb-type-size-xl);
+  line-height: var(--tb-type-line-xl);
 }
 
-.sizeL {
-  font-size: 17px;
-  line-height: 24px;
+:where(.sizeL) {
+  font-size: var(--tb-type-size-l);
+  line-height: var(--tb-type-line-l);
 }
 
-.sizeM {
-  font-size: 15px;
-  line-height: 24px;
+:where(.sizeM) {
+  font-size: var(--tb-type-size-m);
+  line-height: var(--tb-type-line-m);
 }
 
-.sizeS {
-  font-size: 13px;
-  line-height: 20px;
+:where(.sizeS) {
+  font-size: var(--tb-type-size-s);
+  line-height: var(--tb-type-line-s);
 }
 
-.sizeXs {
-  font-size: 12px;
-  line-height: 18px;
+:where(.sizeXs) {
+  font-size: var(--tb-type-size-xs);
+  line-height: var(--tb-type-line-xs);
 }
 
-.weightRegular {
+:where(.weightRegular) {
   font-weight: 400;
 }
 
-.weightMedium {
+:where(.weightMedium) {
   font-weight: 500;
 }
 
-.weightBold {
+:where(.weightSemibold) {
+  font-weight: 600;
+}
+
+:where(.weightBold) {
   font-weight: 700;
 }
 
@@ -96,41 +100,49 @@
   }
 }
 
-.heading {
+:where(.heading) {
   margin: 0;
   font-family: var(--tb-font-heading);
   font-weight: 700;
   text-wrap: balance;
 }
 
-.level1 {
+:where(.level1) {
+  font-size: 36px;
+  line-height: 42px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+:where(.level2) {
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+:where(.level3) {
   font-size: 24px;
-  line-height: 28px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
 }
 
-.level2 {
+:where(.level4) {
   font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+:where(.level5) {
+  font-size: 18px;
   line-height: 26px;
+  font-weight: 600;
 }
 
-.level3 {
-  font-size: 17px;
+:where(.level6) {
+  font-size: 16px;
   line-height: 24px;
-}
-
-.level4 {
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.level5 {
-  font-size: 13px;
-  line-height: 20px;
-}
-
-.level6 {
-  font-size: 12px;
-  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .quote {

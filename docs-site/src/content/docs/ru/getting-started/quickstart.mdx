@@ -1,0 +1,83 @@
+---
+title: Быстрый старт
+description: Экран из Page, Card, Input и Button и смена темы.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Соберите экран подписки из четырёх компонентов кита и переключите тему. Код экрана на этой странице, состояния и поведение в Storybook.
+
+## Шаги
+
+<Steps>
+
+1. Подключите стили: `import 'juce-ui/styles.css'` даёт токены, утилиты и стили компонентов.
+2. Поставьте `data-theme` на `<html>`. Для переключения из интерфейса есть `ThemeProvider`.
+3. Соберите экран из `Page`, `Card`, `Input` и `Button`.
+4. Сравните результат с историями `Primitives/Page` в Storybook.
+
+</Steps>
+
+## Пример экрана
+
+```tsx
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Input,
+  Page,
+  PageContent,
+  PageHeader,
+} from 'juce-ui';
+
+export function SubscriptionPage() {
+  return (
+    <Page>
+      <PageHeader
+        title="Проект «Вектор»"
+        description="Сводка по репозиторию и последним изменениям."
+        actions={<Button href="/projects/vector/settings">Настройки</Button>}
+      />
+      <PageContent>
+        <Card>
+          <CardHeader>
+            <CardTitle>Подписка на релизы</CardTitle>
+            <CardDescription>Письмо приходит после каждого релиза.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Input placeholder="Электронная почта" type="email" required />
+          </CardContent>
+          <CardFooter>
+            <Button type="button" variant="secondary">
+              Подписаться
+            </Button>
+          </CardFooter>
+        </Card>
+      </PageContent>
+    </Page>
+  );
+}
+```
+
+`Page` задаёт вертикальный поток. `PageHeader` даёт заголовок с описанием и слот действий, `PageContent` держит контейнер. `Card` это поверхность с зонами `CardHeader`, `CardContent` и `CardFooter`.
+
+`Input` без `label` показывает `placeholder` подписью: по центру в пустом поле, наверху при фокусе и заполнении. `required` добавляет красную звёздочку. `Button` с `href` это ссылка, без `href` кнопка.
+
+## Смена темы
+
+```ts
+document.documentElement.dataset.theme = 'dark';
+```
+
+Тему задаёт атрибут `data-theme`. Значения: `light` (по умолчанию), `dark`, `heroui`, `heroui-dark` и тёмные пресеты `ocean`, `dune`, `dusk`, `silk`, `aurora`. Пресет меняет только акценты, нейтрали у всех тем общие. Класса `.dark` нет.
+
+Часть страницы оборачивают в `ThemeScope`: вложенный блок сбросит цвет родителя и возьмёт свой.
+
+Примеры в Storybook: <StoryLink id="primitives-page--repo">Страница репозитория</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink>, <StoryLink id="foundations-tokens--colors">Цвета</StoryLink>.

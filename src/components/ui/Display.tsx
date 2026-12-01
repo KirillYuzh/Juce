@@ -3,13 +3,23 @@ import styles from './Display.module.css';
 import { cx } from '../../lib/cx';
 import { clamp } from '../../lib/clamp';
 import { radiusStyle, type RadiusValue } from '../../lib/radius';
+import { useLabels } from '../../lib/labels';
 
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'error' | 'warning';
 
-export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; children: ReactNode }) {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  tone?: BadgeTone;
+}
+
+export function Badge({ tone = 'neutral', className, children, ...rest }: BadgeProps) {
   return (
     <span
-      className={cx(styles.badge, styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`])}
+      className={cx(
+        styles.badge,
+        styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`],
+        className
+      )}
+      {...rest}
     >
       {children}
     </span>
@@ -22,6 +32,7 @@ export interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
   active?: boolean;
   tone?: 'light' | 'dark';
   variant?: ChipVariant;
+  size?: 's' | 'm' | 'l';
   children: ReactNode;
 }
 
@@ -29,6 +40,7 @@ export function Chip({
   active,
   tone = 'light',
   variant = 'solid',
+  size = 'm',
   className,
   children,
   ...rest
@@ -38,6 +50,7 @@ export function Chip({
       type="button"
       className={cx(
         styles.chip,
+        styles[`chip-${size}`],
         tone === 'dark' && styles.chipDark,
         variant === 'outline' && styles.chipOutline,
         active && styles.chipActive,
@@ -51,18 +64,22 @@ export function Chip({
   );
 }
 
-export interface AvatarProps {
+export interface AvatarProps extends React.HTMLAttributes<HTMLElement> {
   src?: string;
   alt?: string;
   initials?: string;
   size?: 's' | 'm' | 'l';
-  className?: string;
 }
 
-export function Avatar({ src, alt = '', initials, size = 'm', className }: AvatarProps) {
+export function Avatar({ src, alt = '', initials, size = 'm', className, ...rest }: AvatarProps) {
   if (src) {
     return (
-      <img className={cx(styles.avatar, styles[`avatar-${size}`], className)} src={src} alt={alt} />
+      <img
+        className={cx(styles.avatar, styles[`avatar-${size}`], className)}
+        src={src}
+        alt={alt}
+        {...rest}
+      />
     );
   }
   return (
@@ -71,45 +88,62 @@ export function Avatar({ src, alt = '', initials, size = 'm', className }: Avata
       role={alt || initials ? 'img' : undefined}
       aria-label={alt || initials || undefined}
       aria-hidden={alt || initials ? undefined : true}
+      {...rest}
     >
       {initials}
     </span>
   );
 }
 
-export function Progress({
-  value,
-  tone = 'accent',
-  label,
-}: {
+export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value: number;
   tone?: 'accent' | 'brand';
   label?: string;
-}) {
+}
+
+export function Progress({ value, tone = 'accent', label, className, ...rest }: ProgressProps) {
   const clamped = clamp(value, 0, 100);
   return (
     <div
-      className={cx(styles.progress, tone === 'brand' && styles.progressAccent)}
+      className={cx(styles.progress, tone === 'brand' && styles.progressAccent, className)}
       role="progressbar"
       aria-label={label}
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}
+      {...rest}
     >
       <div className={styles.progressBar} style={{ width: `${clamped}%` }} />
     </div>
   );
 }
 
-export function Spinner({ size = 24 }: { size?: number }) {
+export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
+  size?: number;
+}
+
+export function Spinner({ size = 24, className, style, ...rest }: SpinnerProps) {
+  const labels = useLabels();
   return (
     <span
-      className={cx(styles.spinner, 'tb-motion-essential')}
-      style={{ width: size, height: size, borderWidth: Math.max(2, Math.round(size / 10)) }}
+      className={cx(styles.spinner, 'tb-motion-essential', className)}
+      style={{
+        ...style,
+        width: size,
+        height: size,
+        borderWidth: Math.max(2, Math.round(size / 10)),
+      }}
       role="status"
-      aria-label="Загрузка"
+      aria-label={labels.loading}
+      {...rest}
     />
   );
+}
+
+export interface SkeletonProps extends React.HTMLAttributes<HTMLSpanElement> {
+  width?: number | string;
+  height?: number | string;
+  radius?: RadiusValue;
 }
 
 export function Skeleton({
@@ -117,27 +151,29 @@ export function Skeleton({
   height = 16,
   radius,
   className,
-}: {
-  width?: number | string;
-  height?: number | string;
-  radius?: RadiusValue;
-  className?: string;
-}) {
+  style,
+  ...rest
+}: SkeletonProps) {
   return (
     <span
       className={cx(styles.skeleton, 'tb-motion-decorative', className)}
-      style={radiusStyle(radius, { display: 'block', width, height })}
+      style={radiusStyle(radius, { display: 'block', width, height, ...style })}
+      {...rest}
     />
   );
 }
 
-export function Divider({ className }: { className?: string }) {
-  return <hr className={cx(styles.divider, className)} />;
+export function Divider({ className, ...rest }: React.HTMLAttributes<HTMLHRElement>) {
+  return <hr className={cx(styles.divider, className)} {...rest} />;
 }
 
-export function Logo({ className, label = 'Джус' }: { className?: string; label?: string }) {
+export interface LogoProps extends React.HTMLAttributes<HTMLSpanElement> {
+  label?: string;
+}
+
+export function Logo({ className, label = 'Джус', ...rest }: LogoProps) {
   return (
-    <span className={cx(styles.logo, className)}>
+    <span className={cx(styles.logo, className)} {...rest}>
       <span className={styles.logoWord}>{label}</span>
     </span>
   );

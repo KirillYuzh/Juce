@@ -1,13 +1,16 @@
-export interface NavItem {
+export interface NavChild {
   title: string;
   href: string;
-  children?: Array<{ title: string; href: string }>;
 }
+
+/** A parent item is a submenu trigger (button), not a link, so only leaves require `href`. */
+export type NavItem =
+  | { title: string; href: string; children?: undefined }
+  | { title: string; children: NavChild[]; href?: string };
 
 export const homeNav: NavItem[] = [
   {
     title: 'Платформа',
-    href: '#',
     children: [
       { title: 'Ассистент Джупсик', href: '#/assistant' },
       { title: 'Поиск по документации', href: '#' },
@@ -19,7 +22,6 @@ export const homeNav: NavItem[] = [
   },
   {
     title: 'Разработчикам',
-    href: '#/researchers',
     children: [
       { title: 'Java-разработчикам', href: '#/researchers' },
       { title: 'Go-командам', href: '#/researchers' },
@@ -30,7 +32,6 @@ export const homeNav: NavItem[] = [
   },
   {
     title: 'Материалы',
-    href: '#',
     children: [
       { title: 'Статьи', href: '#' },
       { title: 'Задачи', href: '#' },
@@ -40,7 +41,6 @@ export const homeNav: NavItem[] = [
   },
   {
     title: 'Ещё',
-    href: '#',
     children: [
       { title: 'Документация', href: '#' },
       { title: 'API платформы', href: '#' },

@@ -1,18 +1,17 @@
-import { useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
+import { isValidElement, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import styles from './Image.module.css';
 import { cx } from '../../../lib/cx';
 
 export type ImageRatio = 'auto' | 'square' | 'video' | 'photo';
 export type ImageStatus = 'loading' | 'loaded' | 'error';
 
-export interface ImageProps {
+export interface ImageProps extends React.HTMLAttributes<HTMLSpanElement> {
   src?: string;
   /** Decorative images use alt="" */
   alt: string;
   fallback?: ReactNode;
   placeholder?: ReactNode;
   ratio?: ImageRatio;
-  className?: string;
   imgClassName?: string;
   loading?: 'eager' | 'lazy';
   decoding?: 'async' | 'sync' | 'auto';
@@ -30,6 +29,27 @@ const ratioClass: Record<ImageRatio, string | undefined> = {
   photo: styles.photo,
 };
 
+const INTERACTIVE_TAGS = new Set(['a', 'button', 'input', 'select', 'textarea', 'summary']);
+
+function isInteractiveFallback(node: ReactNode): boolean {
+  if (Array.isArray(node)) return node.some(isInteractiveFallback);
+  if (!isValidElement(node)) return false;
+  if (typeof node.type !== 'string') return true;
+  const props = node.props as {
+    children?: ReactNode;
+    href?: unknown;
+    onClick?: unknown;
+    tabIndex?: unknown;
+  };
+  return (
+    INTERACTIVE_TAGS.has(node.type) ||
+    props.href != null ||
+    typeof props.onClick === 'function' ||
+    props.tabIndex != null ||
+    isInteractiveFallback(props.children)
+  );
+}
+
 export function Image({
   src,
   alt,
@@ -45,6 +65,7 @@ export function Image({
   sizes,
   onLoad,
   onError,
+  ...rest
 }: ImageProps) {
   const [status, setStatus] = useState<ImageStatus>('loading');
 
@@ -53,18 +74,33 @@ export function Image({
   }, [src]);
 
   const state: ImageStatus = src ? status : 'error';
+  const isTextFallback = typeof fallback === 'string' || typeof fallback === 'number';
+  const namedAsImage = state === 'error' && Boolean(alt) && (fallback == null || isTextFallback);
+  const namedFallback = state === 'error' && Boolean(alt) && !namedAsImage;
+  const fallbackRole = namedFallback
+    ? isInteractiveFallback(fallback)
+      ? 'group'
+      : 'img'
+    : undefined;
 
   return (
     <span
       className={cx(styles.root, ratioClass[ratio], className)}
       data-slot="image"
       data-state={state}
-      role={state === 'error' && alt ? 'img' : undefined}
-      aria-label={state === 'error' && alt ? alt : undefined}
+      role={namedAsImage ? 'img' : undefined}
+      aria-label={namedAsImage ? alt : undefined}
+      {...rest}
     >
       {state === 'error' ? (
         fallback ? (
-          <span className={styles.fallback}>{fallback}</span>
+          <span
+            className={styles.fallback}
+            role={fallbackRole}
+            aria-label={fallbackRole ? alt : undefined}
+          >
+            {fallback}
+          </span>
         ) : null
       ) : (
         <>

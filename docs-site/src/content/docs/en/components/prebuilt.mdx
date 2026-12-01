@@ -1,0 +1,57 @@
+---
+title: Prebuilt cards
+description: Entity card, media panel and service card.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`DetailCard`, `MediaPanel` and `ServiceCard` build ready cards from kit parts.
+
+## When to use
+
+For an entity card with media, a panel with a picture and links, a short service card.
+
+## Import
+
+```tsx
+import { Badge, DetailCard, MediaPanel, ServiceCard } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<DetailCard
+  title="Juce"
+  description="React UI kit"
+  tags={<Badge tone="success">v0.6</Badge>}
+  media={<img src="/cover.png" alt="" />}
+  href="/juce"
+/>
+<ServiceCard title="Docs" description="Guides and tokens" link={{ label: "Open", href: "/docs" }} />
+```
+
+## States
+
+- `DetailCard` takes `title`, `description`, `tags`, `meta`, `media`, `mediaPosition`, `href` and `children`.
+- `mediaPosition` is `top`, `bottom`, `right`, `back`, `block` or `side`.
+- `DetailCard meta` takes `label` and `value`, each pair is one line.
+- `MediaPanel` takes `title`, `text`, `media`, `mediaWidth` and `links`.
+- `MediaPanel links` is `label`, `href` and `icon`, each link becomes a button.
+- `ServiceCard` takes `title`, `description` and `link` with `label` and `href`.
+
+## Accessibility
+
+- `DetailCard` with `href` becomes a link over the whole card.
+- `MediaPanel` renders an `h3` title and buttons with their own labels.
+- `ServiceCard` uses `TextLink`, so the link is reachable from the keyboard.
+- Media inside a card needs `alt`, or an empty `alt` when decorative.
+
+## Bad practices
+
+- Add `ProductCard` or `PromoCard`. `DetailCard` and `MediaPanel` exist.
+- Copy `Card` markup into a new component.
+- Put buttons inside a `DetailCard` that links the whole card.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="prebuilt-detail-card--default">DetailCard</StoryLink>, <StoryLink id="prebuilt-detail-card--media-positions">Media positions</StoryLink>, <StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>.

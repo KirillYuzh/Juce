@@ -48,12 +48,8 @@
 
 .title {
   margin: 0;
-  font: 500 17px/24px var(--tb-font-heading);
-}
-
-.subtitle {
-  font: 400 12px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
+  font: 600 var(--tb-type-size-m) / var(--tb-type-line-m) var(--tb-font-heading);
+  letter-spacing: normal;
 }
 
 .scroller {
@@ -74,29 +70,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px/20px var(--tb-font-text);
-  color: var(--tb-text-secondary);
-}
-
-.empty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 32px 20px;
-  text-align: center;
-}
-
-.emptyTitle {
-  font: 500 24px/28px var(--tb-font-heading);
-}
-
-.emptyText {
-  max-width: 360px;
-  font: 400 15px/24px var(--tb-font-text);
-  color: var(--tb-text-secondary);
 }
 
 .composer {
@@ -104,14 +77,17 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 20px 16px;
-  border-top: 1px solid var(--tb-border);
+}
+
+.pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tb-space-2);
+  padding-block: var(--tb-space-1);
 }
 
 .footnote {
-  margin: 0;
   text-align: center;
-  font: 400 11px/14px var(--tb-font-text);
-  color: var(--tb-text-muted);
 }
 
 @media (max-width: 599px) {

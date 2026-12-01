@@ -23,9 +23,9 @@ export function useRovingFocus({
   return useCallback(
     (event: KeyboardEvent) => {
       if (count === 0) return;
-      const base = index >= 0 ? index : 0;
       const step = (delta: number) => {
-        const next = base + delta;
+        if (index < 0) return delta > 0 ? 0 : count - 1;
+        const next = index + delta;
         return loop ? (next + count) % count : Math.min(Math.max(next, 0), count - 1);
       };
 

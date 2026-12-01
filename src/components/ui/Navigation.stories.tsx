@@ -11,6 +11,7 @@ type Story = StoryObj;
 export const SegmentedTabs: Story = {
   render: () => (
     <Tabs
+      defaultValue="java"
       items={[
         { id: 'java', label: 'Java' },
         { id: 'go', label: 'Go' },
@@ -26,6 +27,7 @@ export const UnderlineTabs: Story = {
     <div style={{ width: 720 }}>
       <Tabs
         variant="underline"
+        defaultValue="code"
         items={[
           { id: 'code', label: 'Код' },
           { id: 'issues', label: 'Задачи 12' },

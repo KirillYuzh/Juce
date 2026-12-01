@@ -1,0 +1,51 @@
+---
+title: Ввод запроса
+description: Поле ввода с отправкой, остановкой и файлами.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`PromptInput` принимает текст и файлы и отправляет их по Enter.
+
+## Когда брать
+
+Для строки запроса к ассистенту. Внутри готового экрана её уже использует `Chat`.
+
+## Импорт
+
+```tsx
+import { PromptInput } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<PromptInput
+  status={status}
+  onSubmit={({ text, files }) => send(text, files)}
+  onStop={stop}
+/>
+```
+
+## Состояния
+
+- `status`: `ready`, `submitted`, `streaming`, `error`; в `streaming` видна остановка.
+- `value` и `onValueChange` делают ввод управляемым, `defaultValue` задаёт старт.
+- `accept`, `multiple` и `maxFileSize` ограничивают файлы.
+- `disabled` блокирует отправку, `hint` меняет подпись под полем.
+
+## Доступность
+
+- Поле получает имя из `aria-label`, по умолчанию это «Сообщение ассистенту».
+- Enter отправляет, Shift+Enter добавляет строку, подсказка это описывает.
+- Кнопка остановки доступна, пока идёт стриминг.
+
+## Плохие практики
+
+- Ловить Enter вручную поверх формы. Компонент уже отправляет по Enter.
+- Отправлять пустую строку. Компонент блокирует пустой текст.
+- Терять файлы из payload. В `onSubmit` приходят `text` и `files`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="chat-prompt-input--default">Ввод запроса</StoryLink>.

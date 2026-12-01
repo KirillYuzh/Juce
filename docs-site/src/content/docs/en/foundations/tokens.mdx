@@ -1,0 +1,89 @@
+---
+title: Tokens
+description: Colour roles and the spacing, radius, type and motion scales.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A component takes colour, spacing, radius, type and motion from `--tb-*` roles. Literals in CSS are banned, so a theme or a structural change lands without touching components.
+
+## Colour and roles
+
+Neutrals are declared once through `light-dark()` and carry no hue; a theme sets accents.
+
+| Role                                                           | Purpose                            |
+| -------------------------------------------------------------- | ---------------------------------- |
+| `--tb-bg`, `--tb-surface`                                      | page background and card surface   |
+| `--tb-text-primary`                                            | primary text                       |
+| `--tb-text-secondary`, `--tb-text-tertiary`, `--tb-text-muted` | secondary and auxiliary text       |
+| `--tb-border`                                                  | divider border                     |
+| `--tb-primary`                                                 | main accent (button, active state) |
+| `--tb-accent`, `--tb-accent-soft`, `--tb-accent-text`          | semantic accent and its backing    |
+
+A role name describes a purpose, and the value comes from the theme, so `--tb-blue` never exists. Full set in Storybook: <StoryLink id="foundations-tokens--colors">Colors</StoryLink>.
+
+## Spacing
+
+The `--tb-space-*` scale is a multiple of 4px: `--tb-space-1: 4px`, `2: 8px`, `3: 12px`, `4: 16px`, `5: 20px`, `6: 24px`, `8: 32px`, `10: 40px`, `12: 48px`, `16: 64px`, `20: 80px`, `24: 96px`, `32: 128px`. The key is a multiplier.
+
+`gap`, `padding` and `margin` come only from this scale; a literal fails `npm run lint:css`. Live set in Storybook: <StoryLink id="foundations-tokens--spacing">Spacing</StoryLink>.
+
+## Radii
+
+The scale and roles live in `src/styles/structure.css`; shape does not depend on the theme.
+
+| Token              | Value |
+| ------------------ | ----- |
+| `--tb-radius-xxs`  | 4px   |
+| `--tb-radius-xs`   | 8px   |
+| `--tb-radius-s`    | 12px  |
+| `--tb-radius-m`    | 16px  |
+| `--tb-radius-l`    | 24px  |
+| `--tb-radius-pill` | 999px |
+
+Roles: `--tb-radius-control` (= `s`), `--tb-radius-surface` (= `l`), `--tb-radius-popover` (= `m`), `--tb-radius-chip` and `--tb-radius-switch` (= `pill`), `--tb-radius-avatar` (= `--tb-radius-circle`, 50%).
+
+The `radius` prop accepts only `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, never a number.
+
+A component computes a nested radius itself. The parent sets `--tb-radius-parent` and `--tb-radius-parent-padding`; the child takes the parent radius minus the padding while the padding is below half the radius, otherwise it keeps its own radius. An explicit `radius` turns the computation off. `nestedRadius` from `lib/radius` does the math, and CSS writes it as:
+
+```
+max(0px, calc(var(--tb-radius-parent) - var(--tb-radius-parent-padding)))
+```
+
+Examples in Storybook: <StoryLink id="prebuilt-layout--nested-radius">Nested radius</StoryLink>.
+
+## Typography
+
+Families: `--tb-font-heading` and `--tb-font-text` (Manrope), `--tb-font-quote` (Linux Libertine), `--tb-font-mono` (JetBrains Mono).
+
+| Token                                     | Size / line |
+| ----------------------------------------- | ----------- |
+| `--tb-type-size-xs` / `--tb-type-line-xs` | 12 / 18px   |
+| `--tb-type-size-s` / `--tb-type-line-s`   | 13 / 20px   |
+| `--tb-type-size-m` / `--tb-type-line-m`   | 15 / 24px   |
+| `--tb-type-size-l` / `--tb-type-line-l`   | 17 / 24px   |
+| `--tb-type-size-xl` / `--tb-type-line-xl` | 20 / 28px   |
+
+`Text` and form fields both use the scale. Examples in Storybook: <StoryLink id="foundations-tokens--typography">Typography</StoryLink>, <StoryLink id="foundations-tokens--icons">Icons</StoryLink>.
+
+## Motion
+
+Durations: `--tb-duration-fast` (120ms), `--tb-duration-base` (180ms), `--tb-duration-slow` (280ms). Curves: `--tb-ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`) and `--tb-ease-out`. Service cycles have their own tokens: `spin`, `blink`, `shimmer`, `ambient`, `ambient-slow`.
+
+## Bad practices
+
+`npm run lint:css` catches all of these.
+
+- Write a colour literal, such as `#1f6feb`. The colour comes from a `--tb-*` role.
+- Style a component by theme name: `[data-theme='ocean'] .card`. A theme changes only the `--tb-*` roles.
+- Set spacing or a radius as a number. Take the value from the `--tb-space-*` or `--tb-radius-*` scale.
+- Declare `:hover` outside `@media (hover: hover)`. The linter accepts only that form.
+- Write `transition: all` or a duration without a token. List the property and take the time from `--tb-duration-*`.
+- Add a local `@media (prefers-reduced-motion: reduce)` in a CSS module. That rule lives in `src/styles/motion.css`.
+
+Vendor CSS under `src/patterns/using-other-libs` is exempt from the kit rules.
+
+## Spacing debt
+
+Spacing literals already in the code are pinned in `tools/css-token-baseline.json`. A new literal fails the linter, so the baseline only moves down: `node scripts/check-css.mjs --write-baseline` rewrites it when the debt did not grow. Growth needs an explicit `--force`.

@@ -1,0 +1,61 @@
+---
+title: Juce
+description: 'The juce-ui React UI kit: primitives, AI patterns, blocks and pages.'
+template: splash
+hero:
+  title: Juce
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Juce is a React UI kit in TypeScript for React 19. `juce-ui` ships primitives, AI patterns, blocks and pages, and works inside an application or a separate project.
+
+## What the kit contains
+
+- `components/ui`: buttons, cards, fields, navigation, dialogs, tables, sidebar.
+- `components/ai`: `Chat`, `PromptInput`, `Message`, `Reasoning`, `Sources`, `Markdown`.
+- `components/blocks`: `Header` and `Footer`.
+- Ready-made screens in Storybook, under `Primitives/Page`.
+
+## Start here
+
+<CardGrid>
+  <LinkCard
+    title="Install"
+    description="Requirements, the package, CSS entries and the theme before first paint."
+    href="/en/getting-started/install"
+  />
+  <LinkCard
+    title="Quickstart"
+    description="One screen from Page, Card, Input and Button."
+    href="/en/getting-started/quickstart"
+  />
+  <LinkCard
+    title="Layers and boundaries"
+    description="Which layer may import which."
+    href="/en/foundations/layers"
+  />
+  <LinkCard
+    title="Tokens"
+    description="Colour, radii, type and spacing."
+    href="/en/foundations/tokens"
+  />
+  <LinkCard
+    title="Themes"
+    description="data-theme, light and dark sets, ThemeProvider and ThemeScope."
+    href="/en/foundations/theming"
+  />
+  <LinkCard
+    title="Components"
+    description="What the kit includes and where to find a state."
+    href="/en/components"
+  />
+</CardGrid>
+
+## Storybook
+
+Storybook is the source of truth for props, states and the a11y panel. `npm run storybook` serves `http://localhost:6006`.
+
+<Aside type="note" title="Before the first component">
+Connect the styles and put `data-theme` on `<html>`. Without both, components render in the default theme. The steps are in Install.
+</Aside>

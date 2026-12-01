@@ -80,6 +80,38 @@ describe('Text', () => {
     expect(link.classList.contains(styles.linkTextHover)).toBe(true);
   });
 
+  it('opens an external href in a new tab', () => {
+    render(<Text href="https://example.com/docs">Документация</Text>);
+
+    const link = screen.getByRole('link', { name: 'Документация' });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+  });
+
+  it('keeps a mailto href as a plain link', () => {
+    render(<Text href="mailto:help@juce.edu">Написать</Text>);
+
+    const link = screen.getByRole('link', { name: 'Написать' });
+    expect(link.getAttribute('href')).toBe('mailto:help@juce.edu');
+    expect(link.getAttribute('target')).toBeNull();
+  });
+
+  it('drops the anchor for an unsafe href, keeping the typography', () => {
+    render(
+      <Text href="javascript:alert(1)" size="l" weight="bold">
+        Опасная ссылка
+      </Text>
+    );
+
+    const text = screen.getByText('Опасная ссылка');
+    expect(text.tagName).toBe('P');
+    expect(text.closest('a')).toBeNull();
+    expect(text.hasAttribute('href')).toBe(false);
+    expect(text.classList.contains(styles.sizeL)).toBe(true);
+    expect(text.classList.contains(styles.weightBold)).toBe(true);
+    expect(text.classList.contains(styles.linkText)).toBe(false);
+  });
+
   it('keeps the paragraph tag without href', () => {
     render(<Text>Обычный текст</Text>);
 

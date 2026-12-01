@@ -1,0 +1,53 @@
+---
+title: Layers and boundaries
+description: What a layer may import and the linter that holds the line.
+---
+
+import ArchitectureFlow from '@docs/components/ArchitectureFlow';
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A layer decides what its code may import. The `boundaries/dependencies` rule in `eslint.config.js` holds this on every `npm run lint`: an import outside the policy comes back as an error.
+
+## Diagram
+
+<ArchitectureFlow client:only="react" lang="en" />
+
+Dependencies point downward: a layer takes only what sits below it. Imports are denied by default (`default: 'disallow'`), so the policy names every allowed package.
+
+## Table
+
+| Layer                     | May import                                                           |
+| ------------------------- | -------------------------------------------------------------------- |
+| `src/lib`                 | `lib`                                                                |
+| `src/data`                | `lib`, `data`                                                        |
+| `src/components/ui`       | `lib`, `ui`                                                          |
+| `src/components/ai`       | `lib`, `ui`, `ai`                                                    |
+| `src/components/prebuilt` | `lib`, `ui`, `prebuilt`                                              |
+| `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks`                            |
+| `src/patterns`            | `lib`, `ui`, `prebuilt`                                              |
+| `src/pages`               | `lib`, `data`, `ui`, `prebuilt`, `ai`, `blocks`, `patterns`, `pages` |
+
+`blocks` sees data and composes `prebuilt`. `patterns` sees no data. `pages` opens everything.
+
+## Why
+
+`src/components/ui` imports `lib` and itself. Values arrive as props, so data and markup never meet, and `ui` cannot be imported from `data`.
+
+`ai` composes `ui` into AI patterns, `prebuilt` gives ready compositions over `ui`. `blocks` takes primitives and compositions without reaching inside `ui`, and sees neither `ai` nor `patterns`.
+
+`blocks` is the only place where `data` and `ui` meet.
+
+Third-party examples live in `patterns`: `no-restricted-imports` bans `@antv/*` and `@joint/*` in `src/components/**` and `src/pages/**`. Template pages use them directly. react-bits components sit in `src/patterns/using-other-libs/react-bits` and are called from stories without wrappers. They read colours through `getComputedStyle` and convert them to hex, because canvas does not understand `var()`.
+
+## Linter
+
+`npm run lint` runs `eslint .`, and a violation comes back as an error naming the layer. Stories, tests (`*.stories.tsx`, `*.test.*`) and `src/*.tsx` stay outside the contract. A new import is added by editing the policy with a reason.
+
+Example in Storybook: <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Architecture graph</StoryLink>.
+
+## Bad practices
+
+- Import a package a layer does not list. The policy allows only the named ones, everything else is an error.
+- Import `@antv/*` or `@joint/*` from `src/components/**` and `src/pages/**`. Those libraries live in `patterns`.
+- Cross a boundary through a relative path (`../../data/...`). That form returns the same error.
+- Copy code into another layer to get around the policy. Add the import by editing the policy with a reason.

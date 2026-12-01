@@ -15,6 +15,7 @@ import { Icon } from './Icon';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 import { clamp } from '../../lib/clamp';
+import { useLabels } from '../../lib/labels';
 
 export type QuestionnaireAnswers = Record<string, string | string[]>;
 
@@ -71,12 +72,14 @@ function answered(item: QuestionnaireItemConfig, answers: QuestionnaireAnswers) 
   return Boolean(value && value.trim());
 }
 
-export interface QuestionnaireProps {
+export interface QuestionnaireProps extends Omit<
+  React.FormHTMLAttributes<HTMLFormElement>,
+  'onSubmit'
+> {
   items: readonly QuestionnaireItemConfig[];
   onSubmit: (answers: QuestionnaireAnswers) => void;
   defaultValues?: QuestionnaireAnswers;
   children: ReactNode;
-  className?: string;
 }
 
 export function Questionnaire({
@@ -85,7 +88,9 @@ export function Questionnaire({
   defaultValues,
   children,
   className,
+  ...rest
 }: QuestionnaireProps) {
+  const labels = useLabels();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuestionnaireAnswers>(defaultValues ?? {});
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +131,7 @@ export function Questionnaire({
   const next = () => {
     if (!active) return;
     if (active.required && !answered(active, answers)) {
-      setError('Выберите ответ, чтобы продолжить');
+      setError(labels.answerRequired);
       return;
     }
     goTo(index + 1);
@@ -136,7 +141,7 @@ export function Questionnaire({
     const invalid = items.findIndex((item) => item.required && !answered(item, answers));
     if (invalid >= 0) {
       setIndex(invalid);
-      setError('Выберите ответ, чтобы продолжить');
+      setError(labels.answerRequired);
       return;
     }
     const result: QuestionnaireAnswers = {};
@@ -178,6 +183,7 @@ export function Questionnaire({
     >
       <form
         className={cx(styles.form, className)}
+        {...rest}
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
           if (isLast) submit();
@@ -190,13 +196,17 @@ export function Questionnaire({
   );
 }
 
-export function QuestionnaireProgress({ className }: { className?: string }) {
+export function QuestionnaireProgress({
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  const labels = useLabels();
   const { index, items } = useQuestionnaire('QuestionnaireProgress');
   const total = items.length || 1;
   return (
-    <div className={cx(styles.progress, className)}>
+    <div className={cx(styles.progress, className)} {...rest}>
       <span className={styles.progressText}>
-        Вопрос {Math.min(index + 1, total)} из {total}
+        {labels.questionnaireStep(Math.min(index + 1, total), total)}
       </span>
       <div
         className={styles.progressTrack}
@@ -204,7 +214,7 @@ export function QuestionnaireProgress({ className }: { className?: string }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index + 1}
-        aria-label="Пройдено вопросов"
+        aria-label={labels.questionnaireProgress}
       >
         <span
           className={styles.progressFill}
@@ -215,13 +225,12 @@ export function QuestionnaireProgress({ className }: { className?: string }) {
   );
 }
 
-export interface QuestionnaireItemProps {
+export interface QuestionnaireItemProps extends React.HTMLAttributes<HTMLFieldSetElement> {
   name: string;
   children: ReactNode;
-  className?: string;
 }
 
-export function QuestionnaireItem({ name, children, className }: QuestionnaireItemProps) {
+export function QuestionnaireItem({ name, children, className, ...rest }: QuestionnaireItemProps) {
   const { items, index } = useQuestionnaire('QuestionnaireItem');
   const item = items.find((entry) => entry.name === name);
   const position = items.findIndex((entry) => entry.name === name);
@@ -246,6 +255,7 @@ export function QuestionnaireItem({ name, children, className }: QuestionnaireIt
         className={cx(styles.item, className)}
         hidden={!isActive}
         inert={!isActive || undefined}
+        {...rest}
       >
         {children}
       </fieldset>
@@ -253,19 +263,39 @@ export function QuestionnaireItem({ name, children, className }: QuestionnaireIt
   );
 }
 
-export function QuestionnaireTitle({ children }: { children: ReactNode }) {
-  return <legend className={styles.title}>{children}</legend>;
+export function QuestionnaireTitle({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLLegendElement>) {
+  return (
+    <legend className={cx(styles.title, className)} {...rest}>
+      {children}
+    </legend>
+  );
 }
 
-export function QuestionnaireDescription({ children }: { children?: ReactNode }) {
+export function QuestionnaireDescription({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLParagraphElement>) {
   if (!children) return null;
-  return <p className={styles.description}>{children}</p>;
+  return (
+    <p className={cx(styles.description, className)} {...rest}>
+      {children}
+    </p>
+  );
 }
 
-export function QuestionnaireChoices({ children }: { children: ReactNode }) {
+export function QuestionnaireChoices({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
   let order = 0;
   return (
-    <div className={styles.choices}>
+    <div className={cx(styles.choices, className)} {...rest}>
       {Children.map(children, (child) => {
         if (!isValidElement(child) || child.type !== QuestionnaireChoice) return child;
         const current = order;
@@ -276,13 +306,17 @@ export function QuestionnaireChoices({ children }: { children: ReactNode }) {
   );
 }
 
-export interface QuestionnaireChoiceProps {
+export interface QuestionnaireChoiceProps extends React.HTMLAttributes<HTMLLabelElement> {
   value: string;
   children: ReactNode;
-  className?: string;
 }
 
-export function QuestionnaireChoice({ value, children, className }: QuestionnaireChoiceProps) {
+export function QuestionnaireChoice({
+  value,
+  children,
+  className,
+  ...rest
+}: QuestionnaireChoiceProps) {
   const { active, answers, toggleChoice } = useQuestionnaire('QuestionnaireChoice');
   const configured = useContext(QuestionnaireItemContext);
   const order = useContext(ChoiceOrderContext);
@@ -303,6 +337,7 @@ export function QuestionnaireChoice({ value, children, className }: Questionnair
       className={cx(styles.choice, className)}
       data-selected={selected || undefined}
       data-multiple={multiple || undefined}
+      {...rest}
     >
       <input
         type={multiple ? 'checkbox' : 'radio'}
@@ -319,13 +354,17 @@ export function QuestionnaireChoice({ value, children, className }: Questionnair
   );
 }
 
-export interface QuestionnaireInputProps {
+export interface QuestionnaireInputProps extends React.HTMLAttributes<HTMLDivElement> {
   label: string;
   placeholder?: string;
-  className?: string;
 }
 
-export function QuestionnaireInput({ label, placeholder, className }: QuestionnaireInputProps) {
+export function QuestionnaireInput({
+  label,
+  placeholder,
+  className,
+  ...rest
+}: QuestionnaireInputProps) {
   const { active, answers, setInput } = useQuestionnaire('QuestionnaireInput');
   const configured = useContext(QuestionnaireItemContext);
   const id = useDomId();
@@ -334,7 +373,7 @@ export function QuestionnaireInput({ label, placeholder, className }: Questionna
   const value = answers[otherKey(item.name)];
 
   return (
-    <div className={cx(styles.inputRow, className)}>
+    <div className={cx(styles.inputRow, className)} {...rest}>
       <label className={styles.inputLabel} htmlFor={id}>
         {label}
       </label>
@@ -350,56 +389,83 @@ export function QuestionnaireInput({ label, placeholder, className }: Questionna
   );
 }
 
-export function QuestionnaireError() {
+export function QuestionnaireError({
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLParagraphElement>) {
   const { error } = useQuestionnaire('QuestionnaireError');
   if (!error) return null;
   return (
-    <p className={styles.error} role="alert">
+    <p className={cx(styles.error, className)} role="alert" {...rest}>
       <Icon name="alertCircle" size={16} />
       {error}
     </p>
   );
 }
 
-export function QuestionnaireActions({ children }: { children: ReactNode }) {
-  return <div className={styles.actions}>{children}</div>;
+export function QuestionnaireActions({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.actions, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
-export function QuestionnairePrevious({ label = 'Назад' }: { label?: string }) {
+export function QuestionnairePrevious({
+  label,
+  ...rest
+}: Omit<React.ComponentProps<typeof Button>, 'children'> & { label?: string }) {
+  const labels = useLabels();
   const { isFirst, previous } = useQuestionnaire('QuestionnairePrevious');
   return (
-    <Button variant="outline" size="m" disabled={isFirst} onClick={previous}>
-      {label}
+    <Button variant="outline" size="m" disabled={isFirst} onClick={previous} {...rest}>
+      {label ?? labels.back}
     </Button>
   );
 }
 
-export function QuestionnaireSkip({ label = 'Пропустить' }: { label?: string }) {
+export function QuestionnaireSkip({
+  label,
+  ...rest
+}: Omit<React.ComponentProps<typeof Button>, 'children'> & { label?: string }) {
+  const labels = useLabels();
   const { active, isLast, skip } = useQuestionnaire('QuestionnaireSkip');
   if (!active || active.required || isLast) return null;
   return (
-    <Button variant="ghost" size="m" onClick={skip}>
-      {label}
+    <Button variant="ghost" size="m" onClick={skip} {...rest}>
+      {label ?? labels.skip}
     </Button>
   );
 }
 
-export function QuestionnaireNext({ label = 'Далее' }: { label?: string }) {
+export function QuestionnaireNext({
+  label,
+  ...rest
+}: Omit<React.ComponentProps<typeof Button>, 'children'> & { label?: string }) {
+  const labels = useLabels();
   const { isLast } = useQuestionnaire('QuestionnaireNext');
   if (isLast) return null;
   return (
-    <Button variant="primary" size="m" type="submit">
-      {label}
+    <Button variant="primary" size="m" type="submit" {...rest}>
+      {label ?? labels.next}
     </Button>
   );
 }
 
-export function QuestionnaireSubmit({ label = 'Отправить' }: { label?: string }) {
+export function QuestionnaireSubmit({
+  label,
+  ...rest
+}: Omit<React.ComponentProps<typeof Button>, 'children'> & { label?: string }) {
+  const labels = useLabels();
   const { isLast } = useQuestionnaire('QuestionnaireSubmit');
   if (!isLast) return null;
   return (
-    <Button variant="secondary" size="m" type="submit">
-      {label}
+    <Button variant="secondary" size="m" type="submit" {...rest}>
+      {label ?? labels.submit}
     </Button>
   );
 }

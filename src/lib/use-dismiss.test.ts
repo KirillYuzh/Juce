@@ -46,6 +46,7 @@ describe('useDismiss', () => {
     pointerDown(elsewhere);
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenCalledWith('outside');
   });
 
   it('dismisses on Escape', () => {
@@ -54,6 +55,7 @@ describe('useDismiss', () => {
     pressEscape(document);
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenCalledWith('escape');
   });
 
   it('ignores an outside pointer down when outside is false', () => {

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useThemeTokens } from '../../../lib/use-theme-tokens';
+import { themeInitScript } from '../../../styles/theme-script';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 
 function Consumer() {
@@ -87,6 +88,20 @@ describe('ThemeProvider', () => {
 
     expect(document.documentElement.dataset.theme).toBe('ocean');
     expect(window.localStorage.getItem('juce-theme')).toBe('ocean');
+  });
+
+  it('ignores a theme left on the document root and follows its own storage', () => {
+    document.documentElement.dataset.theme = 'ocean';
+    window.localStorage.setItem('juce-theme', 'dusk');
+
+    render(
+      <ThemeProvider defaultTheme="dark" storageKey="juce-theme">
+        <Consumer />
+      </ThemeProvider>
+    );
+
+    expect(document.documentElement.dataset.theme).toBe('dusk');
+    expect(screen.getByTestId('current').textContent).toBe('dusk');
   });
 
   it('lets a controlled theme win over storage and the default', () => {
@@ -191,5 +206,32 @@ describe('ThemeProvider', () => {
 
     unmount();
     document.documentElement.style.removeProperty('--tb-accent');
+  });
+});
+
+describe('themeInitScript', () => {
+  it('applies the stored theme to the document root before React renders', () => {
+    window.localStorage.setItem('juce-theme', 'silk');
+
+    new Function(themeInitScript({ storageKey: 'juce-theme' }))();
+
+    expect(document.documentElement.dataset.theme).toBe('silk');
+  });
+
+  it('falls back to defaultTheme for an unknown stored value', () => {
+    window.localStorage.setItem('juce-theme', 'missing');
+
+    new Function(themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'heroui' }))();
+
+    expect(document.documentElement.dataset.theme).toBe('heroui');
+  });
+
+  it('embeds the storage key and a valid theme without raw undefined', () => {
+    const script = themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'dark' });
+
+    expect(script).toContain('"juce-theme"');
+    expect(script).toContain('"dark"');
+    expect(script).not.toContain('undefined');
+    expect(themeInitScript()).not.toContain('undefined');
   });
 });

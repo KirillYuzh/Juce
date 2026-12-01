@@ -12,61 +12,72 @@
 }
 
 .label {
-  font: 500 13px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--tb-space-1);
+  font: 500 13px/20px var(--tb-font-text);
 }
 
 .control {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .control-l {
-  --tb-field-pad-inline: max(16px, var(--tb-radius, var(--tb-radius-control)));
-  --tb-field-pad-block: 16px;
+  --tb-field-pad-inline: var(--tb-space-4);
+  --tb-field-font-size: var(--tb-type-size-l);
+  --tb-field-text-line: var(--tb-type-line-l);
   --tb-float-label-top: 6px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
+  --tb-select-height: 56px;
+  --tb-select-inline-end: var(--tb-space-3);
+  --tb-field-height: 56px;
 }
 
 .control-m {
-  --tb-field-pad-inline: max(14px, var(--tb-radius, var(--tb-radius-control)));
-  --tb-field-pad-block: 10px;
+  --tb-field-pad-inline: var(--tb-space-4);
+  --tb-field-font-size: var(--tb-type-size-m);
+  --tb-field-text-line: var(--tb-type-line-m);
   --tb-float-label-top: 2px;
-  --tb-float-label-size: 11px;
+  --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
+  --tb-select-height: 44px;
+  --tb-select-inline-end: var(--tb-space-3);
+  --tb-field-height: 44px;
 }
 
 .control-s {
-  --tb-field-pad-inline: max(10px, var(--tb-radius, var(--tb-radius-xs)));
-  --tb-field-pad-block: 6px;
+  --tb-field-pad-inline: var(--tb-space-3);
+  --tb-field-font-size: var(--tb-type-size-s);
+  --tb-field-text-line: var(--tb-type-line-s);
   --tb-float-label-top: 0;
-  --tb-float-label-size: 10px;
-  --tb-float-label-line: 12px;
-}
-
-.control-textarea {
-  --tb-field-pad-inline: 16px;
-  --tb-field-pad-block: 16px;
-  --tb-float-label-top: 6px;
   --tb-float-label-size: 12px;
   --tb-float-label-line: 16px;
+  --tb-select-height: 36px;
+  --tb-select-inline-end: var(--tb-space-2);
+  --tb-field-height: 36px;
 }
 
 .requiredMark {
   color: var(--tb-error);
-  margin-inline-start: 2px;
+}
+
+.placeholderOverlay .requiredMark {
+  margin-inline-start: var(--tb-space-1);
 }
 
 .placeholderOverlay {
   position: absolute;
-  inset-inline-start: var(--tb-field-pad-inline, 16px);
+  inset-inline-start: var(--tb-field-pad-inline, var(--tb-space-4));
+  inset-inline-end: var(--tb-field-pad-inline, var(--tb-space-4));
   top: 50%;
-  max-width: calc(100% - var(--tb-field-pad-inline, 16px) - 40px);
   overflow: hidden;
   color: var(--tb-text-muted);
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 var(--tb-field-font-size, var(--tb-type-size-m)) /
+    var(--tb-field-text-line, var(--tb-type-line-m)) var(--tb-font-text);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
@@ -78,18 +89,18 @@
     color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
+.control.hasSuffix .placeholderOverlay {
+  inset-inline-end: calc(var(--tb-field-pad-inline, var(--tb-space-4)) + var(--tb-space-10));
+}
+
 .placeholderInput {
   transform-origin: left center;
 }
 
 .placeholderTextarea {
-  top: 16px;
+  top: var(--tb-float-textarea-top, 16px);
   transform: none;
   transform-origin: left top;
-}
-
-.placeholderSmall {
-  font: 400 16px/16px var(--tb-font-text);
 }
 
 .input.float:focus + .placeholderOverlay,
@@ -107,12 +118,14 @@
 .textarea {
   --tb-radius-fallback: var(--tb-radius-control);
   width: 100%;
+  min-width: 0;
   border: 0;
   border-radius: var(--tb-radius, var(--tb-radius-fallback));
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border-control);
   color: var(--tb-text-primary);
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 var(--tb-field-font-size, var(--tb-type-size-m)) /
+    var(--tb-field-text-line, var(--tb-type-line-m)) var(--tb-font-text);
   outline: none;
   transition:
     background-color var(--tb-duration-fast) var(--tb-ease-standard),
@@ -121,34 +134,40 @@
 
 .size-l {
   min-height: 56px;
-  padding: 16px;
-  padding-inline-start: max(16px, var(--tb-radius, var(--tb-radius-fallback)));
+  padding: var(--tb-space-4);
+  padding-inline: var(--tb-field-pad-inline, var(--tb-space-4));
 }
 
 .size-m {
   min-height: 44px;
-  padding: 10px 14px;
-  padding-inline-start: max(14px, var(--tb-radius, var(--tb-radius-fallback)));
+  padding: var(--tb-space-2) var(--tb-field-pad-inline, var(--tb-space-3));
 }
 
 .size-s {
   --tb-radius-fallback: var(--tb-radius-xs);
-  min-height: 32px;
-  padding: 6px 10px;
-  padding-inline-start: max(10px, var(--tb-radius, var(--tb-radius-fallback)));
-  font: 400 16px/16px var(--tb-font-text);
+  min-height: 36px;
+  padding: var(--tb-space-2) var(--tb-field-pad-inline, var(--tb-space-3));
+  line-height: var(--tb-field-text-line, 20px);
 }
 
 .size-l.float {
-  padding-block: 24px 8px;
+  padding-block: var(--tb-space-6) var(--tb-space-2);
 }
 
 .size-m.float {
-  padding-block: 18px 2px;
+  min-height: 52px;
+  padding-block: var(--tb-space-5) var(--tb-space-2);
 }
 
 .size-s.float {
-  padding-block: 14px 0;
+  min-height: 44px;
+  padding-block: var(--tb-space-4) var(--tb-space-2);
+}
+
+/* У pill радиус равен половине высоты, поэтому и отступ по бокам равен ей. */
+.pill {
+  --tb-field-pad-inline: calc(var(--tb-field-height, 56px) / 2);
+  padding-inline: var(--tb-field-pad-inline);
 }
 
 .input::placeholder,
@@ -171,12 +190,37 @@
 
 .textarea {
   min-height: 120px;
-  padding: 16px;
+  padding: var(--tb-space-4);
   resize: vertical;
+}
+
+.textarea-l {
+  --tb-float-textarea-top: 16px;
+}
+
+.textarea-m {
+  --tb-float-textarea-top: 12px;
+  min-height: 96px;
+  padding-block: var(--tb-space-3);
+}
+
+.textarea-s {
+  --tb-float-textarea-top: 10px;
+  --tb-radius-fallback: var(--tb-radius-xs);
+  min-height: 80px;
+  padding-block: var(--tb-space-2);
 }
 
 .textarea.float {
   padding-top: 24px;
+}
+
+.textarea-m.float {
+  padding-top: var(--tb-space-5);
+}
+
+.textarea-s.float {
+  padding-top: var(--tb-space-4);
 }
 
 .selectWrap {
@@ -189,7 +233,9 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 12px 4px 4px;
+  min-height: var(--tb-select-height, 56px);
+  padding: var(--tb-space-1);
+  padding-inline-end: var(--tb-select-inline-end, var(--tb-space-3));
   border-radius: var(--tb-radius-popover);
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border-control);
@@ -210,11 +256,12 @@
 .selectValue {
   flex: 1;
   min-width: 0;
-  padding: 12px 16px;
+  padding: 0 var(--tb-field-pad-inline, var(--tb-space-4));
   overflow: hidden;
   border-radius: var(--tb-radius-control);
   background: transparent;
-  font: 400 16px/24px var(--tb-font-text);
+  font: 400 var(--tb-field-font-size, var(--tb-type-size-l)) /
+    var(--tb-field-text-line, var(--tb-type-line-l)) var(--tb-font-text);
   color: var(--tb-text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -271,10 +318,11 @@
   justify-content: space-between;
   gap: 8px;
   flex: none;
-  padding: 10px 16px;
+  padding: var(--tb-space-2) var(--tb-space-4);
   border-radius: var(--tb-radius-control);
   text-align: left;
-  font: 400 15px/24px var(--tb-font-text);
+  font: 400 var(--tb-field-font-size, var(--tb-type-size-l)) /
+    var(--tb-field-text-line, var(--tb-type-line-l)) var(--tb-font-text);
   color: var(--tb-text-primary);
   cursor: pointer;
   transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);
@@ -298,30 +346,40 @@
 
 .suffix {
   position: absolute;
-  right: 16px;
+  inset-inline-end: var(--tb-field-pad-inline, var(--tb-space-4));
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--tb-text-muted);
 }
 
-.hint {
-  font: 400 13px/18px var(--tb-font-text);
-  color: var(--tb-text-secondary);
-}
-
-.errorText {
-  font: 400 13px/18px var(--tb-font-text);
-  color: var(--tb-error-text);
-}
-
 .choice {
   display: inline-flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--tb-choice-gap, var(--tb-space-3));
+  padding-block: var(--tb-choice-pad, 0);
   cursor: pointer;
-  font: 400 15px/24px var(--tb-font-text);
+  font: 400 var(--tb-choice-font-size, var(--tb-type-size-m)) /
+    var(--tb-choice-line, var(--tb-type-line-m)) var(--tb-font-text);
   color: var(--tb-text-primary);
+}
+
+.choice-s {
+  --tb-choice-box: 20px;
+  --tb-choice-gap: var(--tb-space-2);
+  --tb-choice-pad: 2px;
+  --tb-choice-font-size: var(--tb-type-size-s);
+  --tb-choice-line: var(--tb-type-line-s);
+}
+
+.choice-m {
+  --tb-choice-box: 24px;
+}
+
+.choice-l {
+  --tb-choice-box: 28px;
+  --tb-choice-font-size: var(--tb-type-size-l);
+  --tb-choice-line: var(--tb-type-line-l);
 }
 
 .choice input {
@@ -336,8 +394,8 @@
 .radioCircle {
   position: relative;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: var(--tb-choice-box, 24px);
+  height: var(--tb-choice-box, 24px);
   margin-top: 0;
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border-control);
@@ -357,13 +415,13 @@
 .box::after {
   content: '';
   position: absolute;
-  left: 8px;
-  top: 4px;
-  width: 6px;
-  height: 12px;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--tb-choice-box, 24px) * 0.25);
+  height: calc(var(--tb-choice-box, 24px) * 0.5);
   border: solid var(--tb-text-primary);
   border-width: 0 2px 2px 0;
-  transform: rotate(45deg) scale(0);
+  transform: translate(-50%, -55%) rotate(45deg) scale(0);
   transition:
     border-color var(--tb-duration-fast) var(--tb-ease-standard),
     transform var(--tb-duration-fast) var(--tb-ease-standard);
@@ -374,8 +432,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: calc(var(--tb-choice-box, 24px) * 0.42);
+  height: calc(var(--tb-choice-box, 24px) * 0.42);
   border-radius: var(--tb-radius-circle);
   background: var(--tb-text-primary);
   transform: translate(-50%, -50%) scale(0);
@@ -398,13 +456,27 @@
   background: var(--tb-on-primary);
 }
 
-.choice input:checked + .box::after,
-.choice input:checked + .radioCircle::after {
-  transform: rotate(45deg) scale(1);
+.choice input:checked + .box::after {
+  transform: translate(-50%, -55%) rotate(45deg) scale(1);
 }
 
 .choice input:checked + .radioCircle::after {
   transform: translate(-50%, -50%) scale(1);
+}
+
+.choice input:indeterminate + .box {
+  background: var(--tb-primary);
+  box-shadow: none;
+}
+
+.choice input:indeterminate + .box::after {
+  left: 50%;
+  top: 50%;
+  width: calc(var(--tb-choice-box, 24px) * 0.5);
+  height: 0;
+  border: solid var(--tb-on-primary);
+  border-width: 0 0 2px;
+  transform: translate(-50%, -50%);
 }
 
 .choice input:focus-visible + .box,
@@ -421,9 +493,36 @@
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--tb-switch-gap, var(--tb-space-3));
   cursor: pointer;
-  font: 400 15px/24px var(--tb-font-text);
+  font: 400 var(--tb-switch-font-size, var(--tb-type-size-m)) /
+    var(--tb-switch-line, var(--tb-type-line-m)) var(--tb-font-text);
+}
+
+.switch-s {
+  --tb-switch-w: 40px;
+  --tb-switch-h: 24px;
+  --tb-switch-knob: 20px;
+  --tb-switch-shift: 16px;
+  --tb-switch-gap: var(--tb-space-2);
+  --tb-switch-font-size: var(--tb-type-size-s);
+  --tb-switch-line: var(--tb-type-line-s);
+}
+
+.switch-m {
+  --tb-switch-w: 48px;
+  --tb-switch-h: 28px;
+  --tb-switch-knob: 24px;
+  --tb-switch-shift: 20px;
+}
+
+.switch-l {
+  --tb-switch-w: 56px;
+  --tb-switch-h: 32px;
+  --tb-switch-knob: 28px;
+  --tb-switch-shift: 24px;
+  --tb-switch-font-size: var(--tb-type-size-l);
+  --tb-switch-line: var(--tb-type-line-l);
 }
 
 .switch input {
@@ -435,8 +534,8 @@
 
 .switchTrack {
   position: relative;
-  width: 48px;
-  height: 28px;
+  width: var(--tb-switch-w, 48px);
+  height: var(--tb-switch-h, 28px);
   border-radius: var(--tb-radius-pill);
   background: var(--tb-gray-500);
   transition: background-color var(--tb-duration-fast) var(--tb-ease-standard);
@@ -447,8 +546,8 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 24px;
-  height: 24px;
+  width: var(--tb-switch-knob, 24px);
+  height: var(--tb-switch-knob, 24px);
   border-radius: var(--tb-radius-circle);
   background: var(--tb-white);
   box-shadow: var(--tb-shadow-control);
@@ -463,7 +562,7 @@
 
 .switch input:checked + .switchTrack::after {
   background: var(--tb-on-primary);
-  transform: translateX(20px);
+  transform: translateX(var(--tb-switch-shift, 20px));
 }
 
 .switch input:focus-visible + .switchTrack {

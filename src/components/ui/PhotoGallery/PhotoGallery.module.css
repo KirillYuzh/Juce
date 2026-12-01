@@ -37,7 +37,5 @@
 }
 
 .counter {
-  color: var(--tb-text-secondary);
-  font: 400 14px/20px var(--tb-font-text);
   font-variant-numeric: tabular-nums;
 }

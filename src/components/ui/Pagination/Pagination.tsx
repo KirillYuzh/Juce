@@ -3,6 +3,7 @@ import styles from './Pagination.module.css';
 import { Button, IconButton } from '../Button';
 import { cx } from '../../../lib/cx';
 import { clamp } from '../../../lib/clamp';
+import { useLabels } from '../../../lib/labels';
 
 export interface PaginationLabels {
   previous?: string;
@@ -10,13 +11,12 @@ export interface PaginationLabels {
   page?: (page: number) => string;
 }
 
-export interface PaginationProps {
+export interface PaginationProps extends React.HTMLAttributes<HTMLElement> {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
   siblingCount?: 1;
   labels?: PaginationLabels;
-  className?: string;
 }
 
 type PageEntry = number | 'start-gap' | 'end-gap';
@@ -46,9 +46,11 @@ export function Pagination({
   pageCount,
   onPageChange,
   siblingCount = 1,
-  labels,
+  labels: labelOverrides,
   className,
+  ...rest
 }: PaginationProps) {
+  const labels = useLabels();
   const total = Math.max(1, Math.floor(pageCount));
   const current = clamp(Math.floor(page), 1, total);
   const reported = useRef(page);
@@ -60,12 +62,13 @@ export function Pagination({
   }, [current, onPageChange, page]);
 
   const entries = buildPages(current, total, siblingCount);
-  const previousLabel = labels?.previous ?? 'Предыдущая страница';
-  const nextLabel = labels?.next ?? 'Следующая страница';
-  const pageLabel = (value: number) => labels?.page?.(value) ?? `Страница ${value}`;
+  const previousLabel = labelOverrides?.previous ?? labels.paginationPrevious;
+  const nextLabel = labelOverrides?.next ?? labels.paginationNext;
+  const pageLabel = (value: number) =>
+    labelOverrides?.page?.(value) ?? labels.paginationPage(value);
 
   return (
-    <nav aria-label="Пагинация" className={cx(styles.pagination, className)}>
+    <nav aria-label={labels.pagination} className={cx(styles.pagination, className)} {...rest}>
       <ul className={styles.list}>
         <li className={styles.item}>
           <IconButton

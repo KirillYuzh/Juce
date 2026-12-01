@@ -1,0 +1,53 @@
+---
+title: Уведомления
+description: Всплывающие сообщения о результате действия.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`ToastProvider` показывает короткие уведомления, `useToast` их вызывает.
+
+## Когда брать
+
+Для подтверждения результата после действия. Для важного решения берите `Dialog` или `AlertDialog`.
+
+## Импорт
+
+```tsx
+import { Button, ToastProvider, useToast } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+function SaveButton() {
+  const { toast } = useToast();
+  return (
+    <Button onClick={() => toast({ title: 'Черновик сохранён' })}>Сохранить</Button>
+  );
+}
+```
+
+## Состояния
+
+- `tone` задаёт вид: `neutral`, `success`, `error`, `warning`.
+- `duration` задаёт время жизни, по умолчанию 5000 мс.
+- `action` добавляет кнопку в уведомление.
+- `position` у провайдера: `top-right`, `bottom-right`, `bottom-center`.
+- `ToastProvider` оборачивает приложение один раз, `useToast` работает внутри.
+
+## Доступность
+
+- Уведомление получает `role="status"`, ошибка получает `role="alert"`.
+- Наведение и фокус ставят таймер на паузу.
+- Кнопка закрытия имеет текстовую подпись.
+
+## Плохие практики
+
+- Вызывать `useToast` вне `ToastProvider`. Хук бросит ошибку.
+- Показывать уведомлением выбор. Для решения берите `AlertDialog`.
+- Ставить бесконечный `duration` каждому сообщению. Оставляйте короткое время.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-toast--toasts">Уведомления</StoryLink>.

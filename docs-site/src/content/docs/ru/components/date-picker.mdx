@@ -1,0 +1,50 @@
+---
+title: Выбор даты
+description: Дата, период, календарь и всплывающая панель.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`DatePicker`, `Calendar`, `Popover`, `PopoverTrigger` и `PopoverContent` выбирают дату и открывают панель.
+
+## Когда брать
+
+`DatePicker` для поля с календарём, `Calendar` для встроенного календаря, `Popover` для своей всплывающей панели с кнопкой.
+
+## Импорт
+
+```tsx
+import { Calendar, DatePicker, Popover, PopoverContent, PopoverTrigger } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<DatePicker mode="range" label="Период" onChange={setRange} />
+<Calendar mode="single" value={day} onChange={setDay} />
+```
+
+## Состояния
+
+- `DatePicker mode` по умолчанию `single`, режим `range` меняет тип `value` и `onChange`.
+- `presets` работают в режиме `range`, по умолчанию стоит `defaultRangePresets`.
+- `inline` показывает календарь на месте, без поповера.
+- `min` и `max` ограничивают выбор, `size` это `m` или `l`, `disabled` закрывает поле.
+- `Calendar mode` это `single` или `range`, `month` и `onMonthChange` управляют месяцем.
+- `Popover` берёт `open`, `defaultOpen` и `onOpenChange`, триггер остаётся кнопкой.
+
+## Доступность
+
+- `Calendar` листается стрелками по дням, PageUp и PageDown меняют месяц, Home и End двигают по неделе.
+- `PopoverTrigger` несёт `aria-expanded` и `aria-controls`, `PopoverContent` получает роль диалога.
+- Escape закрывает поповер и возвращает фокус на триггер.
+
+## Плохие практики
+
+- Передавать дату строкой. Работайте с `Date` и `DateRange`.
+- Ставить `presets` в режим `single`. Быстрые периоды есть только у `range`.
+- Собирать поповер на абсолютном `div`. Берите `Popover`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-date-picker--single">Одна дата</StoryLink>, <StoryLink id="primitives-date-picker--range-with-presets">Период</StoryLink>, <StoryLink id="primitives-date-picker--inline">Встроенный</StoryLink>.

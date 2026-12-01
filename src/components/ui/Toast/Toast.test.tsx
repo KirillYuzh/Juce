@@ -19,17 +19,6 @@ function renderWithProvider(ui: React.ReactNode, props: Omit<ToastProviderProps,
   return render(<ToastProvider {...props}>{ui}</ToastProvider>);
 }
 
-// MutationObserver доставляет записи микротаской, поэтому ждём кадр без таймеров.
-async function flush() {
-  await act(async () => {});
-}
-
-async function click(name: string) {
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name }));
-  });
-}
-
 function DialogWithToast() {
   const [open, setOpen] = useState(false);
 
@@ -44,17 +33,21 @@ function DialogWithToast() {
   );
 }
 
-function RemovableDialog() {
-  const [visible, setVisible] = useState(true);
+function RemovableDialogWithToast() {
+  const [mounted, setMounted] = useState(true);
+  const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button onClick={() => setVisible(false)}>Убрать диалог</button>
-      <ToastTrigger options={{ title: 'Живой тост', duration: 60000 }} />
-      {visible && (
-        <Dialog open onOpenChange={() => {}}>
+      <button type="button" onClick={() => setMounted(false)}>
+        Снять диалог
+      </button>
+      {mounted && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger>Открыть диалог</DialogTrigger>
           <DialogContent>
             <DialogTitle>Заголовок</DialogTitle>
+            <ToastTrigger options={{ title: 'Из модалки', duration: 60000 }} />
           </DialogContent>
         </Dialog>
       )}
@@ -75,6 +68,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllTimers();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe('Toast', () => {
@@ -250,39 +244,78 @@ describe('Toast', () => {
     expect(html).toContain('ok');
   });
 
-  it('порталит тост внутрь открытого диалога', async () => {
-    renderWithProvider(<DialogWithToast />);
-    await click('Открыть диалог');
-    await click('Показать');
+  it('не держит MutationObserver на document.body', () => {
+    const observe = vi.spyOn(window, 'MutationObserver');
+    renderWithProvider(<ToastTrigger options={{ title: 'Сохранено' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
 
-    expect(openDialog().open).toBe(true);
-    expect(openDialog().contains(screen.getByText('Из модалки'))).toBe(true);
+    expect(observe).not.toHaveBeenCalled();
+  });
+
+  it('рендерит тост в body, когда диалогов нет', () => {
+    renderWithProvider(<ToastTrigger options={{ title: 'Сохранено' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+
+    const toast = screen.getByText('Сохранено');
+    expect(document.body.contains(toast)).toBe(true);
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+
+  it('переносит тост внутрь открытого диалога', async () => {
+    renderWithProvider(<DialogWithToast />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Открыть диалог' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+    });
+
+    const dialog = openDialog();
+    expect(dialog.open).toBe(true);
+    expect(dialog.contains(screen.getByText('Из модалки'))).toBe(true);
   });
 
   it('возвращает тост в body после закрытия диалога', async () => {
     renderWithProvider(<DialogWithToast />);
-    await click('Открыть диалог');
-    await click('Показать');
-    expect(openDialog().contains(screen.getByText('Из модалки'))).toBe(true);
 
-    await click('Закрыть');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Открыть диалог' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+    });
 
     const toast = screen.getByText('Из модалки');
-    expect(openDialog().contains(toast)).toBe(false);
+    expect(openDialog().contains(toast)).toBe(true);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
+    });
+
+    expect(toast.closest('dialog')).toBeNull();
     expect(document.body.contains(toast)).toBe(true);
   });
 
-  it('возвращает тост в body, когда открытый диалог исчез из DOM', async () => {
-    renderWithProvider(<RemovableDialog />);
-    await flush();
-    await click('Показать');
-    expect(openDialog().contains(screen.getByText('Живой тост'))).toBe(true);
+  it('не теряет тост, когда открытый диалог размонтируется', async () => {
+    renderWithProvider(<RemovableDialogWithToast />);
 
-    await click('Убрать диалог');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Открыть диалог' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+    });
 
-    expect(document.querySelector('dialog')).toBeNull();
-    const toast = screen.getByText('Живой тост');
-    expect(document.body.contains(toast)).toBe(true);
+    const toast = screen.getByText('Из модалки');
+    expect(openDialog().contains(toast)).toBe(true);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Снять диалог' }));
+    });
+
+    expect(toast.isConnected).toBe(true);
     expect(toast.closest('dialog')).toBeNull();
+    expect(document.body.contains(toast)).toBe(true);
   });
 });

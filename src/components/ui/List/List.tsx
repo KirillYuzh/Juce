@@ -4,23 +4,27 @@ import { Button } from '../Button';
 import { Stack } from '../Layout';
 import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
+import { linkProps } from '../../../lib/link';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
 
-export interface ListProps {
+export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
   children: ReactNode;
   divided?: boolean;
-  className?: string;
 }
 
-export function List({ children, divided, className }: ListProps) {
+export function List({ children, divided, className, ...rest }: ListProps) {
   return (
-    <ul className={cx(styles.list, className)} data-divided={divided || undefined}>
+    <ul className={cx(styles.list, className)} data-divided={divided || undefined} {...rest}>
       {children}
     </ul>
   );
 }
 
-export interface ListRowProps {
+export interface ListRowProps extends Omit<
+  React.HTMLAttributes<HTMLLIElement>,
+  'title' | 'onClick'
+> {
   leading?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
@@ -28,7 +32,6 @@ export interface ListRowProps {
   trailing?: ReactNode;
   href?: string;
   onClick?: () => void;
-  className?: string;
 }
 
 export function ListRow({
@@ -40,15 +43,17 @@ export function ListRow({
   href,
   onClick,
   className,
+  ...rest
 }: ListRowProps) {
-  const Tag: ElementType = href ? 'a' : onClick ? 'button' : 'div';
-  const interactive = Boolean(href || onClick);
+  const link = href === undefined ? undefined : linkProps(href);
+  const Tag: ElementType = link ? 'a' : onClick ? 'button' : 'div';
+  const interactive = Boolean(link || onClick);
 
   return (
-    <li className={cx(styles.row, className)}>
+    <li className={cx(styles.row, className)} {...rest}>
       <Tag
         className={cx(styles.content, interactive && styles.interactive)}
-        href={href}
+        {...link}
         type={Tag === 'button' ? 'button' : undefined}
         onClick={onClick}
         data-interactive={interactive || undefined}
@@ -75,28 +80,29 @@ export function ListRow({
   );
 }
 
-export interface CollapsibleListProps {
+export interface CollapsibleListProps extends React.HTMLAttributes<HTMLElement> {
   items: ReactNode[];
   initial?: number;
   moreLabel?: string;
   lessLabel?: string;
-  className?: string;
 }
 
 export function CollapsibleList({
   items,
   initial = 5,
-  moreLabel = 'Показать все',
-  lessLabel = 'Свернуть',
+  moreLabel,
+  lessLabel,
   className,
+  ...rest
 }: CollapsibleListProps) {
+  const labels = useLabels();
   const [expanded, setExpanded] = useState(false);
   const listId = `collapsible-list-${useDomId()}`;
   const visible = expanded ? items : items.slice(0, initial);
   const hidden = items.length - initial;
 
   return (
-    <Stack gap="3" align="start" className={className}>
+    <Stack gap="3" align="start" className={className} {...rest}>
       <div id={listId} className={styles.group}>
         <List>
           {visible.map((item, index) => (
@@ -112,7 +118,7 @@ export function CollapsibleList({
           aria-controls={listId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? lessLabel : moreLabel}
+          {expanded ? (lessLabel ?? labels.collapse) : (moreLabel ?? labels.showAll)}
         </Button>
       ) : null}
     </Stack>

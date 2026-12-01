@@ -46,6 +46,38 @@ describe('Sources', () => {
     expect(link.hasAttribute('target')).toBe(false);
   });
 
+  it('treats an absolute http(s) href as external by the data, not by a missing prop', () => {
+    render(
+      <Sources
+        defaultOpen
+        sources={[{ url: 'https://go.dev/', title: 'go.dev', href: 'https://example.com/doc' }]}
+      />
+    );
+    const link = screen.getByRole('link', { name: /go\.dev/ });
+    expect(link.getAttribute('href')).toBe('https://example.com/doc');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+  });
+
+  it('opens an absolute url in a new tab and says so', () => {
+    render(<Sources defaultOpen sources={[{ url: 'https://go.dev/', title: 'go.dev' }]} />);
+    const link = screen.getByRole('link', { name: /go\.dev/ });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+    expect(link.textContent).toContain('(открывается в новой вкладке)');
+  });
+
+  it('does not announce a new tab for the onOpen button', () => {
+    render(
+      <Sources
+        defaultOpen
+        sources={[{ url: 'https://go.dev/', title: 'go.dev', onOpen: vi.fn() }]}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'go.dev' });
+    expect(button.textContent).not.toContain('(открывается в новой вкладке)');
+  });
+
   it('drops an unsafe explicit href and keeps the plain text', () => {
     render(
       <Sources
@@ -55,6 +87,46 @@ describe('Sources', () => {
     );
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByText('go.dev')).toBeTruthy();
+  });
+
+  it('keeps an interactive description out of the source link', () => {
+    render(
+      <Sources
+        defaultOpen
+        sources={[
+          {
+            url: 'https://go.dev/',
+            title: 'go.dev',
+            description: <button type="button">Подробнее</button>,
+          },
+        ]}
+      />
+    );
+    const inner = screen.getByRole('button', { name: 'Подробнее' });
+    expect(inner.parentElement?.closest('button, a')).toBeNull();
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('https://go.dev/');
+  });
+
+  it('keeps an interactive description out of the source button', () => {
+    const onOpen = vi.fn();
+    render(
+      <Sources
+        defaultOpen
+        sources={[
+          {
+            url: 'https://go.dev/',
+            title: 'go.dev',
+            description: <button type="button">Подробнее</button>,
+            onOpen,
+          },
+        ]}
+      />
+    );
+    const inner = screen.getByRole('button', { name: 'Подробнее' });
+    expect(inner.parentElement?.closest('button, a')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'go.dev' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('renders a button when onOpen is given and calls it', () => {

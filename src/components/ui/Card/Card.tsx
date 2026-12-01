@@ -1,7 +1,10 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 import styles from './Card.module.css';
 import { cx } from '../../../lib/cx';
-import { radiusStyle, type RadiusValue } from '../../../lib/radius';
+import { linkProps } from '../../../lib/link';
+import { radiusStyle, useNestedRadius, type RadiusValue } from '../../../lib/radius';
+import { useMergedRef } from '../../../lib/use-merged-ref';
+import { Heading, Text, type HeadingLevel } from '../Typography';
 
 export type CardTone = 'surface' | 'secondary' | 'inverse';
 export type CardDensity = 'm' | 'l';
@@ -35,22 +38,29 @@ export function Card({
   ref,
   ...rest
 }: CardProps) {
-  const Tag: ElementType = href ? 'a' : as;
+  const link = href === undefined ? undefined : linkProps(href);
+  const Tag: ElementType = link ? 'a' : as === 'a' ? 'span' : as;
   const sizing = mediaWidth
     ? ({ ...style, '--tb-card-media-width': mediaWidth } as CSSProperties)
     : style;
+  const [localRef, setRef] = useMergedRef<HTMLElement>(ref);
+  useNestedRadius(localRef, radius === undefined);
 
   return (
     <Tag
-      ref={ref as React.Ref<HTMLElement> & React.Ref<HTMLDivElement> & React.Ref<HTMLAnchorElement>}
+      ref={
+        setRef as React.Ref<HTMLElement> & React.Ref<HTMLDivElement> & React.Ref<HTMLAnchorElement>
+      }
       className={cx(styles.card, className)}
       data-slot="card"
       data-tone={tone}
       data-density={density}
-      data-interactive={interactive || undefined}
-      href={href}
+      data-interactive={interactive && link ? true : undefined}
       style={radiusStyle(radius, sizing)}
       {...rest}
+      href={link?.href}
+      target={link?.target}
+      rel={link?.rel}
     >
       {children}
     </Tag>
@@ -61,45 +71,59 @@ export function CardMedia({
   position = 'block',
   className,
   children,
-}: {
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement> & {
   position?: CardMediaPosition;
-  className?: string;
-  children: ReactNode;
 }) {
   return (
-    <div className={cx(styles.media, className)} data-slot="card-media" data-position={position}>
+    <div
+      className={cx(styles.media, className)}
+      data-slot="card-media"
+      data-position={position}
+      {...rest}
+    >
       {children}
     </div>
   );
 }
 
-export function CardBody({ className, children }: { className?: string; children: ReactNode }) {
+export function CardBody({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.body, className)} data-slot="card-body">
+    <div className={cx(styles.body, className)} data-slot="card-body" {...rest}>
       {children}
     </div>
   );
 }
 
-export function CardHeader({ className, children }: { className?: string; children: ReactNode }) {
+export function CardHeader({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.header, className)} data-slot="card-header">
+    <div className={cx(styles.header, className)} data-slot="card-header" {...rest}>
       {children}
     </div>
   );
 }
+
+const cardTitleLevel: Record<'h2' | 'h3' | 'h4', HeadingLevel> = {
+  h2: 2,
+  h3: 3,
+  h4: 4,
+};
 
 export function CardTitle({
-  as: Heading = 'h3',
+  as: Tag = 'h3',
   className,
   children,
-}: {
+  ...rest
+}: React.HTMLAttributes<HTMLHeadingElement> & {
   as?: 'h2' | 'h3' | 'h4';
-  className?: string;
-  children: ReactNode;
 }) {
   return (
-    <Heading className={cx(styles.title, className)} data-slot="card-title">
+    <Heading
+      level={cardTitleLevel[Tag]}
+      className={cx(styles.title, className)}
+      data-slot="card-title"
+      {...rest}
+    >
       {children}
     </Heading>
   );
@@ -108,36 +132,38 @@ export function CardTitle({
 export function CardDescription({
   className,
   children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLElement>) {
   return (
-    <p className={cx(styles.description, className)} data-slot="card-description">
+    <Text className={cx(styles.description, className)} data-slot="card-description" {...rest}>
       {children}
-    </p>
+    </Text>
   );
 }
 
-export function CardAction({ className, children }: { className?: string; children: ReactNode }) {
+export function CardAction({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.action, className)} data-slot="card-action">
+    <div className={cx(styles.action, className)} data-slot="card-action" {...rest}>
       {children}
     </div>
   );
 }
 
-export function CardContent({ className, children }: { className?: string; children: ReactNode }) {
+export function CardContent({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.content, className)} data-slot="card-content">
+    <div className={cx(styles.content, className)} data-slot="card-content" {...rest}>
       {children}
     </div>
   );
 }
 
-export function CardFooter({ className, children }: { className?: string; children: ReactNode }) {
+export function CardFooter({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.footer, className)} data-slot="card-footer">
+    <div className={cx(styles.footer, className)} data-slot="card-footer" {...rest}>
       {children}
     </div>
   );

@@ -4,7 +4,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { IconButton } from '../Button';
 import { Image } from '../Image';
 import { Grid, type Space } from '../Layout';
+import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
 export interface PhotoGalleryItem {
   id?: string;
@@ -14,14 +16,20 @@ export interface PhotoGalleryItem {
   fallback?: ReactNode;
 }
 
-export interface PhotoGalleryProps {
+export interface PhotoGalleryProps extends React.HTMLAttributes<HTMLDivElement> {
   items: PhotoGalleryItem[];
   columns?: 2 | 3 | 4;
   gap?: Space;
-  className?: string;
 }
 
-export function PhotoGallery({ items, columns = 3, gap = '3', className }: PhotoGalleryProps) {
+export function PhotoGallery({
+  items,
+  columns = 3,
+  gap = '3',
+  className,
+  ...rest
+}: PhotoGalleryProps) {
+  const labels = useLabels();
   const [active, setActive] = useState<number | null>(null);
   const open = active !== null;
   const photo = active === null ? null : items[active];
@@ -36,7 +44,9 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
       const delta = event.key === 'ArrowLeft' ? -1 : 1;
-      setActive((value) => (value === null ? value : (value + delta + items.length) % items.length));
+      setActive((value) =>
+        value === null ? value : (value + delta + items.length) % items.length
+      );
     };
 
     document.addEventListener('keydown', onKeyDown);
@@ -44,14 +54,14 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
   }, [open, items.length]);
 
   return (
-    <div className={cx(styles.gallery, className)} data-slot="photo-gallery">
+    <div className={cx(styles.gallery, className)} data-slot="photo-gallery" {...rest}>
       <Grid columns={columns} gap={gap}>
         {items.map((item, index) => (
           <button
             key={item.id ?? item.src}
             type="button"
             className={styles.thumb}
-            aria-label={`Открыть фото: ${item.alt}`}
+            aria-label={labels.openPhoto(item.alt)}
             onClick={() => setActive(index)}
           >
             <Image
@@ -89,17 +99,17 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
               <div className={styles.bar}>
                 <IconButton
                   icon="chevronLeft"
-                  label="Предыдущее фото"
+                  label={labels.previousPhoto}
                   size="s"
                   variant="ghost"
                   onClick={() => step(-1)}
                 />
-                <span className={styles.counter}>
+                <Text as="span" size="s" tone="secondary" className={styles.counter}>
                   {active + 1} / {items.length}
-                </span>
+                </Text>
                 <IconButton
                   icon="chevronRight"
-                  label="Следующее фото"
+                  label={labels.nextPhoto}
                   size="s"
                   variant="ghost"
                   onClick={() => step(1)}

@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,9 +13,12 @@ import {
 import styles from './MessageScroller.module.css';
 import { Icon } from '../ui/Icon';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 type ScrollPosition = 'start' | 'end' | 'last-anchor';
 type ScrollAlign = 'start' | 'center' | 'end' | 'nearest';
+
+const CURRENT_ANCHOR_OFFSET = 48;
 
 interface ScrollCommandOptions {
   align?: ScrollAlign;
@@ -29,7 +33,8 @@ interface ScrollerContextValue {
   scrollMargin: number;
   scrollPreviousItemPeek: number;
   viewport: HTMLDivElement | null;
-  registerViewport: (element: HTMLDivElement | null, preserve: boolean) => void;
+  registerViewport: (element: HTMLDivElement | null) => void;
+  setPreserveScrollOnPrepend: (preserve: boolean) => void;
   scrollable: { start: boolean; end: boolean };
   autoscrolling: boolean;
   pendingScroll: boolean;
@@ -73,7 +78,11 @@ export function MessageScrollerProvider({
   const [currentAnchorId, setCurrentAnchorId] = useState<string | null>(null);
   const followRef = useRef(autoScroll);
   const preserveRef = useRef(true);
-  const lastMetrics = useRef({ scrollHeight: 0, scrollTop: 0 });
+  const lastMetrics = useRef<{
+    scrollHeight: number;
+    scrollTop: number;
+    firstChild: Element | null;
+  }>({ scrollHeight: 0, scrollTop: 0, firstChild: null });
   const autoscrollTimer = useRef<number | null>(null);
   const anchorsRef = useRef<HTMLElement[] | null>(null);
   const programmatic = useRef(false);
@@ -84,9 +93,12 @@ export function MessageScrollerProvider({
     key: null,
   });
 
-  const registerViewport = useCallback((element: HTMLDivElement | null, preserve: boolean) => {
-    preserveRef.current = preserve;
+  const registerViewport = useCallback((element: HTMLDivElement | null) => {
     setViewport(element);
+  }, []);
+
+  const setPreserveScrollOnPrepend = useCallback((preserve: boolean) => {
+    preserveRef.current = preserve;
   }, []);
 
   const runProgrammatic = useCallback((action: () => void) => {
@@ -114,7 +126,7 @@ export function MessageScrollerProvider({
     let anchor: string | null = null;
     for (const node of anchorsRef.current) {
       if (!node.isConnected) continue;
-      if (node.getBoundingClientRect().top <= viewportTop + 48) {
+      if (node.getBoundingClientRect().top <= viewportTop + CURRENT_ANCHOR_OFFSET) {
         anchor = node.dataset.messageId ?? null;
       } else {
         break;
@@ -277,32 +289,40 @@ export function MessageScrollerProvider({
     if (!viewport) return;
     const content = viewport.firstElementChild;
     if (!content) return;
-    lastMetrics.current = { scrollHeight: viewport.scrollHeight, scrollTop: viewport.scrollTop };
+    lastMetrics.current = {
+      scrollHeight: viewport.scrollHeight,
+      scrollTop: viewport.scrollTop,
+      firstChild: content.firstElementChild,
+    };
     const observer = new ResizeObserver(() => {
-      const { scrollHeight, scrollTop, clientHeight } = viewport;
+      const { scrollHeight, scrollTop } = viewport;
       const previous = lastMetrics.current;
       const grew = scrollHeight > previous.scrollHeight;
-      const atEnd = scrollHeight - scrollTop - clientHeight <= scrollEdgeThreshold;
+      const prepended = content.firstElementChild !== previous.firstChild;
       if (followRef.current && grew) {
         runProgrammatic(() => viewport.scrollTo({ top: scrollHeight, behavior: 'instant' }));
       } else if (
         preserveRef.current &&
         grew &&
-        !atEnd &&
-        scrollTop < 48 &&
+        prepended &&
+        scrollTop > 0 &&
         previous.scrollHeight > 0
       ) {
         runProgrammatic(() => {
           viewport.scrollTop = scrollTop + (scrollHeight - previous.scrollHeight);
         });
       }
-      lastMetrics.current = { scrollHeight: viewport.scrollHeight, scrollTop: viewport.scrollTop };
+      lastMetrics.current = {
+        scrollHeight: viewport.scrollHeight,
+        scrollTop: viewport.scrollTop,
+        firstChild: content.firstElementChild,
+      };
       updateScrollState();
     });
     observer.observe(content);
     observer.observe(viewport);
     return () => observer.disconnect();
-  }, [runProgrammatic, scrollEdgeThreshold, updateScrollState, viewport]);
+  }, [runProgrammatic, updateScrollState, viewport]);
 
   useEffect(() => {
     if (!viewport) return;
@@ -373,6 +393,7 @@ export function MessageScrollerProvider({
       scrollPreviousItemPeek,
       viewport,
       registerViewport,
+      setPreserveScrollOnPrepend,
       scrollable,
       autoscrolling,
       pendingScroll,
@@ -390,6 +411,7 @@ export function MessageScrollerProvider({
       scrollPreviousItemPeek,
       viewport,
       registerViewport,
+      setPreserveScrollOnPrepend,
       scrollable,
       autoscrolling,
       pendingScroll,
@@ -454,26 +476,30 @@ function ScrollerViewport({
   className,
   preserveScrollOnPrepend = true,
   role = 'region',
-  'aria-label': ariaLabel = 'Сообщения',
+  'aria-label': ariaLabel,
   tabIndex = 0,
   ref,
   ...rest
 }: ComponentProps<'div'> & { preserveScrollOnPrepend?: boolean }) {
+  const labels = useLabels();
   const context = useScrollerContext();
-  const { registerViewport } = context;
+  const { registerViewport, setPreserveScrollOnPrepend } = context;
   const setRef = useCallback(
     (element: HTMLDivElement | null) => {
-      registerViewport(element, preserveScrollOnPrepend);
+      registerViewport(element);
       if (typeof ref === 'function') ref(element);
       else if (ref) ref.current = element;
     },
-    [preserveScrollOnPrepend, ref, registerViewport]
+    [ref, registerViewport]
   );
+  useLayoutEffect(() => {
+    setPreserveScrollOnPrepend(preserveScrollOnPrepend);
+  }, [preserveScrollOnPrepend, setPreserveScrollOnPrepend]);
   return (
     <div
       {...scrollerData(context)}
       role={role}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? labels.messages}
       tabIndex={tabIndex}
       className={cx(styles.viewport, 'tb-scroll-fade-y', className)}
       {...rest}
@@ -531,9 +557,10 @@ function ScrollerButton({
   direction = 'end',
   ...rest
 }: ComponentProps<'button'> & { behavior?: ScrollBehavior; direction?: 'start' | 'end' }) {
+  const labels = useLabels();
   const context = useScrollerContext();
   const active = direction === 'end' ? context.scrollable.end : context.scrollable.start;
-  const label = direction === 'end' ? 'Прокрутить к последнему сообщению' : 'Прокрутить к началу';
+  const label = direction === 'end' ? labels.scrollToLatest : labels.scrollToStart;
   return (
     <button
       type="button"

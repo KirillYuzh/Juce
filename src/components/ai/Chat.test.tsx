@@ -54,6 +54,7 @@ describe('Chat', () => {
         showAuthor
         showReasoning
         showSources
+        authorName="Джупсик"
       />
     );
     expect(screen.getByText('Джупсик')).toBeTruthy();
@@ -88,6 +89,37 @@ describe('Chat', () => {
     expect(screen.queryByLabelText('Скопировать ответ')).toBeNull();
   });
 
+  it('shows skeleton bars instead of an empty streaming answer', () => {
+    const { container } = render(
+      <Chat messages={[{ id: 'p1', role: 'assistant', streaming: true }]} onSend={noop} />
+    );
+
+    const pending = screen.getByRole('status');
+    expect(pending.getAttribute('aria-label')).toBe('Ответ готовится');
+    expect(pending.querySelectorAll('.tb-motion-decorative')).toHaveLength(3);
+    expect(container.textContent).not.toContain('Думаю');
+  });
+
+  it('replaces the whole header when a header node is passed', () => {
+    render(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        title="Заголовок"
+        subtitle="Подзаголовок"
+        header={
+          <div>
+            <span>Свой заголовок</span>
+          </div>
+        }
+      />
+    );
+
+    expect(screen.getByText('Свой заголовок')).toBeTruthy();
+    expect(screen.queryByText('Заголовок')).toBeNull();
+    expect(screen.queryByText('Подзаголовок')).toBeNull();
+  });
+
   it('renders the title as a heading of the requested level', () => {
     const { rerender } = render(<Chat title="Ассистент" messages={[]} onSend={noop} />);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Ассистент');
@@ -99,6 +131,8 @@ describe('Chat', () => {
   it('marks every message as an article named after its author', () => {
     render(
       <Chat
+        title="Ассистент"
+        authorName="Джупсик"
         messages={[
           { id: 'u1', role: 'user', content: 'Вопрос' },
           { id: 'a1', role: 'assistant', content: 'Ответ' },
@@ -109,7 +143,13 @@ describe('Chat', () => {
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.getByRole('article', { name: 'Ваше сообщение' })).toBeTruthy();
     expect(screen.getByRole('article', { name: 'Джупсик' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Джупсик' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Ассистент' })).toBeTruthy();
+  });
+
+  it('names the assistant without product copy', () => {
+    render(<Chat messages={[{ id: 'a1', role: 'assistant', content: 'Ответ' }]} onSend={noop} />);
+    expect(screen.getByRole('article', { name: 'Ответ ассистента' })).toBeTruthy();
+    expect(screen.queryByRole('heading')).toBeNull();
   });
 
   it('marks the log busy while streaming and clears it afterwards', () => {
@@ -194,10 +234,37 @@ describe('Chat', () => {
     expect(screen.queryByText('markdown')).toBeNull();
   });
 
+  it('renders the empty state only when the app supplies its copy', () => {
+    const { rerender } = render(<Chat messages={[]} onSend={noop} />);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        emptyTitle="Чем помочь?"
+        emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+      />
+    );
+    const status = screen.getByRole('status');
+    expect(status.textContent).toContain('Чем помочь?');
+    expect(status.textContent).toContain(
+      'Разберите код, объясните алгоритм или проверьте доказательство.'
+    );
+  });
+
   it('replaces the default empty state', () => {
-    render(<Chat messages={[]} onSend={noop} emptyState={<p>С чего начнём?</p>} />);
+    render(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        emptyTitle="Чем помочь?"
+        emptyState={<p>С чего начнём?</p>}
+      />
+    );
     expect(screen.getByText('С чего начнём?')).toBeTruthy();
     expect(screen.queryByText('Чем помочь?')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('replaces the default actions with messageActions', () => {

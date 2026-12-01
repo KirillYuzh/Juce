@@ -1,0 +1,52 @@
+---
+title: Типографика
+description: Текст, заголовки, врезки, цитаты, код и списки.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Text`, `Heading`, `Callout`, `Quote`, `InlineCode` и списки задают текстовый слой страницы.
+
+## Когда брать
+
+Для абзацев, заголовков, врезок с тоном, цитат, короткого кода и маркированных или нумерованных списков.
+
+## Импорт
+
+```tsx
+import { Callout, Heading, InlineCode, ListItem, OrderedList, Quote, Text, UnorderedList } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Heading level={2}>Лимиты</Heading>
+<Text tone="secondary">Все запросы пишутся в журнал.</Text>
+<Callout tone="warning" title="Квота">Осталось десять запросов.</Callout>
+<Text>Флаг <InlineCode>--dry-run</InlineCode> печатает план.</Text>
+```
+
+## Состояния
+
+- `Text size` это `m`, `s`, `xs`, `l` или `xl`, `tone` задаёт цвет, `weight` плотность.
+- `Text href` превращает текст в ссылку, `variant` выбирает постоянное подчёркивание или по наведению.
+- `Heading level` от 1 до 6 задаёт тег и размер, `as` отделяет вид от тега.
+- `Callout tone` это `info`, `note`, `important`, `warning`, `error` или `success`, `action` добавляет кнопку.
+- `Quote cite` выводит подпись источника в футере цитаты.
+- `OrderedList start` задаёт первый номер, `ListItem` общий элемент обоих списков.
+
+## Доступность
+
+- `Heading` держит порядок уровней, не пропускайте уровни ради размера.
+- `Callout` с `tone="error"` получает `role="alert"`, остальные `role="note"`.
+- `Quote` рендерит `blockquote`, подпись идёт в `cite`.
+
+## Плохие практики
+
+- Рисовать заголовок через `Text`. Берите `Heading`.
+- Задавать размер шрифта пикселями. Работают шкалы `size` и `level`.
+- Передавать смысл только цветом врезки. Добавляйте текст и заголовок.
+
+## Storybook
+
+Пример в Storybook: <StoryLink id="primitives-typography--default">Типографика</StoryLink>.

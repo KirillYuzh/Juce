@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import styles from './ChatList.module.css';
 import { IconButton } from '../ui/Button';
 import { Icon, type IconName } from '../ui/Icon';
 import { Skeleton } from '../ui/Display';
 import { Input } from '../ui/Fields';
+import { StateMessage } from '../ui/StateMessage';
 import { AlertDialog } from '../ui/AlertDialog';
+import { Text } from '../ui/Typography';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
 import { useDismiss } from '../../lib/use-dismiss';
 import { useRovingFocus } from '../../lib/use-roving-focus';
+import { useLabels } from '../../lib/labels';
 
 export interface ChatListItem {
   id: string;
@@ -16,7 +19,10 @@ export interface ChatListItem {
   preview?: string;
 }
 
-export interface ChatListProps {
+export interface ChatListProps extends Omit<
+  React.HTMLAttributes<HTMLElement>,
+  'onSelect' | 'onCopy'
+> {
   chats: ChatListItem[];
   activeId?: string | null;
   onSelect?: (id: string) => void;
@@ -29,7 +35,6 @@ export interface ChatListProps {
   searchPlaceholder?: string;
   newChatLabel?: string;
   emptyText?: string;
-  className?: string;
   'aria-label'?: string;
 }
 
@@ -72,17 +77,16 @@ interface ChatActionsProps {
 }
 
 function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
+  const labels = useLabels();
   const [open, setOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
-
-  const trigger = () =>
-    rootRef.current?.querySelector<HTMLButtonElement>('[data-chat-actions-trigger]');
 
   const close = (restoreFocus = true) => {
     setOpen(false);
-    if (restoreFocus) trigger()?.focus();
+    if (restoreFocus) triggerRef.current?.focus();
   };
 
   useDismiss({ open, onDismiss: () => setOpen(false), ref: rootRef, escape: false });
@@ -101,13 +105,13 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
   }> = [
     {
       id: 'copy',
-      label: 'Скопировать',
+      label: labels.copyChat,
       icon: 'copy',
       run: () => onCopy(chat),
     },
     {
       id: 'download',
-      label: 'Скачать',
+      label: labels.downloadChat,
       icon: 'download',
       run: () => (onDownload ? onDownload(chat) : downloadChat(chat)),
     },
@@ -116,10 +120,10 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
   if (onDelete) {
     actions.push({
       id: 'delete',
-      label: 'Удалить',
+      label: labels.deleteChat,
       icon: 'trash',
       danger: true,
-      run: () => onDelete(chat, trigger() ?? null),
+      run: () => onDelete(chat, triggerRef.current),
     });
   }
 
@@ -146,17 +150,17 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
   return (
     <div className={styles.actions} ref={rootRef} onKeyDown={onKeyDown}>
       <IconButton
+        ref={triggerRef}
         icon="more"
         size="xs"
         variant="ghost"
-        label={`Действия с чатом «${chat.title}»`}
+        label={labels.chatActions(chat.title)}
         aria-haspopup="menu"
         aria-expanded={open}
-        data-chat-actions-trigger
         onClick={() => setOpen((value) => !value)}
       />
       {open && (
-        <div className={styles.menu} role="menu" aria-label={`Действия с чатом «${chat.title}»`}>
+        <div className={styles.menu} role="menu" aria-label={labels.chatActions(chat.title)}>
           {actions.map((action, index) => (
             <button
               key={action.id}
@@ -173,7 +177,9 @@ function ChatActions({ chat, onCopy, onDownload, onDelete }: ChatActionsProps) {
               }}
             >
               <Icon name={action.icon} size={16} />
-              {action.label}
+              <Text as="span" size="s" tone={action.danger ? 'error' : undefined}>
+                {action.label}
+              </Text>
             </button>
           ))}
         </div>
@@ -192,22 +198,25 @@ export function ChatList({
   onDownload,
   loading = false,
   searchable = true,
-  searchPlaceholder = 'Поиск',
-  newChatLabel = 'Новый диалог',
-  emptyText = 'Здесь будут диалоги с помощником',
+  searchPlaceholder,
+  newChatLabel,
+  emptyText,
   className,
-  'aria-label': ariaLabel = 'Диалоги',
+  'aria-label': ariaLabel,
+  ...rest
 }: ChatListProps) {
+  const labels = useLabels();
+  const resolvedSearchPlaceholder = searchPlaceholder ?? labels.chatSearchPlaceholder;
+  const resolvedNewChatLabel = newChatLabel ?? labels.newChat;
+  const resolvedEmptyText = emptyText ?? labels.chatEmpty;
   const [query, setQuery] = useState('');
   const [pendingDelete, setPendingDelete] = useState<ChatListItem | null>(null);
-  const [focusRequest, setFocusRequest] = useState<number | 'search' | null>(null);
-  const [copySource, setCopySource] = useState<{ id: string; text: string } | null>(null);
-  const copySourceRef = useRef<{ id: string; text: string } | null>(null);
+  const pendingFocus = useRef<{ id: string | null } | null>(null);
   const deleteTrigger = useRef<HTMLButtonElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
-  const { copy } = useCopy(copySource?.text ?? '');
+  const { copy } = useCopy();
 
   const texts = useMemo(() => {
     const map = new Map<string, string>();
@@ -215,40 +224,52 @@ export function ChatList({
     return map;
   }, [chats]);
 
-  useEffect(() => {
-    if (!copySource || copySourceRef.current === copySource) return;
-    copySourceRef.current = copySource;
-    void copy();
-  }, [copy, copySource]);
-
-  const focusSearch = () => searchRef.current?.querySelector('input')?.focus();
-
-  useEffect(() => {
-    if (focusRequest === null) return;
-    const items = itemsRef.current.filter((item): item is HTMLButtonElement => item !== null);
-    const index = focusRequest === 'search' ? -1 : Math.min(focusRequest, items.length - 1);
-    const item = index >= 0 ? (items[index] ?? items[index - 1] ?? null) : null;
-    if (item) {
-      setActiveIndex(index);
-      item.focus();
-    } else {
-      focusSearch();
-    }
-    setFocusRequest(null);
-  }, [focusRequest]);
-
   const copyChat = (chat: ChatListItem) => {
     if (onCopy) {
       onCopy(chat);
       return;
     }
-    setCopySource({ id: chat.id, text: texts.get(chat.id) ?? chatText(chat) });
+    void copy(texts.get(chat.id) ?? chatText(chat));
   };
 
   const needle = query.trim().toLowerCase();
   const filtered = needle
     ? chats.filter((chat) => `${chat.title} ${chat.preview ?? ''}`.toLowerCase().includes(needle))
     : chats;
+
+  const liveText = loading
+    ? ''
+    : needle
+      ? filtered.length > 0
+        ? labels.searchResults(filtered.length)
+        : labels.nothingFound
+      : filtered.length === 0
+        ? resolvedEmptyText
+        : '';
+
+  const focusSearch = useCallback(() => {
+    searchRef.current?.querySelector('input')?.focus();
+  }, []);
+
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = null;
+    const index = pending.id === null ? -1 : filtered.findIndex((chat) => chat.id === pending.id);
+    if (index === -1) {
+      focusSearch();
+      return;
+    }
+    setActiveIndex(index);
+    itemsRef.current[index]?.focus();
+  }, [filtered, focusSearch]);
+
+  useEffect(() => {
+    if (pendingDelete !== null) return;
+    const trigger = deleteTrigger.current;
+    deleteTrigger.current = null;
+    if (trigger?.isConnected) trigger.focus();
+  }, [pendingDelete]);
 
   const focusItem = (index: number) => {
     setActiveIndex(index);
@@ -312,21 +333,25 @@ export function ChatList({
     <aside
       className={cx(styles.list, className)}
       data-chat-list
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? labels.chats}
       aria-busy={loading || undefined}
+      {...rest}
     >
+      <div role="status" aria-live="polite" className="tb-visually-hidden">
+        {liveText}
+      </div>
+
       {(searchable || onCreate) && (
         <div className={styles.toolbar}>
           {searchable && (
             <div ref={searchRef} className={styles.search}>
               <Input
                 size="s"
-                radius="inset"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder={searchPlaceholder}
-                aria-label="Поиск по диалогам"
+                placeholder={resolvedSearchPlaceholder}
+                aria-label={labels.chatSearch}
               />
             </div>
           )}
@@ -335,7 +360,7 @@ export function ChatList({
               icon="plus"
               size="xs"
               variant="plain"
-              label={newChatLabel}
+              label={resolvedNewChatLabel}
               onClick={onCreate}
             />
           )}
@@ -352,7 +377,9 @@ export function ChatList({
             ))}
           </ul>
         ) : filtered.length === 0 ? (
-          <p className={styles.hint}>{needle ? 'Ничего не найдено' : emptyText}</p>
+          <div aria-hidden="true">
+            <StateMessage title={needle ? labels.nothingFound : resolvedEmptyText} />
+          </div>
         ) : (
           <ul className={styles.items}>
             {filtered.map((chat, index) => (
@@ -369,8 +396,14 @@ export function ChatList({
                   onKeyDown={(event) => handleItemKeyDown(event, index)}
                   onClick={() => onSelect?.(chat.id)}
                 >
-                  <span className={styles.title}>{chat.title}</span>
-                  {chat.preview && <span className={styles.preview}>{chat.preview}</span>}
+                  <Text as="span" size="s" weight="medium" className={styles.title}>
+                    {chat.title}
+                  </Text>
+                  {chat.preview && (
+                    <Text as="span" size="s" tone="secondary" className={styles.preview}>
+                      {chat.preview}
+                    </Text>
+                  )}
                 </button>
 
                 <ChatActions
@@ -397,29 +430,38 @@ export function ChatList({
         onOpenChange={(open) => {
           if (open) return;
           setPendingDelete(null);
-          const trigger = deleteTrigger.current;
-          deleteTrigger.current = null;
-          if (trigger?.isConnected) trigger.focus();
         }}
-        title={pendingDelete ? `Удалить чат «${pendingDelete.title}»?` : ''}
-        description="История переписки удалится без возможности восстановления."
-        cancelLabel="Оставить"
-        confirmLabel="Удалить"
+        title={pendingDelete ? labels.deleteChatTitle(pendingDelete.title) : ''}
+        description={labels.deleteChatDescription}
+        cancelLabel={labels.keepChat}
+        confirmLabel={labels.deleteChat}
         onConfirm={() => {
           if (!pendingDelete) return;
           const removed = filtered.findIndex((chat) => chat.id === pendingDelete.id);
+          const neighbor =
+            removed === -1
+              ? null
+              : (filtered[removed + 1]?.id ?? filtered[removed - 1]?.id ?? null);
+          pendingFocus.current = { id: neighbor };
           deleteTrigger.current = null;
           onDelete?.(pendingDelete.id);
-          setFocusRequest(removed === -1 ? 'search' : removed);
         }}
       />
     </aside>
   );
 }
 
-export function ChatListItemSkeleton({ className }: { className?: string }) {
+export function ChatListItemSkeleton({
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cx(styles.skeleton, className)} data-chat-skeleton aria-hidden="true">
+    <span
+      className={cx(styles.skeleton, className)}
+      data-chat-skeleton
+      aria-hidden="true"
+      {...rest}
+    >
       <Skeleton className={styles.skeletonBlock} height="100%" />
     </span>
   );

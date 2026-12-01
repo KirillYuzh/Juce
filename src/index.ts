@@ -57,6 +57,7 @@ export {
   Textarea,
 } from './components/ui/Fields';
 export type {
+  CheckboxProps,
   ChoiceProps,
   ChipSelectOption,
   ChipSelectProps,
@@ -192,7 +193,11 @@ export { ThemePicker } from './components/ui/ThemePicker';
 export type { ThemePickerProps } from './components/ui/ThemePicker';
 export { THEMES } from './styles/themes';
 export type { ThemeName } from './styles/themes';
+export { themeInitScript } from './styles/theme-script';
+export type { ThemeInitScriptOptions } from './styles/theme-script';
 export type { LinkRenderer, LinkRendererProps } from './lib/link';
+export { defaultLabels, LabelsProvider, useLabels } from './lib/labels';
+export type { Labels } from './lib/labels';
 
 export * from './components/ui/date-picker';
 export * from './components/ui/code-block';

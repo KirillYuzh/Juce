@@ -77,7 +77,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 13px/20px var(--tb-font-text);
 }
 
 .crumb {
@@ -87,12 +86,7 @@
   min-width: 0;
 }
 
-.separator {
-  color: var(--tb-text-tertiary);
-}
-
 .link {
-  color: var(--tb-text-link);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -105,8 +99,11 @@
 
 @media (hover: hover) {
   .link:hover {
-    color: var(--tb-text-link-hover);
     text-decoration: underline;
+  }
+
+  .link:hover > span {
+    color: var(--tb-text-link-hover);
   }
 }
 
@@ -114,8 +111,6 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
-  font: inherit;
   cursor: pointer;
   text-align: inherit;
   overflow-wrap: anywhere;
@@ -129,13 +124,15 @@
 
 @media (hover: hover) {
   .crumbButton:hover {
-    color: var(--tb-text-link-hover);
     text-decoration: underline;
+  }
+
+  .crumbButton:hover > span {
+    color: var(--tb-text-link-hover);
   }
 }
 
 .current {
-  color: var(--tb-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -14,7 +14,7 @@ import Topography from '../backgrounds/Topography/Topography';
 import styles from './Backgrounds.module.css';
 
 const meta: Meta = {
-  title: 'Patterns/Using other libs/react-bits/Cards/Backgrounds',
+  title: 'Prebuilt/Using other libs/react-bits/Cards/Backgrounds',
   parameters: {
     docs: {
       description: {

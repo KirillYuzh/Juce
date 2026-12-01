@@ -1,0 +1,50 @@
+---
+title: Графики
+description: Площадь, столбцы, линии, круг и части графика.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`AreaChart`, `BarChart`, `LineChart` и `PieChart` рисуют данные, `ChartLegend` и `ChartTooltip` собирают части.
+
+## Когда брать
+
+`LineChart` для тренда, `AreaChart` для объёма, `BarChart` для сравнения, `PieChart` для долей, `ChartLegend` и `ChartTooltip` для своих частей.
+
+## Импорт
+
+```tsx
+import { AreaChart, BarChart, ChartLegend, ChartTooltip, LineChart, PieChart } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<LineChart data={rows} series={[{ key: 'visits', label: 'Визиты' }]} xKey="day" />
+<PieChart data={rows} nameKey="source" valueKey="visits" legend />
+```
+
+## Состояния
+
+- Все графики принимают `data` и `series`, ось задаёт `xKey`, круг берёт `nameKey` и `valueKey`.
+- `height` по умолчанию 240, `legend` включён выключенным, `grid` включён.
+- `tooltip`, `tooltipIndicator`, `ticks`, `valueFormat` и `aria-label` общие для ряда и круга.
+- `LineChart` берёт `curve` и `dots`, `AreaChart` берёт `fill` и `stacked`.
+- `BarChart` берёт `layout` `vertical` или `horizontal`, `stacked` и `labels`.
+- `PieChart` берёт `innerRadius`, `centerValue` и `centerLabel`.
+
+## Доступность
+
+- График рендерит `role="img"` с подписью из `aria-label`.
+- Рядом лежит скрытая таблица данных, поэтому значения доступны скринридеру.
+- Легенда и подсказка дублируют цвет текстом, не полагайтесь только на оттенок.
+
+## Плохие практики
+
+- Оставлять график без `aria-label`.
+- Передавать разные формы строк в один `series`.
+- Показывать одним круговым графиком десятки долей. Возьмите столбцы.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-charts-area--area">Площадь</StoryLink>, <StoryLink id="primitives-charts-bar--bar">Столбцы</StoryLink>, <StoryLink id="primitives-charts-line--line">Линии</StoryLink>, <StoryLink id="primitives-charts-pie--pie">Круг</StoryLink>.

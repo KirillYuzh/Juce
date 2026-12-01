@@ -1,0 +1,54 @@
+---
+title: Формы
+description: Флажки, переключатели, файлы, вопросы и цвет.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Checkbox`, `Radio`, `Switch`, `FileUpload`, `Questionnaire`, `ColorPicker` и `COLOR_PRESETS` закрывают выбор в формах.
+
+## Когда брать
+
+`Checkbox` для нескольких ответов, `Radio` для одного из группы, `Switch` для включения, `FileUpload` для файлов, `Questionnaire` для шагов с вопросами, `ColorPicker` для цвета.
+
+## Импорт
+
+```tsx
+import { Checkbox, COLOR_PRESETS, ColorPicker, FileUpload, Radio, Switch } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Checkbox label="Присылать обновления" />
+<Radio name="plan" value="monthly" label="Месяц" />
+<Switch label="Публичный репозиторий" />
+<ColorPicker label="Акцент" colors={COLOR_PRESETS} />
+```
+
+## Состояния
+
+- `Checkbox` принимает `label` и `indeterminate`, остальное уходит в нативный `input`.
+- `Radio label` оборачивает `input`, группу задаёт нативное `name`.
+- `Switch` это чекбокс с `role="switch"` и подписью `label`.
+- `size` у `Checkbox`, `Radio`, `Switch` и `FileUpload` принимает `s`, `m`, `l`, по умолчанию `m`.
+- `FileUpload` берёт `accept`, `multiple`, `maxSize`, `value`, `onFiles` и `onRemove`, лишние файлы отбрасывает с текстом ошибки.
+- `Questionnaire items` описывает шаги, `QuestionnaireChoice`, `QuestionnaireInput` и кнопки собирают шаг, `onSubmit` отдаёт ответы.
+- `ColorPicker` берёт `value`, `defaultValue` и `onChange`, `colors` по умолчанию равен `COLOR_PRESETS`.
+
+## Доступность
+
+- `Checkbox`, `Radio` и `Switch` обёрнуты в `label`, поэтому подпись кликабельна.
+- `Switch` сохраняет семантику чекбокса и роль переключателя.
+- `FileUpload` связывает зону с подсказкой и ошибкой через `aria-describedby` и `aria-invalid`.
+- `ColorPicker` это `radiogroup` с обходом стрелками.
+
+## Плохие практики
+
+- Рисовать свой чекбокс на `div`. Берите `Checkbox`.
+- Собирать файлы вручную. `FileUpload` проверяет тип и размер.
+- Хранить цвет строкой без проверки. `ColorPicker` нормализует hex.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-forms--checkboxes">Флажки</StoryLink>, <StoryLink id="primitives-forms--radios">Радио</StoryLink>, <StoryLink id="primitives-forms--switches">Переключатели</StoryLink>, <StoryLink id="primitives-file-upload--upload">Файлы</StoryLink>, <StoryLink id="primitives-questionnaire--default">Вопросы</StoryLink>, <StoryLink id="primitives-color-picker--default">Цвет</StoryLink>.

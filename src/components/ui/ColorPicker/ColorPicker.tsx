@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './ColorPicker.module.css';
 import { Input } from '../Fields';
+import { Text } from '../Typography';
 import { cx } from '../../../lib/cx';
 import { useControllableState } from '../../../lib/use-controllable-state';
 import { useRovingFocus } from '../../../lib/use-roving-focus';
+import { useLabels } from '../../../lib/labels';
 
 export const COLOR_PRESETS = [
   '#ff6574',
@@ -34,14 +36,13 @@ export function normalizeHex(input: string): string | null {
   return `#${full}`;
 }
 
-export interface ColorPickerProps {
+export interface ColorPickerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   value?: string;
   defaultValue?: string;
   onChange?: (hex: string) => void;
   colors?: readonly string[];
   label?: string;
   hint?: string;
-  className?: string;
   disabled?: boolean;
 }
 
@@ -50,28 +51,33 @@ export function ColorPicker({
   defaultValue,
   onChange,
   colors = COLOR_PRESETS,
-  label = 'Цвет',
+  label,
   hint,
   className,
   disabled,
+  ...rest
 }: ColorPickerProps) {
-  const palette = colors.map((color) => normalizeHex(color) ?? color);
-  const fallback = palette[0] ?? '#000000';
+  const labels = useLabels();
+  const resolvedLabel = label ?? labels.color;
+  const palette = [
+    ...new Set(
+      colors.map((color) => normalizeHex(color)).filter((color): color is string => color !== null)
+    ),
+  ];
   const [selected, setSelected] = useControllableState<string>({
     value,
-    defaultValue: normalizeHex(defaultValue ?? '') ?? fallback,
+    defaultValue:
+      defaultValue === undefined ? (palette[0] ?? '') : (normalizeHex(defaultValue) ?? ''),
     onChange,
   });
   const [draft, setDraft] = useState(selected);
   const swatchRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const swatches = palette.some((color) => color.toLowerCase() === selected.toLowerCase())
-    ? palette
-    : [selected, ...palette];
-  const currentIndex = swatches.findIndex(
-    (color) => color.toLowerCase() === selected.toLowerCase()
-  );
+  const selectedHex = normalizeHex(selected);
+  const swatches =
+    selectedHex && !palette.includes(selectedHex) ? [selectedHex, ...palette] : palette;
+  const currentIndex = selectedHex ? swatches.indexOf(selectedHex) : -1;
 
   useEffect(() => {
     if (document.activeElement !== inputRef.current) setDraft(selected);
@@ -101,48 +107,54 @@ export function ColorPicker({
   };
 
   return (
-    <div className={cx(styles.root, className)}>
-      <div
-        role="radiogroup"
-        aria-label={label}
-        aria-disabled={disabled || undefined}
-        className={styles.swatches}
-        onKeyDown={onSwatchKeyDown}
-      >
-        {swatches.map((color, index) => {
-          const checked = color.toLowerCase() === selected.toLowerCase();
+    <div className={cx(styles.root, className)} {...rest}>
+      {swatches.length > 0 ? (
+        <div
+          role="radiogroup"
+          aria-label={resolvedLabel}
+          aria-disabled={disabled || undefined}
+          className={styles.swatches}
+          onKeyDown={onSwatchKeyDown}
+        >
+          {swatches.map((color, index) => {
+            const checked = color === selectedHex;
 
-          return (
-            <button
-              key={`${color}-${index}`}
-              ref={(node) => {
-                swatchRefs.current[index] = node;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              aria-label={color}
-              title={color}
-              disabled={disabled}
-              tabIndex={checked ? 0 : -1}
-              className={styles.swatch}
-              style={{ backgroundColor: color }}
-              onClick={() => choose(color)}
-            />
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={color}
+                ref={(node) => {
+                  swatchRefs.current[index] = node;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                aria-label={color}
+                title={color}
+                disabled={disabled}
+                tabIndex={checked || (currentIndex < 0 && index === 0) ? 0 : -1}
+                className={styles.swatch}
+                style={{ backgroundColor: color }}
+                onClick={() => choose(color)}
+              />
+            );
+          })}
+        </div>
+      ) : null}
       <Input
         ref={inputRef}
         size="s"
         spellCheck={false}
         disabled={disabled}
-        aria-label={label === 'Цвет' ? 'HEX-код цвета' : `${label}: HEX`}
+        aria-label={resolvedLabel === labels.color ? labels.colorHex : `${resolvedLabel}: HEX`}
         value={draft}
         onChange={(event) => onHexChange(event.target.value)}
         onBlur={() => setDraft(selected)}
       />
-      {hint ? <span className={styles.hint}>{hint}</span> : null}
+      {hint ? (
+        <Text as="span" size="s" tone="secondary">
+          {hint}
+        </Text>
+      ) : null}
     </div>
   );
 }

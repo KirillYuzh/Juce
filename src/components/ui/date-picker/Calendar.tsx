@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './Calendar.module.css';
 import { Icon } from '../Icon';
+import { Text } from '../Typography';
 import {
   MONTHS_NOMINATIVE,
   WEEKDAYS_SHORT,
@@ -26,8 +27,20 @@ import {
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
+import { isDateRange } from './date-range';
 
 export type CalendarMode = 'single' | 'range';
+
+function assertModeMatchesValue(mode: CalendarMode, value: Date | DateRange | null | undefined) {
+  if (value == null) return;
+  if (mode === 'range' && !isDateRange(value)) {
+    throw new Error('Calendar: режим "range" ожидает DateRange, а получил Date');
+  }
+  if (mode === 'single' && isDateRange(value)) {
+    throw new Error('Calendar: режим "single" ожидает Date, а получил DateRange');
+  }
+}
 
 export function shiftFocusedDay(day: Date, months: number, min?: Date, max?: Date): Date {
   return clampDate(addMonths(day, months), min, max);
@@ -42,7 +55,7 @@ function firstEnabledDay(month: Date, min?: Date, max?: Date): Date | null {
   return null;
 }
 
-export interface CalendarProps {
+export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   mode?: CalendarMode;
   value?: Date | DateRange | null;
   onChange?: (value: Date | DateRange | null) => void;
@@ -52,7 +65,6 @@ export interface CalendarProps {
   min?: Date;
   max?: Date;
   autoFocus?: boolean;
-  className?: string;
 }
 
 export function Calendar({
@@ -66,9 +78,12 @@ export function Calendar({
   max,
   autoFocus = true,
   className,
+  ...rest
 }: CalendarProps) {
-  const selectedDay = mode === 'single' ? toValidDate(value as Date | null | undefined) : null;
-  const rangeValue = mode === 'range' ? (value as DateRange | null | undefined) : null;
+  const labels = useLabels();
+  assertModeMatchesValue(mode, value);
+  const selectedDay = mode === 'single' ? toValidDate(isDateRange(value) ? null : value) : null;
+  const rangeValue = mode === 'range' && isDateRange(value) ? value : null;
   const range: DateRange | null = rangeValue
     ? { from: toValidDate(rangeValue.from), to: toValidDate(rangeValue.to) }
     : null;
@@ -185,24 +200,31 @@ export function Calendar({
   const todayKey = dateKey(new Date());
 
   return (
-    <div className={cx(styles.calendar, className)}>
+    <div className={cx(styles.calendar, className)} {...rest}>
       <div className={styles.header}>
         <button
           type="button"
           className={styles.navButton}
-          aria-label="Предыдущий месяц"
+          aria-label={labels.previousMonth}
           disabled={!canGoPrev}
           onClick={() => goMonth(-1)}
         >
           <Icon name="chevronLeft" size={20} />
         </button>
-        <div id={titleId} className={styles.title} aria-live="polite">
+        <Text
+          as="div"
+          size="m"
+          weight="medium"
+          id={titleId}
+          className={styles.title}
+          aria-live="polite"
+        >
           {`${MONTHS_NOMINATIVE[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`}
-        </div>
+        </Text>
         <button
           type="button"
           className={styles.navButton}
-          aria-label="Следующий месяц"
+          aria-label={labels.nextMonth}
           disabled={!canGoNext}
           onClick={() => goMonth(1)}
         >
@@ -244,11 +266,11 @@ export function Calendar({
                   : false;
               const suffix =
                 isFrom && isTo
-                  ? ', диапазон'
+                  ? labels.dateRange
                   : isFrom
-                    ? ', начало диапазона'
+                    ? labels.dateRangeStart
                     : isTo
-                      ? ', конец диапазона'
+                      ? labels.dateRangeEnd
                       : '';
 
               return (

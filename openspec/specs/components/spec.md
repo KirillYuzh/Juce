@@ -53,19 +53,24 @@ The system SHALL keep columns, spans and order in the layout primitives, and SHA
 - **WHEN** секция показывает массив карточек из данных
 - **THEN** секция раскладывает их сеткой и передаёт данные в Card, а не заводит компонент на каждый элемент
 
-### Requirement: Два смысла раздела Patterns
+### Requirement: Раздел Prebuilt и три его смысла
 
-The system SHALL expose exactly two Pattern sections: `Patterns/Layout` for ready screen compositions from kit components, and `Patterns/Using other libs` for direct third-party usage.
+The system SHALL expose all ready-made and example stories in a single `Prebuilt` Storybook section with exactly three groups: `Prebuilt` root for ready compositions from the public API (`Detail card`, `Media panel`, `Service card`), `Prebuilt/Layout` for screens assembled in place from primitives, and `Prebuilt/Using other libs` for direct third-party usage. A separate `Patterns` Storybook section SHALL NOT exist.
+
+#### Scenario: Готовая композиция из API
+
+- **WHEN** пользователю нужен `Detail card`, `Media panel` или `Service card`
+- **THEN** он находит их в корне раздела `Prebuilt`, а не в `Primitives`
 
 #### Scenario: Готовая компоновка
 
 - **WHEN** пример собирает страницу, дашборд или чат-лейаут из наших компонентов
-- **THEN** он лежит в `Patterns/Layout`
+- **THEN** он лежит в `Prebuilt/Layout`
 
 #### Scenario: Сторонняя библиотека напрямую
 
 - **WHEN** пример показывает стороннюю библиотеку
-- **THEN** он импортирует её напрямую и передаёт наши значения, например `color="var(--tb-primary)"`
+- **THEN** он лежит в `Prebuilt/Using other libs`, импортирует её напрямую и передаёт наши значения, например `color="var(--tb-primary)"`
 
 #### Scenario: Подгонка под кит
 
@@ -77,24 +82,15 @@ The system SHALL expose exactly two Pattern sections: `Patterns/Layout` for read
 - **WHEN** для чужой библиотеки появляется компонент-обёртка или адаптер
 - **THEN** это нарушение контракта: пример настраивает библиотеку пропсами и ролями на месте
 
-#### Scenario: Третий раздел
+#### Scenario: Четвёртый смысл
 
-- **WHEN** в `Patterns` появляется раздел, который не компоновка и не совместное использование
-- **THEN** это нарушение контракта: у `Patterns` два смысла, а отдельный показ одного компонента живёт в его истории
+- **WHEN** в `Prebuilt` появляется раздел, который не готовое API, не компоновка и не совместное использование
+- **THEN** это нарушение контракта: у раздела три смысла, а отдельный показ одного компонента живёт в его истории
 
-### Requirement: Готовые композиции в разделе Prebuilt
+#### Scenario: Возврат отдельного раздела
 
-The system SHALL expose ready-to-use compositions from the public API in a separate `Prebuilt` Storybook section, and SHALL keep `Patterns` for compositions built in place from primitives.
-
-#### Scenario: Готовая карточка
-
-- **WHEN** пользователю нужен `Detail card` или `Media panel`
-- **THEN** он находит их в разделе `Prebuilt`, а не в `Primitives` и не в `Patterns`
-
-#### Scenario: Пример вместо готового API
-
-- **WHEN** в `Patterns` показывают готовый компонент из `components/prebuilt`
-- **THEN** это нарушение контракта: `Prebuilt` — готовое API, `Patterns` — композиция на месте
+- **WHEN** рядом с `Prebuilt` появляется отдельный раздел `Patterns`
+- **THEN** это нарушение контракта: компоновка и сторонние библиотеки живут внутри `Prebuilt`
 
 ### Requirement: Единственный способ создать компонент
 
@@ -142,7 +138,7 @@ The system SHALL show every component in Storybook exactly once, with one story 
 #### Scenario: Вторая история
 
 - **WHEN** на один публичный компонент добавляют вторую историю
-- **THEN** это нарушение контракта: отдельная история допустима только для другого публичного компонента или для примера в `Patterns`
+- **THEN** это нарушение контракта: отдельная история допустима только для другого публичного компонента или для примера в `Prebuilt`
 
 ### Requirement: Наследование вместо дублирования стилей
 
@@ -204,7 +200,7 @@ Components SHALL follow the existing `theming`, `forms` and `motion` contracts: 
 
 ### Requirement: Один примитив изображения
 
-The system SHALL provide exactly one image primitive `Image` with `fallback` and `placeholder` as `ReactNode`, and SHALL NOT add a sibling image component or a second media wrapper.
+The system SHALL provide exactly one image primitive `Image` with `fallback` and `placeholder` as `ReactNode`, and SHALL NOT add a sibling image component or a second media wrapper. In the error state `alt` SHALL remain in the accessibility tree regardless of the fallback kind.
 
 #### Scenario: Пустой `src`
 
@@ -215,6 +211,13 @@ The system SHALL provide exactly one image primitive `Image` with `fallback` and
 
 - **WHEN** браузер не смог загрузить изображение
 - **THEN** показывается `fallback`, а не сломанная картинка
+
+#### Scenario: `fallback` с элементом
+
+- **WHEN** после ошибки загрузки `fallback` содержит элемент (кнопку, ссылку, иконку) и задан `alt`
+- **THEN** контейнер не получает `role="img"`, чтобы интерактив и вложенная семантика остались видны скринридеру по своей роли
+- **AND** имя `alt` живёт на обёртке fallback: `role="img"` с `aria-label` для неинтерактивного содержимого и `role="group"` с `aria-label` для интерактивного
+- **AND** `role="img"` с `alt` в качестве имени ставится на контейнер только когда `fallback` нет или он текст, а висячего визуально скрытого текста рядом нет
 
 #### Scenario: Загрузка
 
@@ -243,7 +246,12 @@ The system SHALL express text through `Text`, `Heading`, `Quote`, `Callout`, `Or
 #### Scenario: Уровень заголовка
 
 - **WHEN** у `Heading` задан `level`
-- **THEN** разметка — соответствующий `h1`–`h6`, а размер приходит из токенов, а не из числа в стиле
+- **THEN** разметка — соответствующий `h1`–`h6`, а размер приходит из шкалы `Typography`, а не из числа в месте использования
+
+#### Scenario: Шкала заголовков
+
+- **WHEN** сравниваются соседние уровни `Heading`
+- **THEN** шкала строго убывает с шагом не меньше 2px, `h1` не меньше 32px, `h6` не меньше 16px; начертание уточняет иерархию, а компонентный класс вроде `CardTitle` перекрывает уровень без гонки порядка CSS-модулей
 
 #### Scenario: Списки и код
 
@@ -361,6 +369,25 @@ The system SHALL render a chat message either from Markdown `content` or from th
 - **WHEN** в `Chat` или `ChatMessage` появляется `status`
 - **THEN** это нарушение контракта: стриминг выражается `streaming`, а статус ввода живёт в `PromptInput`
 
+### Requirement: Прокрутка ленты сообщений
+
+The system SHALL preserve the visible message when older messages are prepended to `MessageScroller` at any scroll position, SHALL honour `preserveScrollOnPrepend` changes after mount, and SHALL keep auto-scroll to new messages independent of that preservation.
+
+#### Scenario: Подгрузка старых сообщений
+
+- **WHEN** сверху добавляются старые сообщения, а вьюпорт прокручен хоть на пиксель — не только к кромке
+- **THEN** видимое сообщение остаётся на месте: `scrollTop` увеличивается на прирост высоты содержимого
+
+#### Scenario: `preserveScrollOnPrepend` после монтирования
+
+- **WHEN** `preserveScrollOnPrepend` на `Viewport` изменён после монтирования
+- **THEN** новое значение применяется до следующего колбэка наблюдателя размера в том же коммите, поэтому ближайшая подгрузка сверху уже учитывает его без перемонтирования
+
+#### Scenario: Новые сообщения и авто-скролл
+
+- **WHEN** `autoScroll` включён, лента в конце и снизу появляется новое сообщение
+- **THEN** она прокручивается вниз, и сохранение позиции при подгрузке сверху этому не мешает
+
 ### Requirement: Один контракт ссылок
 
 The system SHALL render every Markdown, Sources and InlineCitation link through one `LinkRenderer` contract, and `onLinkClick` SHALL receive every link.
@@ -377,18 +404,36 @@ The system SHALL render every Markdown, Sources and InlineCitation link through 
 
 #### Scenario: Внутренняя и внешняя цель
 
-- **WHEN** задан `linkTarget`
-- **THEN** правило цели одинаково для всех ссылок: внутренние не открывают новую вкладку, внешние открываются в новой с доступным пояснением
+- **WHEN** у ссылки есть абсолютный `http(s)` адрес или явный флаг `external`
+- **THEN** правило цели одинаково для всех ссылок: относительные не открывают новую вкладку, абсолютные открываются в новой с доступным пояснением
+- **AND** признак внешности не зависит от `window.location.origin`, поэтому сервер и клиент дают одинаковый `target` без расхождения гидратации
+- **AND** `linkTarget` у `Markdown` — явный оверрайд, а `Sources` и `InlineCitation` выводят признак из самого адреса, а не из отсутствия `onOpen`
 
 #### Scenario: Поля источника
 
 - **WHEN** источник описывается в `Sources` или `InlineCitation`
 - **THEN** он использует общие поля `url`, `title`, `description`, `icon`, `href` и `onOpen`
 
+#### Scenario: Описание источника
+
+- **WHEN** у источника в `Sources` есть `description` с интерактивом (кнопкой или ссылкой)
+- **THEN** описание рендерится вне кликабельной обёртки заголовка: интерактив не вкладывается в `<button>`/`<a>`, а заголовок остаётся ссылкой или кнопкой по своей роли
+
+#### Scenario: Ссылка без href
+
+- **WHEN** Markdown-ссылка не получает `href`: адреса нет или он отброшен `safeHref` (например, `javascript:`)
+- **THEN** она рендерится текстом (`span`), а не интерактивным элементом, и `onLinkClick` для неё не вызывается
+- **AND** обработчик есть только у настоящей ссылки и получает её реальный `href`
+
 #### Scenario: Второй рендер ссылки
 
 - **WHEN** в компоненте появляется собственная ветка разбора `href`
-- **THEN** это нарушение контракта: разбор живёт в `lib/link` и общем `LinkRenderer`
+- **THEN** это нарушение контракта: разбор живёт в `lib/link` (`linkProps`, `isExternalHref`) и общем `LinkRenderer`
+
+#### Scenario: Отклонённый href у кнопки и текстовой ссылки
+
+- **WHEN** `Button` или `TextLink` получает `href`, который отбросил `safeHref`
+- **THEN** `Button` рендерится нативной `<button type="button" disabled>`, а `TextLink` — `<span>`; в разметке нет `<a>` без `href`, `aria-disabled`-ссылки или `tabIndex={-1}`
 
 ### Requirement: Страница, секция и состояния
 
@@ -460,8 +505,13 @@ The system SHALL build `Dialog` on one native-dialog base with focus restore, Es
 
 #### Scenario: Закрытие
 
-- **WHEN** нажата Escape или кнопка закрытия
+- **WHEN** нажата Escape или кнопка закрытия, а диалог закрываемый
 - **THEN** диалог закрывается и фокус возвращается на элемент, открывший его
+
+#### Scenario: Диалог только с явными кнопками
+
+- **WHEN** у `DialogContent` задано `closable={false}`
+- **THEN** ни Escape, ни клик мимо панели диалог не закрывают, а закрывают только явные действия внутри, как в `AlertDialog`
 
 #### Scenario: Подпись
 
@@ -485,7 +535,7 @@ The system SHALL build `Dialog` on one native-dialog base with focus restore, Es
 
 ### Requirement: Обратная связь и загрузка
 
-The system SHALL deliver transient messages through `ToastProvider`/`useToast` and file input through `FileUpload`, without new notification or upload components.
+The system SHALL deliver transient messages through `ToastProvider`/`useToast` and file input through the single `FileField` primitive used by `FileUpload` and `PromptInput`, without new notification or upload components. File size SHALL be formatted by one `lib/format-bytes` function.
 
 #### Scenario: Тост
 
@@ -500,7 +550,14 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 #### Scenario: Файлы
 
 - **WHEN** пользователь выбирает или бросает файлы
-- **THEN** `FileUpload` отдаёт их через `onFiles`, а ограничение `maxSize` отбрасывает лишние с сообщением об ошибке
+- **THEN** `FileUpload` отдаёт подходящие через `onFiles`, а файлы вне `accept` или `maxSize` отбрасывает и перечисляет их имена в сообщении об ошибке
+
+#### Scenario: Формат при перетаскивании
+
+- **WHEN** файл брошен в зону, а его MIME или расширение не подходит под `accept`
+- **THEN** drop проверяется тем же `accept`, что и диалог выбора: файл не попадает в `onFiles`, а сообщение называет его имя
+- **AND** подходящий по `accept` файл из drop отдаётся так же, как выбранный в диалоге
+- **AND** `accept="*/*"` или пустой `accept` пропускает любой файл, `type/*` проверяется по префиксу, а расширения — по суффиксу имени
 
 #### Scenario: Зона загрузки
 
@@ -514,8 +571,11 @@ The system SHALL deliver transient messages through `ToastProvider`/`useToast` a
 
 #### Scenario: Доступное поле
 
-- **WHEN** `FileUpload` отрисован
-- **THEN** у скрытого `input` есть подпись и состояние ошибки по контракту `forms`
+- **WHEN** `FileUpload` или `PromptInput` отрисован
+- **THEN** видимая зона — нативный `<label htmlFor>`, связанный с одним `<input type="file">` из общего `FileField`, и это единственный контрол загрузки
+- **AND** input доступен AT и получает фокус с клавиатуры, оставаясь визуально скрытым, а зона не несёт собственной роли, `tabIndex` и ручной эмуляции клавиатуры: нажатие, фокус и выбор файла идут через input
+- **AND** фокус-ринг рисуется на зоне через `:focus-visible` у соседнего input, а `disabled` приглушает зону через соседний селектор
+- **AND** подпись, форматы и сообщение об ошибке связаны с input через `aria-labelledby`/`aria-describedby`, а `aria-invalid` отражает `error`
 
 ### Requirement: Время и тема на уровне приложения
 
@@ -598,6 +658,22 @@ The system SHALL provide exactly one `ColorPicker` that renders a radiogroup of 
 - **WHEN** фокус на свотче и нажата стрелка, Home или End
 - **THEN** выбор переезжает по палитре, а `aria-checked` отмечает выбранный цвет в `radiogroup`
 
+#### Scenario: Повторяющиеся цвета
+
+- **WHEN** в `colors` есть цвета, совпадающие после нормализации HEX
+- **THEN** палитра дедуплицируется: один свотч на цвет, без дублей `aria-label`
+
+#### Scenario: Кастомный цвет и пресет
+
+- **WHEN** выбран цвет вне палитры и фокус переходит стрелкой на пресет
+- **THEN** выбранный цвет остаётся единственным tab-стопом, порядок свотчей не меняется, а фокус переезжает на пресет
+
+#### Scenario: Невалидные пресеты и пустая палитра
+
+- **WHEN** в `colors` есть значения, которые не приводятся к HEX, или палитра пуста
+- **THEN** невалидные пресеты отбрасываются, при пустой палитре свотчи не рендерятся, а чёрный цвет не подставляется
+- **AND** выбранное значение, которое не парсится, не заменяется другим цветом или литералом: ни один свотч не отмечен
+
 ### Requirement: Выбор темы по основному цвету
 
 The system SHALL provide exactly one `ThemePicker` that reads themes from `useTheme`, shows each theme's primary color as a swatch resolved inside that theme's own `data-theme` scope, and switches the theme through `setTheme` without writing `data-theme`, `--tb-accent` or storage itself.
@@ -625,3 +701,164 @@ The system SHALL render `Divider` as a hairline with no vertical margin, so symm
 
 - **WHEN** `Divider` стоит между блоками в контейнере с `gap`
 - **THEN** отступ сверху и снизу одинаковый, и демонстрация не добавляет односторонний padding
+
+### Requirement: Подменю в Header
+
+The system SHALL drive the desktop navigation submenu from a real `button` trigger with explicit pointer-type and keyboard rules, and SHALL NOT open it from touch hover or from activating a plain link.
+
+#### Scenario: Триггер пункта с детьми
+
+- **WHEN** у пункта навигации есть `children`
+- **THEN** триггер — `<button type="button">` с `aria-expanded` и `aria-controls` на панель, без `aria-haspopup`, потому что панель — список ссылок, а не меню; у пункта без детей остаётся `<a href>`
+
+#### Scenario: Открытие подменю
+
+- **WHEN** пользователь кликает или тапает по триггеру
+- **THEN** подменю открывается; повторный клик закрывает только подменю, открытое кликом, а клик сразу после наведения мышью оставляет его открытым
+
+#### Scenario: Наведение только мышью
+
+- **WHEN** указатель с `pointerType: 'mouse'` входит в пункт
+- **THEN** подменю открывается; при `pointerType: 'touch'` наведение его не открывает и открытие происходит только по тапу
+
+#### Scenario: Клавиатура
+
+- **WHEN** фокус на триггере и нажата `ArrowDown`
+- **THEN** подменю открывается, а фокус переходит на первую ссылку панели
+
+#### Scenario: Закрытие
+
+- **WHEN** подменю открыто и пользователь нажимает `Escape`, кликает или фокусируется снаружи, либо уводит мышь из пункта, не держа в нём фокус
+- **THEN** подменю закрывается, а после `Escape` фокус возвращается на триггер
+
+#### Scenario: Ссылка на панель
+
+- **WHEN** подменю закрыто
+- **THEN** у триггера `aria-expanded="false"` и нет `aria-controls`, потому что панели в DOM нет; ссылка появляется одновременно с панелью
+
+### Requirement: Вкладки не подменяют активное значение
+
+The system SHALL keep `Tabs` active id as `string | undefined`, SHALL NOT auto-select the first item, and SHALL NOT replace a controlled `value` that is missing from `items`.
+
+#### Scenario: Контролируемое значение вне items
+
+- **WHEN** `value` передан, но такого `id` нет в `items`
+- **THEN** ни у одной вкладки нет `aria-selected="true"`, ни одна панель не видима, активный индекс равен `-1`, а чужой `id` в состояние не записывается
+
+#### Scenario: Клавиатура без выбора
+
+- **WHEN** активного id нет и фокус на списке вкладок
+- **THEN** `ArrowRight`/`ArrowDown` выбирают первую вкладку, `ArrowLeft`/`ArrowUp` — последнюю, `Home`/`End` — первую и последнюю
+
+#### Scenario: Неуправляемые вкладки
+
+- **WHEN** `Tabs` без `value` и `defaultValue`
+- **THEN** первая вкладка не выбирается сама: стартовое состояние пустое, а tablist остаётся достижимым с клавиатуры
+
+### Requirement: Таблица получает семантику grid только при действиях по строке
+
+The system SHALL expose `role="grid"` on the table element only when `onRowClick` or selection is enabled, SHALL keep native table semantics otherwise, SHALL NOT make rows focusable in a read-only table, and SHALL NOT emulate a button on `<tr>`.
+
+#### Scenario: Действие по строке
+
+- **WHEN** передан `onRowClick` или включён выбор
+- **THEN** таблица имеет `role="grid"` и `aria-multiselectable` при выборе, строки — `role="row"`, roving `tabIndex` (0 у активной, −1 у остальных) и `aria-selected` только при выборе
+
+#### Scenario: Только чтение
+
+- **WHEN** нет ни `onRowClick`, ни выбора
+- **THEN** таблица остаётся нативной, у строк нет `tabIndex`, `aria-selected` и фокус-ринга
+
+#### Scenario: Клавиатура
+
+- **WHEN** фокус на строке grid
+- **THEN** `ArrowDown`/`ArrowUp`/`Home`/`End` двигают фокус по строкам, `Enter` выполняет `onRowClick`, `Space` выбирает строку при включённом выборе и иначе выполняет действие, а клик по вложенному контролу строку не запускает
+
+### Requirement: Checkbox поддерживает indeterminate
+
+The system SHALL expose `indeterminate` on `Checkbox` through the native `input.indeterminate` property, SHALL NOT emit it as an HTML attribute, and SHALL show the mixed state visually.
+
+#### Scenario: Частичный выбор
+
+- **WHEN** выбрана часть видимых строк
+- **THEN** «выбрать все» имеет `indeterminate`, а при полном выборе — `checked` без `indeterminate`
+
+### Requirement: Всплывающие слои не притворяются модальными
+
+The system SHALL keep `HoverCard`'s trigger as the consumer's real control, SHALL render `date-picker`'s `Popover` as a non-modal dialog, SHALL hide a closed desktop `Sidebar` with `inert` only, and SHALL render the open mobile drawer as a native modal `<dialog>` without a manual focus trap.
+
+#### Scenario: Триггер HoverCard
+
+- **WHEN** `HoverCardTrigger` получает кнопку или ссылку
+- **THEN** обёртка не несёт `role`, `tabIndex` и клавиатурной эмуляции, фокус и активация идут через настоящий элемент, а `Escape` закрывает карточку и возвращает фокус на этот элемент, не открывая её повторно
+
+#### Scenario: Popover
+
+- **WHEN** открыт `Popover` из `date-picker`
+- **THEN** он имеет `role="dialog"` без `aria-modal` и без Tab-ловушки, `Escape` и клик снаружи закрывают его, а фокус возвращается на триггер
+
+#### Scenario: Закрытая Sidebar
+
+- **WHEN** `Sidebar` закрыт на десктопе
+- **THEN** он скрыт через `inert` без дублирующего `aria-hidden`, а закрытый мобильный drawer не рендерится вовсе
+
+#### Scenario: Мобильный drawer
+
+- **WHEN** мобильный drawer открыт
+- **THEN** это нативный `<dialog open>`, открытый `showModal()`, с `aria-labelledby`; Escape закрывает через `cancel`, клик по `::backdrop` закрывает, а фокус-ловушку и inert фона даёт сам `<dialog>`, не компонент
+
+### Requirement: Тост живёт внутри открытой модалки
+
+The system SHALL render the toast region inside the topmost open `Dialog` registered through `lib/modal-layer`, SHALL fall back to `document.body` without a modal layer, and SHALL NOT observe `document.body` to discover dialogs.
+
+#### Scenario: Тост из модалки
+
+- **WHEN** `toast` вызван при открытом нативном `<dialog>`
+- **THEN** регион тостов порталится внутрь этого диалога, поэтому не попадает под inert и остаётся озвучиваемым и кликабельным
+
+#### Scenario: Нет модалки
+
+- **WHEN** открытых диалогов нет
+- **THEN** регион рендерится в `document.body`, а `role="status"`/`alert` и тон не меняются
+
+### Requirement: Одно пустое состояние
+
+The system SHALL render empty states through `StateMessage` and SHALL NOT keep local empty-state markup with its own title/text classes.
+
+#### Scenario: Пустой чат
+
+- **WHEN** в `Chat` нет сообщений и `emptyState` не передан
+- **THEN** показывается `StateMessage` с `title=emptyTitle` и `text=emptyText` и ролью `status`, а `emptyState` заменяет его целиком
+
+#### Scenario: Пустой список диалогов
+
+- **WHEN** в `ChatList` нет диалогов или поиск не дал результатов
+- **THEN** показывается `StateMessage` с `emptyText` или «Ничего не найдено» без отдельной вёрстки подсказки
+
+#### Scenario: Результаты поиска объявляются
+
+- **WHEN** пользователь вводит запрос в поиск `ChatList`
+- **THEN** один постоянный live-region при непустом запросе объявляет «Найдено N» или «Ничего не найдено», без запроса молчит (кроме пустого списка с `emptyText`), не размонтируется при смене результатов, а визуальный `StateMessage` не дублирует объявление
+
+### Requirement: Пункт навигации не бывает мёртвой ссылкой
+
+The system SHALL type `NavItem` as a discriminated union: a leaf requires `href`, a parent requires `children` and MAY omit `href`, and the mobile menu SHALL render a parent as a label rather than an `<a href="#">`.
+
+#### Scenario: Родитель с детьми
+
+- **WHEN** у пункта есть `children`, но нет `href`
+- **THEN** на десктопе это `<button>` подменю, в мобильном меню — подпись с ссылками детей, без `<a>` без адреса или с `#`
+
+#### Scenario: Лист без детей
+
+- **WHEN** у пункта нет `children`
+- **THEN** `href` обязателен типом, и пункт рендерится ссылкой и на десктопе, и в мобильном меню
+
+### Requirement: Небезопасный href не делает примитив ссылкой
+
+The system SHALL run every `href` rendered as an anchor through `lib/link`, including `Card` and `List` rows.
+
+#### Scenario: Отклонённый href в карточке или строке
+
+- **WHEN** `Card`/`ListRow` получает `href`, который отбросил `safeHref`
+- **THEN** элемент не рендерит `<a>`, не получает `data-interactive` и не становится кликабельным; относительные и hash-адреса не меняются, внешние получают `target/rel` из `linkProps`

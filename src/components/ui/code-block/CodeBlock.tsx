@@ -3,6 +3,7 @@ import styles from './CodeBlock.module.css';
 import { Icon } from '../Icon';
 import { useCopy } from '../clipboard';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 import { useHighlightedCode, type CodeLanguage, type CodeTokenKind } from './highlight';
 
 export { useHighlightedCode, tokenizeCode } from './highlight';
@@ -74,12 +75,13 @@ export interface CodeBlockCopyButtonProps extends React.ButtonHTMLAttributes<HTM
 
 export function CodeBlockCopyButton({
   value,
-  label = 'Скопировать код',
-  copiedLabel = 'Скопировано',
+  label,
+  copiedLabel,
   className,
   onClick,
   ...rest
 }: CodeBlockCopyButtonProps) {
+  const labels = useLabels();
   const { copied, copy } = useCopy(value);
 
   const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -91,7 +93,7 @@ export function CodeBlockCopyButton({
     <>
       <button
         type="button"
-        aria-label={label}
+        aria-label={label ?? labels.copyCode}
         data-copied={copied}
         className={cx(styles.actionButton, className)}
         onClick={handleClick}
@@ -100,7 +102,7 @@ export function CodeBlockCopyButton({
         <Icon name={copied ? 'check' : 'copy'} size={16} />
       </button>
       <span className="tb-visually-hidden" role="status" aria-live="polite">
-        {copied ? copiedLabel : ''}
+        {copied ? (copiedLabel ?? labels.copied) : ''}
       </span>
     </>
   );
@@ -166,6 +168,7 @@ export function CodeBlockContent({
   className,
   ...rest
 }: CodeBlockContentProps) {
+  const labels = useLabels();
   const lines = Array.isArray(children) ? children : undefined;
   const source = Array.isArray(children) ? children.map((line) => line.code).join('\n') : children;
   const highlighted = useHighlightedCode(source, language);
@@ -184,7 +187,9 @@ export function CodeBlockContent({
   return (
     <div
       role="group"
-      aria-label={ariaLabel ?? (language === 'text' ? 'Код' : `Код: ${language}`)}
+      aria-label={
+        ariaLabel ?? (language === 'text' ? labels.code : labels.codeWithLanguage(language))
+      }
       tabIndex={0}
       className={cx('tb-scroll-fade-x', styles.scroller, wrap && styles.wrap, className)}
       {...rest}

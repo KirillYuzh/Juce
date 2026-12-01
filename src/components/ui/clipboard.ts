@@ -33,7 +33,12 @@ async function writeClipboard(text: string): Promise<boolean> {
   return legacyCopy(text);
 }
 
-export function useCopy(text: string, resetMs = 2000) {
+export interface CopyFn {
+  (): Promise<boolean>;
+  (text: string): Promise<boolean>;
+}
+
+export function useCopy(text = '', resetMs = 2000) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const mounted = useRef(true);
@@ -46,8 +51,9 @@ export function useCopy(text: string, resetMs = 2000) {
     };
   }, []);
 
-  const copy = async () => {
-    const ok = await writeClipboard(text);
+  const copy: CopyFn = async (value?: string) => {
+    const target = typeof value === 'string' ? value : text;
+    const ok = await writeClipboard(target);
     if (!mounted.current) return ok;
     if (!ok) {
       setCopied(false);

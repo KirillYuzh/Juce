@@ -1,10 +1,17 @@
 .region {
   position: fixed;
+  inset: auto;
   z-index: 800;
   display: flex;
   flex-direction: column;
   gap: var(--tb-space-3);
   width: min(360px, calc(100vw - 48px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: var(--tb-text-primary);
   pointer-events: none;
 }
 

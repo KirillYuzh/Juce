@@ -12,18 +12,17 @@
 - OpenSpec: `openspec/` (`config.yaml`, `specs/{components,examples,forms,motion,theming}`), гейт `spec:validate`.
 - Слои и правила импортов — `eslint.config.js`, плагин `eslint-plugin-boundaries`, правило `boundaries/dependencies` (default `disallow`):
 
-| Слой       | Каталог                   | Разрешено импортировать                                              |
-| ---------- | ------------------------- | -------------------------------------------------------------------- |
-| `lib`      | `src/lib`                 | `lib`                                                                |
-| `data`     | `src/data`                | `lib`, `data`                                                        |
-| `ui`       | `src/components/ui`       | `lib`, `ui`                                                          |
-| `ai`       | `src/components/ai`       | `lib`, `ui`, `ai`                                                    |
-| `prebuilt` | `src/components/prebuilt` | `lib`, `ui`, `prebuilt`                                              |
-| `blocks`   | `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks`                            |
-| `patterns` | `src/patterns`            | `lib`, `ui`, `prebuilt`                                              |
-| `pages`    | `src/pages`               | `lib`, `data`, `ui`, `prebuilt`, `ai`, `blocks`, `patterns`, `pages` |
+| Слой       | Каталог                   | Разрешено импортировать                   |
+| ---------- | ------------------------- | ----------------------------------------- |
+| `lib`      | `src/lib`                 | `lib`                                     |
+| `data`     | `src/data`                | `lib`, `data`                             |
+| `ui`       | `src/components/ui`       | `lib`, `ui`                               |
+| `ai`       | `src/components/ai`       | `lib`, `ui`, `ai`                         |
+| `prebuilt` | `src/components/prebuilt` | `lib`, `ui`, `prebuilt`, `ai`             |
+| `blocks`   | `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks` |
+| `patterns` | `src/patterns`            | `lib`, `ui`, `prebuilt`                   |
 
-Дополнительно (`eslint.config.js`): `@typescript-eslint/no-explicit-any: error`, `consistent-type-assertions: as`, `react-hooks/*: error`; в `src/components/**` и `src/pages/**` запрещён прямой импорт `@antv/*` и `@joint/*`; в тестах запрещены `skip`/`only`/`xit`/`fit` и аналоги.
+Дополнительно (`eslint.config.js`): `@typescript-eslint/no-explicit-any: error`, `consistent-type-assertions: as`, `react-hooks/*: error`; в `src/components/**` запрещён прямой импорт `@antv/*` и `@joint/*`; в тестах запрещены `skip`/`only`/`xit`/`fit` и аналоги.
 
 ## 2. Гейты и фактический результат
 
@@ -47,7 +46,7 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
   ```
 - `npm run test`:
   ```
-  ✓ тесты: 515 (минимум 515), проверок 1084 (минимум 1084)
+  ✓ тесты: 537 (минимум 537), проверок 1130 (минимум 1130)
   ```
 - `npm run spec:validate`:
   ```
@@ -59,7 +58,7 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
   Totals: 5 passed, 0 failed (5 items)
   ```
 
-Итог после merge `origin/main` (0.6.0) и выпуска 0.6.1: ast-grep — **8 правил / 42 проверки**, CSS — **8 кейсов**, baseline отступов — **31 файл / 219 записей**, тесты — **515 / 1084**. Baseline `tools/test-baseline.json` = `{"tests": 515, "assertions": 1084}` и совпадает с фактическим прогоном.
+Итог на ветке `feat/ui-audit-fixes` (от 0.6.1): ast-grep — **8 правил / 42 проверки**, CSS — **8 кейсов**, baseline отступов — **31 файл / 219 записей**, тесты — **537 / 1130**. Baseline `tools/test-baseline.json` = `{"tests": 537, "assertions": 1130}` и совпадает с фактическим прогоном.
 
 ## 3. Pattern census (только проверенное)
 
@@ -131,15 +130,13 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 3. **Две стратегии id** — 15 сырых `useId()` против 20 `useDomId`; сырые оставляют `:` и ломают селекторы/`aria-*`.
 4. **Расползшийся разбор цвета** — canvas-зонд в `use-theme-tokens.ts`, `normalizeHex` в `ColorPicker` и собственный парсинг в каждом вендорном компоненте/сторис; нет единой точки.
 5. **`StateMessage` не используется** — три локальных пустых состояния (`Chat`, `ChatList`, `Table`) при готовом экспортируемом компоненте.
-6. **Два модуля фокуса** — `src/lib/focus.ts` и `src/lib/focusable.ts` сосуществуют (`focusable.ts` экспортирует `FOCUSABLE_SELECTOR`/`focusables`); не решено, какой канонический.
-7. **`useDismiss` с двумя сигнатурами** — объект `DismissOptions` и `(ref, options)` (`src/lib/use-dismiss.ts:50-59`); обе живут публично.
-8. **`ai` без `index.ts`** — `src/components/ai` импортируется в `src/index.ts` глубокими путями, тогда как `ui`/`prebuilt` дают `index.ts`; несогласованность точки входа слоя.
+6. **`ai` без `index.ts`** — `src/components/ai` импортируется в `src/index.ts` глубокими путями, тогда как `ui`/`prebuilt` дают `index.ts`; несогласованность точки входа слоя.
 
 ## 6. Вопросы к пользователю
 
 1. **Каноническая шкала типографики.** `.tb-*`-классы в `src/styles/global.css` или компонент `Typography`? От этого зависит, что считать допустимым и что удалять. Токена размера шрифта в ките нет, `font`/`font-size` вне ратчета.
-2. **Фокус и dismiss.** Какой модуль фокуса канонический — `focus.ts` или `focusable.ts`? Сводить ли две сигнатуры `useDismiss` (объект и `(ref, options)`) к одной?
-3. **Можно ли вводить `knip`** как гейт неиспользуемых экспортов? Сейчас `StateMessage` — ровно такой случай, и статический детектор поймал бы его сам.
+2. **Можно ли вводить `knip`** как гейт неиспользуемых экспортов? Сейчас `StateMessage` — ровно такой случай, и статический детектор поймал бы его сам.
+3. **Что берём следующим из UI-долгов** — `ThemeProvider` FOUC/hydration, кликабельная `Table`-строка без роли, подменю `Header` (hover-only/ARIA/тач) или вложенный интерактив `Card`/`List`?
 
 ## 7. Статус на 2026-11-28
 
@@ -153,7 +150,9 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 - **Волна дедупликации (не-UI)**: графики `Area`/`Line`/`Bar` переведены на общий `ChartSurface`/`ChartFrame` (DOM идентичен, `PieChart` отдельный — нет осей/сетки); дубли глобальных настроек Storybook убраны — `autodocs` и `layout: 'centered'` заданы в `.storybook/preview.tsx`, из 66 файлов сторис снято 120 строк (`fullscreen`/`padded` оставлены осознанно).
 - **Sourcemap/TS**: `vite.lib.config.ts` → `sourcemap: false`; `tsconfig.app.json` `types = ["vite/client", "node"]`.
 - **CSS-ratchet по отступам**: `SIZE_PROP` = `gap`/`grid-gap`/`row-gap`/`column-gap`/`padding*`/`margin*` (без учёта регистра) против `--tb-space-*`; baseline **31 файл / 219 записей** (включая упакованный `src/styles/global.css`; `src/patterns/**` вне области), `--write-baseline` только вниз, при росте отказ без `--force`; `--test` — **8 кейсов**, фикстуры закрепляют `margin: 9px`, `row-gap: 0.5rem`, `margin-inline-start: 12px`, `grid-gap: 6px`.
-- **Логические баги**: `planRetry` (`src/components/ai/chat-retry.ts`) делает `messages.slice(0, index)`, мёртвое поле `prompt` удалено (модуль не в публичном `src/index.ts`); `src/lib/use-controllable-state.ts` синхронизирует `inner` с контролируемым `value` через `useEffect`. Закрыты регрессионными тестами; после merge baseline — **515 / 1084**.
+- **Логические баги**: `planRetry` (`src/components/ai/chat-retry.ts`) делает `messages.slice(0, index)`, мёртвое поле `prompt` удалено (модуль не в публичном `src/index.ts`); `src/lib/use-controllable-state.ts` синхронизирует `inner` с контролируемым `value` через `useEffect`. Закрыты регрессионными тестами; после UI-волны baseline — **537 / 1130**.
+- **UI-волна (`feat/ui-audit-fixes`)**: `Dialog` — `closable` гасит и Esc, и клик по backdrop, `AlertDialog` закрывается только явными действиями; `Image` — интерактивный `fallback` не получает presentational `role="img"`; `FileUpload` — drop валидируется общим `lib/file-accept.ts` (его же использует `PromptInput`), нативный input `aria-hidden`, доступный контрол один; `MessageScroller` — позиция сохраняется при prepend в любой точке (детект по смене первого child), `preserveScrollOnPrepend` учитывается после маунта, авто-скролл вниз не тронут, `48` вынесено в `CURRENT_ANCHOR_OFFSET`; `Sources` — `description` вне кликабельной обёртки; `Markdown` — ссылка без `href` рендерится как `span`/`button`; `ColorPicker` — дедуп палитры и `key={color}`; `Popover` — видимое focus-visible кольцо из `--tb-focus-ring`. Скриншоты: `artifacts/ui-audit/{sources-expanded,file-upload,color-picker,prompt-input}.png` (в git не входят).
+- **Уже было закрыто в линии 0.6.0 (добавлены только регрессионные тесты)**: фокус `Select` при выборе мышью, пересчёт позиции `Carousel`, `aria-modal` только для dialog/alertdialog, Escape во `InlineCitation`/`HoverCard`.
 
 Решения:
 
@@ -162,12 +161,16 @@ CI — `.github/workflows/check.yml`: checkout → guard от закоммиче
 
 Открыто:
 
-- `src/lib/focus.ts` и `src/lib/focusable.ts` сосуществуют.
-- `useDismiss` поддерживает две сигнатуры (объект и `(ref, options)`).
 - `ChatProps.status` сохранён как override (`Chat.tsx:34,88`).
+- `ThemeProvider` — FOUC/hydration.
+- Кликабельная строка `Table` без роли.
+- Подменю `Header` — hover-only/ARIA/тач.
+- Вложенный интерактив в `Card`/`List`.
+- `StateMessage` vs локальные пустые состояния (`Chat`/`ChatList`/`Table`).
 - Типографика без токена размера (`font`/`font-size` вне ратчета).
+- `Footer` — год и `href="#"`.
+- `docs.source.code`; дубли `scripts/lib`; `readPalette` в сторис; `react-markdown` peers.
 - `useId` (15) против `useDomId` (20).
-- `StateMessage` без потребителей.
 - `knip` как гейт неиспользуемых экспортов не введён.
 
 ## Созданные в этой задаче файлы

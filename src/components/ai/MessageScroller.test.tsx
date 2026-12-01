@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRef, type ReactNode } from 'react';
+import { createRef, useLayoutEffect, type ReactNode } from 'react';
 import { MessageScroller, useMessageScroller } from './MessageScroller';
 
 function Provider({ resetKey = 'a', children }: { resetKey?: string; children: ReactNode }) {
@@ -154,11 +154,15 @@ class ResizeObserverProbe {
   disconnect() {}
 }
 
-const tree = (autoScroll: boolean) => (
+const tree = (autoScroll: boolean, ids: string[] = ['one'], preserve = true) => (
   <MessageScroller.Provider autoScroll={autoScroll}>
-    <MessageScroller.Viewport>
+    <MessageScroller.Viewport preserveScrollOnPrepend={preserve}>
       <MessageScroller.Content>
-        <MessageScroller.Item messageId="one">Первый</MessageScroller.Item>
+        {ids.map((id) => (
+          <MessageScroller.Item key={id} messageId={id}>
+            {id}
+          </MessageScroller.Item>
+        ))}
       </MessageScroller.Content>
     </MessageScroller.Viewport>
   </MessageScroller.Provider>
@@ -166,8 +170,8 @@ const tree = (autoScroll: boolean) => (
 
 const flush = (ms = 64) => act(() => vi.advanceTimersByTime(ms));
 
-const mountScroller = (autoScroll: boolean) => {
-  const result = render(tree(autoScroll));
+const mountScroller = (autoScroll: boolean, ids: string[] = ['one'], preserve = true) => {
+  const result = render(tree(autoScroll, ids, preserve));
   const viewport = result.getByRole('region', { name: 'Сообщения' });
   const scrollTo = vi.fn();
   let height = 0;
@@ -220,5 +224,109 @@ describe('MessageScroller autoScroll', () => {
     resize(600);
 
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('compensates prepended messages when scrolled away from the edge', async () => {
+    const { rerender, viewport, resize } = mountScroller(false);
+    flush();
+
+    resize(400);
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    rerender(tree(false, ['old', 'one']));
+    resize(600);
+
+    expect(viewport.scrollTop).toBe(350);
+    await act(async () => {
+      vi.advanceTimersByTime(64);
+    });
+  });
+
+  it('honours preserveScrollOnPrepend changes after mount', async () => {
+    const { rerender, viewport, resize } = mountScroller(false, ['one'], false);
+    flush();
+
+    resize(400);
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    rerender(tree(false, ['old', 'one'], false));
+    resize(600);
+    expect(viewport.scrollTop).toBe(150);
+
+    rerender(tree(false, ['old', 'one'], true));
+    rerender(tree(false, ['older', 'old', 'one'], true));
+    resize(800);
+
+    expect(viewport.scrollTop).toBe(350);
+    await act(async () => {
+      vi.advanceTimersByTime(64);
+    });
+  });
+
+  it('uses a preserve change made in the same commit as the prepend', async () => {
+    const { rerender, viewport, resize } = mountScroller(false, ['one']);
+    flush();
+
+    resize(400);
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    rerender(tree(false, ['old', 'one'], false));
+    resize(600);
+
+    expect(viewport.scrollTop).toBe(150);
+    await act(async () => {
+      vi.advanceTimersByTime(64);
+    });
+  });
+
+  it('applies a preserve change before the resize handler runs in the same commit', () => {
+    function ResizeProbe({ size }: { size: number }) {
+      useLayoutEffect(() => {
+        for (const callback of callbacks) callback([], {} as ResizeObserver);
+      }, [size]);
+      return null;
+    }
+
+    let height = 0;
+    const view = (preserve: boolean, ids: string[], size: number) => (
+      <MessageScroller.Provider autoScroll={false}>
+        <MessageScroller.Viewport preserveScrollOnPrepend={preserve}>
+          <MessageScroller.Content>
+            {ids.map((id) => (
+              <MessageScroller.Item key={id} messageId={id}>
+                {id}
+              </MessageScroller.Item>
+            ))}
+          </MessageScroller.Content>
+        </MessageScroller.Viewport>
+        <ResizeProbe size={size} />
+      </MessageScroller.Provider>
+    );
+
+    const { rerender, getByRole } = render(view(false, ['one'], 0));
+    const viewport = getByRole('region', { name: 'Сообщения' });
+    Object.defineProperty(viewport, 'scrollTo', { configurable: true, value: vi.fn() });
+    Object.defineProperty(viewport, 'scrollHeight', { configurable: true, get: () => height });
+    Object.defineProperty(viewport, 'clientHeight', { configurable: true, get: () => 100 });
+    flush();
+
+    height = 400;
+    act(() => {
+      for (const callback of callbacks) callback([], {} as ResizeObserver);
+    });
+    act(() => {
+      viewport.scrollTop = 150;
+    });
+
+    height = 600;
+    rerender(view(true, ['old', 'one'], 1));
+
+    expect(viewport.scrollTop).toBe(350);
   });
 });

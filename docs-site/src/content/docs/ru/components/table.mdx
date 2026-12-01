@@ -1,0 +1,53 @@
+---
+title: Таблица
+description: Таблица данных с сортировкой, фильтрами и выбором строк.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Таблица показывает строки данных с сортировкой, фильтрами и выбором.
+
+## Когда брать
+
+Для набора однотипных записей с колонками. Для короткой сводки хватает `DescriptionList`.
+
+## Импорт
+
+```tsx
+import { Table, type TableColumn } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+const columns: TableColumn<User>[] = [
+  { kind: 'value', id: 'name', header: 'Имя', value: (row) => row.name },
+  { kind: 'value', id: 'score', header: 'Баллы', align: 'end', value: (row) => row.score },
+];
+
+<Table columns={columns} rows={users} rowKey={(row) => row.id} />
+```
+
+## Состояния
+
+- `density` меняет высоту строк: `s`, `m`, `l`.
+- `sort` и `onSortChange` включают сортировку у колонок с `sortable`.
+- `filters` и `onFiltersChange` включают фильтры у колонок с `filterable`.
+- `selectable` с `selectedKeys` и `onSelectionChange` добавляет выбор строк.
+- `empty` задаёт текст пустой таблицы.
+
+## Доступность
+
+- Это нативная `<table>` с заголовками и ячейками.
+- При `onRowClick` или выборе строки строки получают фокус и управление стрелками.
+- Чекбокс выбора подписан через `rowLabel`.
+
+## Плохие практики
+
+- Строить таблицу из `div` с `role="row"`. Берите `Table`.
+- Держать сортировку внутри компонента. Состояние ведёт экран через `sort`.
+- Забывать `rowLabel`. Подпись нужна для выбора строки.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-table--default">Таблица</StoryLink>.

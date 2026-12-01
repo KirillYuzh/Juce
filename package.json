@@ -26,7 +26,8 @@
   "files": [
     "dist",
     "LICENSES",
-    "THIRD-PARTY-NOTICES.md"
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -69,18 +70,24 @@
     "lint:rules": "ast-grep scan --config sgconfig.yml --error src",
     "lint:css": "node scripts/check-css.mjs && node scripts/check-css.mjs --test",
     "check:pack": "node scripts/check-pack.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "spec:validate": "openspec validate --all --strict --no-interactive",
     "rules:test": "node scripts/test-rules.mjs",
     "test": "node scripts/run-tests.mjs",
     "test:update": "node scripts/run-tests.mjs --update",
     "test:bombadil": "node scripts/bombadil.mjs",
+    "test:visual": "node scripts/visual.mjs",
+    "test:visual:update": "node scripts/visual.mjs --update",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "check": "npm run typecheck && npm run lint && npm run lint:rules && npm run rules:test && npm run lint:css && npm run build:lib && npm run check:pack && npm run test && npm run spec:validate",
     "prepare": "npm run build:lib",
     "prepublishOnly": "npm run check",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "docs:dev": "npm --prefix docs-site run dev",
+    "docs:build": "npm --prefix docs-site run build",
+    "docs:preview": "npm --prefix docs-site run preview"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -102,6 +109,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/culori": "^4.0.1",
     "@types/node": "^22.20.7",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.3.0",
@@ -116,6 +124,8 @@
     "jsdom": "^28.1.0",
     "motion": "^14.14.0",
     "ogl": "^1.0.11",
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "^10.6.7",

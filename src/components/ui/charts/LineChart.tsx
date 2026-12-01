@@ -7,7 +7,7 @@ import {
   type TooltipIndicator,
 } from './chartUtils';
 
-export interface LineChartProps {
+export interface LineChartProps extends React.HTMLAttributes<HTMLDivElement> {
   data: ChartRow[];
   series: ChartSeries[];
   xKey: string;
@@ -39,6 +39,7 @@ export function LineChart({
   valueFormat = (value) => String(Math.round(value)),
   className,
   'aria-label': ariaLabel,
+  ...rest
 }: LineChartProps) {
   return (
     <ChartFrame
@@ -55,6 +56,7 @@ export function LineChart({
       valueFormat={valueFormat}
       className={className}
       aria-label={ariaLabel}
+      {...rest}
       layer={({ bands, colors }) => (
         <>
           {bands.map((band, index) => (

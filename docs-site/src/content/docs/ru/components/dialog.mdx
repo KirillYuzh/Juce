@@ -1,0 +1,53 @@
+---
+title: Диалог
+description: Модальное окно с заголовком, описанием и действиями.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Диалог показывает модальное окно поверх страницы и держит фокус внутри.
+
+## Когда брать
+
+Для подтверждения, короткой формы или деталей, которые не должны терять контекст.
+
+## Импорт
+
+```tsx
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger>Создать проект</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Новый проект</DialogTitle>
+    <DialogClose>Отмена</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+## Состояния
+
+- `open` и `onOpenChange` держат состояние диалога.
+- `size` задаёт ширину панели: `s`, `m`, `l`.
+- `closable` выключает Escape, клик мимо и крестик.
+- `role="alertdialog"` использует роль подтверждения.
+
+## Доступность
+
+- Нативный `<dialog>` с `showModal` держит фокус внутри и закрывается по Escape.
+- Заголовок из `DialogTitle` связан через `aria-labelledby`, описание через `aria-describedby`.
+- После закрытия фокус возвращается на элемент, который открыл диалог.
+
+## Плохие практики
+
+- Собирать модалку на `div`. Берите `Dialog`, он держит фокус и блокировку скролла.
+- Открывать диалог без заголовка. Дайте `DialogTitle` для доступного имени.
+- Вешать закрытие только на крестик. `DialogClose` и Escape работают вместе.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-dialog--default">Диалог</StoryLink>.

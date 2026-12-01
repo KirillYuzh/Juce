@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import styles from './DatePicker.module.css';
 import { Icon } from '../Icon';
+import { Text } from '../Typography';
 import { Calendar, type CalendarMode } from './Calendar';
+import { isDateRange } from './date-range';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
 import {
   addDays,
@@ -13,6 +15,8 @@ import {
   type DateRange,
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
+import { useControllableState } from '../../../lib/use-controllable-state';
+import { useLabels } from '../../../lib/labels';
 
 export interface DateRangePreset {
   label: string;
@@ -43,7 +47,7 @@ export const defaultRangePresets: DateRangePreset[] = [
   },
 ];
 
-interface DatePickerBaseProps {
+interface DatePickerBaseProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   placeholder?: string;
   presets?: DateRangePreset[];
   inline?: boolean;
@@ -51,7 +55,6 @@ interface DatePickerBaseProps {
   max?: Date;
   disabled?: boolean;
   id?: string;
-  className?: string;
   size?: 'm' | 'l';
   label?: string;
   'aria-label'?: string;
@@ -69,12 +72,11 @@ export type DatePickerProps =
       onChange?: (value: DateRange | null) => void;
     } & DatePickerBaseProps);
 
-function isDateRange(value: Date | DateRange | null): value is DateRange {
-  return value !== null && typeof value === 'object' && !(value instanceof Date);
-}
-
 export function DatePicker(props: DatePickerProps) {
   const {
+    mode: requestedMode = 'single',
+    value: controlledValue,
+    onChange,
     placeholder,
     presets,
     inline,
@@ -86,19 +88,23 @@ export function DatePicker(props: DatePickerProps) {
     size = 'l',
     label,
     'aria-label': ariaLabel,
+    ...rest
   } = props;
-  const binding =
-    props.mode === 'range'
-      ? { mode: 'range' as const, onSelect: props.onChange }
-      : { mode: 'single' as const, onSelect: props.onChange };
+  const labels = useLabels();
+  const binding = {
+    mode: requestedMode,
+    onSelect: onChange as ((value: Date | DateRange | null) => void) | undefined,
+  };
   const mode: CalendarMode = binding.mode;
 
-  const [innerValue, setInnerValue] = useState<Date | DateRange | null>(props.value ?? null);
+  const [value, setValue] = useControllableState<Date | DateRange | null>({
+    value: controlledValue,
+    defaultValue: null,
+  });
   const [open, setOpen] = useState(false);
-  const value = props.value !== undefined ? props.value : innerValue;
 
   const commit = (next: Date | DateRange | null) => {
-    setInnerValue(next);
+    setValue(next);
     if (binding.mode === 'range') {
       binding.onSelect?.(isDateRange(next) ? next : null);
     } else {
@@ -130,13 +136,14 @@ export function DatePicker(props: DatePickerProps) {
       : value instanceof Date
         ? formatDate(value)
         : '';
-  const display = text || placeholder || (mode === 'range' ? 'Выберите период' : 'Выберите дату');
+  const display =
+    text || placeholder || (mode === 'range' ? labels.selectPeriod : labels.selectDate);
   const presetItems = binding.mode === 'range' ? (presets ?? defaultRangePresets) : [];
 
   const body = (
     <div className={styles.body}>
       {presetItems.length > 0 && (
-        <div className={styles.presets} role="group" aria-label="Быстрый выбор периода">
+        <div className={styles.presets} role="group" aria-label={labels.quickPeriod}>
           {presetItems.map((preset) => (
             <button
               key={preset.label}
@@ -144,7 +151,9 @@ export function DatePicker(props: DatePickerProps) {
               className={styles.preset}
               onClick={() => applyPreset(preset)}
             >
-              {preset.label}
+              <Text as="span" size="s">
+                {preset.label}
+              </Text>
             </button>
           ))}
         </div>
@@ -166,7 +175,8 @@ export function DatePicker(props: DatePickerProps) {
       <div
         className={cx(styles.inline, className)}
         role="group"
-        aria-label={mode === 'range' ? 'Выбор периода' : 'Выбор даты'}
+        aria-label={mode === 'range' ? labels.periodSelection : labels.dateSelection}
+        {...rest}
       >
         {body}
       </div>
@@ -174,7 +184,7 @@ export function DatePicker(props: DatePickerProps) {
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen} className={className}>
+    <Popover open={open} onOpenChange={setOpen} className={className} {...rest}>
       <PopoverTrigger
         id={id}
         disabled={disabled}
@@ -184,13 +194,21 @@ export function DatePicker(props: DatePickerProps) {
         <span className={styles.icon} aria-hidden="true">
           <Icon name="calendar" size={20} />
         </span>
-        <span className={cx(styles.value, !text && styles.placeholder)}>{display}</span>
+        <Text
+          as="span"
+          size="m"
+          weight={text ? 'medium' : 'regular'}
+          tone={text ? undefined : 'muted'}
+          className={styles.value}
+        >
+          {display}
+        </Text>
       </PopoverTrigger>
 
       <PopoverContent
         className={styles.popover}
         role="dialog"
-        aria-label={mode === 'range' ? 'Выбор периода' : 'Выбор даты'}
+        aria-label={mode === 'range' ? labels.periodSelection : labels.dateSelection}
       >
         {body}
       </PopoverContent>

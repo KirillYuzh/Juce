@@ -11,7 +11,7 @@
 - Подпапки: `AlertDialog`, `Card`, `ColorPicker`, `DescriptionList`, `Dialog`, `FileUpload`, `Image`, `Layout`, `List`, `Page`, `Pagination`, `PhotoGallery`, `Section`, `Shimmer`, `StateMessage`, `Table`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Timeline`, `Toast`, `Typography`, `charts`, `code-block`, `date-picker`.
 - Отдельные файлы: `Button.tsx`, `Carousel.tsx`, `Collapsible.tsx`, `Display.tsx`, `Feedback.tsx`, `Fields.tsx`, `HoverCard.tsx`, `Icon.tsx`, `Navigation.tsx`, `Questionnaire.tsx`, `Resizable.tsx`, `Sidebar.tsx`, `clipboard.ts`, `icons.ts`.
 - Точки входа: реэкспорт в `src/index.ts`; у **каждой** подпапки свой `index.ts` (25 штук, включая `Card`, `ColorPicker`, `charts`, `code-block`, `date-picker`). Сторис `*.stories.tsx` рядом.
-- Основные типы: `ButtonProps`, `CardProps`/`CardTone`/`CardMediaPosition`, `InputProps`/`SelectProps`/`TextareaProps` (`Fields`), `TableColumn`/`TableProps`/`TableValueColumn`, `StateMessageProps`/`StateMessageTone`, `TextProps`/`TextSize`/`TextTone`, `DialogProps`/`DialogSize`, `ToastOptions`/`ToastTone`, `RadiusValue` (`lib/radius`).
+- Основные типы: `ButtonProps`, `CardProps`/`CardTone`/`CardMediaPosition`, `CheckboxProps`/`InputProps`/`SelectProps`/`TextareaProps` (`Fields`), `TableColumn`/`TableProps`/`TableValueColumn`, `StateMessageProps`/`StateMessageTone`, `TextProps`/`TextSize`/`TextTone`, `DialogProps`/`DialogSize`, `ToastOptions`/`ToastTone`, `RadiusValue` (`lib/radius`).
 - Тесты: colocated `*.test.tsx`. Примеры: `Table/Table.test.tsx:223` (пустое состояние), `ColorPicker/ColorPicker.test.tsx`, `charts/*.test.tsx`, `clipboard.test.tsx`.
 
 ## `ui/charts` — графики
@@ -61,33 +61,34 @@
 ## `lib` — утилиты и хуки
 
 - Назначение: общие примитивы без React-компонентов.
-- Каталог: `src/lib/` (26 файлов).
-- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts`, `focusable.ts` (`FOCUSABLE_SELECTOR`/`focusables`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts`, `use-roving-focus.ts`.
-- Точки входа: `radiusStyle`/`RadiusValue` и `LinkRenderer`/`LinkRendererProps` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
-- Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельных `cx.test.ts` и `focusable.test.ts` нет — проверяются через потребителей.
+- Каталог: `src/lib/` (28 файлов).
+- Модули: `cx.ts`, `clamp.ts`, `radius.ts`, `date.ts`, `url.ts`, `link.ts`, `focus.ts` (`FOCUSABLE`/`focusablesWithin`), `file-accept.ts` (`matchesAccept`/`partitionFiles`, общий для `FileUpload` и `PromptInput`), `format-bytes.ts` (`formatBytes`, один формат размера), `modal-layer.ts` (`registerModalLayer`/`getModalLayer` — тост живёт в верхнем открытом `<dialog>`), `scroll-lock.ts`, `story-source.ts`, `use-id.ts` (`useDomId`), `use-theme-tokens.ts` (`useThemeTokens`/`readThemeTokens`, canvas-hex-зонд), `use-controllable-state.ts`, `use-dismiss.ts` (причина `escape`/`outside`), `use-roving-focus.ts`, `labels.tsx` (`defaultLabels`/`LabelsProvider`/`useLabels`, один словарь сгенерированных имён и статусов).
+- Точки входа: `radiusStyle`/`RadiusValue`, `LinkRenderer`/`LinkRendererProps` и `defaultLabels`/`LabelsProvider`/`useLabels` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
+- Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельного `cx.test.ts` нет — `cx` проверяется через компоненты.
 
-## `pages` — демо-страницы (шаблоны)
+## `prebuilt/pages` — демонстрационные страницы
 
-- Назначение: шаблоны страниц для Storybook (`Templates/Pages`), в пакет не входят.
-- Каталог: `src/pages/`.
-- Файлы: `HomePage.tsx` (+ `HomePage.module.css`), `AssistantPage.tsx`, `Pages.stories.tsx` (сторис `Home`, `Assistant`).
-- Точки входа: только сторис `src/pages/Pages.stories.tsx`; в `src/index.ts` не экспортируются.
-- Основные типы: собственных публичных типов нет, страницы собирают `blocks`/`ui`/`ai`/`data`.
-- Тесты: `AssistantPage.test.tsx`.
+- Назначение: готовые экраны в документации `Primitives/Page` (`/docs/primitives-page--docs`), в пакет не входят.
+- Каталог: `src/components/prebuilt/pages/`.
+- Файлы: `repo/repo.data.ts`, `bank/bank.data.ts`, `profile/profile.data.ts`, `studio/studio.data.ts` (данные), `Page.stories.tsx` (композиции в `render`), `pages.module.css`. Отдельных компонентов-страниц нет: вкладка Code показывает реальные `List`, `Table`, `Card`, `Button`.
+- Точки входа: только сторис `src/components/prebuilt/pages/Page.stories.tsx`; в `src/index.ts` не экспортируются.
+- Слои: `prebuilt` может импортировать `lib`, `ui`, `ai` (`eslint.config.js`).
+- Тесты: отдельных нет — страницы проверяются гейтами и визуально.
 
-## `patterns/layout` — композиция примитивов
+## `prebuilt/layout` — композиция примитивов
 
 - Назначение: показать сочетания примитивов (сетки, формы, кнопки) без своих компонентов.
-- Каталог: `src/patterns/layout/`.
-- Файлы: `Layout.stories.tsx` (одна сторис-страница, `Patterns/Layout`).
+- Каталог: `src/components/prebuilt/Layout.stories.tsx`.
+- Файлы: `Layout.stories.tsx` (одна сторис-страница, `Prebuilt/Layout`).
 - Точки входа: только Storybook. В `src/index.ts` не входит.
-- Правило: в `Patterns` только композиция импортированных компонентов, своих обёрток нет (`AGENTS.md`).
+- Правило: в `Prebuilt/Layout` только композиция импортированных компонентов, своих обёрток нет (`AGENTS.md`).
 - Тесты: отдельных нет — это витрина.
 
 ## `patterns/using-other-libs` — вендорные библиотеки без обёрток
 
 - Назначение: показать сторонние библиотеки (react-bits, AntV X6, JointJS, React Flow) поверх компонентов кита.
 - Каталог: `src/patterns/using-other-libs/`.
+- Storybook: `Prebuilt/Using other libs`.
 - Подкаталоги:
   - `antv/` — `Antv.stories.tsx` (X6);
   - `jointjs/` — `JointJs.stories.tsx`;
@@ -105,6 +106,6 @@
 ## Сводка по тестам и сторис
 
 - Тестовые файлы: 70 (`find src -name '*.test.ts*'`), сторис: 68 (`find src -name '*.stories.tsx'`).
-- Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 515 тестов / 1084 проверок.
+- Тесты colocated рядом с кодом; baseline `tools/test-baseline.json` = 537 тестов / 1130 проверок.
 - Глобальные настройки Storybook (`tags: ['autodocs']`, `layout: 'centered'`) заданы один раз в `.storybook/preview.tsx`; в файлах `*.stories.tsx` их не дублируют. Исключения по вёрстке — `layout: 'fullscreen'` (11) и `layout: 'padded'` (9) — остаются локально.
 - Рантайм, порты и драйвер Chrome — `docs/runtime.md`; карта фич — `docs/features.md`.

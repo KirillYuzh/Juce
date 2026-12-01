@@ -9,15 +9,14 @@ export interface DescriptionListItem {
   value: ReactNode;
 }
 
-export interface DescriptionListProps {
+export interface DescriptionListProps extends React.HTMLAttributes<HTMLDListElement> {
   items: DescriptionListItem[];
   columns?: 1 | 2 | 3 | 4;
-  className?: string;
 }
 
-export function DescriptionList({ items, columns = 1, className }: DescriptionListProps) {
+export function DescriptionList({ items, columns = 1, className, ...rest }: DescriptionListProps) {
   return (
-    <dl className={cx(styles.list, className)} data-columns={columns}>
+    <dl className={cx(styles.list, className)} data-columns={columns} {...rest}>
       {items.map((item, index) => (
         <div key={item.id ?? index} className={styles.pair}>
           <Text as="dt" size="s" tone="secondary">

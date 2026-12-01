@@ -19,10 +19,10 @@ describe('storySource', () => {
     '--tb-radius-parent': 'var(--tb-radius-l)',
     width: 400
   }}>
-      <Input size="s" radius="inset" placeholder="Радиус" />
+      <Input size="s" radius="pill" placeholder="Радиус" />
     </div>
 }`,
-      '<Input size="s" radius="inset" placeholder="Радиус" />'
+      '<Input size="s" radius="pill" placeholder="Радиус" />'
     );
   });
 

@@ -1,0 +1,50 @@
+---
+title: Кнопка
+description: Действие с вариантами, размерами и состоянием загрузки.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Кнопка запускает действие или ведёт по ссылке.
+
+## Когда брать
+
+Для действия в форме, панели или карточке. Для перехода по адресу хватает `Button` с `href`.
+
+## Импорт
+
+```tsx
+import { Button, IconButton, TextLink } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Button variant="secondary" size="m" onClick={saveDraft}>
+  Сохранить черновик
+</Button>
+
+<TextLink href="/projects" arrow>Все проекты</TextLink>
+```
+
+## Состояния
+
+- `variant` задаёт роль цвета: `primary`, `secondary`, `outline`, `ghost`, `danger`.
+- `size` принимает `s`, `m`, `l`.
+- `loading` показывает спиннер и блокирует нажатие.
+- `disabled` убирает кнопку из фокуса и событий.
+
+## Доступность
+
+- Это нативный `<button>`, с `href` рендерится ссылка `<a>`.
+- `IconButton` берёт доступное имя из `label`, Enter и Space работают штатно.
+
+## Плохие практики
+
+- Красить кнопку литералом. Цвет приходит из `variant` и роли `--tb-primary`.
+- Вешать `onClick` на `div` с классом кнопки. Берите `Button`.
+- Оставлять кнопку без текста. Для иконки берите `IconButton` с `label`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-buttons--all-variants">Все варианты</StoryLink>, <StoryLink id="primitives-buttons--sizes">Размеры</StoryLink>.

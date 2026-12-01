@@ -1,8 +1,9 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import styles from './Table.module.css';
 import { Checkbox, Input } from '../Fields';
 import { Icon } from '../Icon';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
 export type TableAlign = 'start' | 'center' | 'end';
 export type TableDensity = 's' | 'm' | 'l';
@@ -40,7 +41,7 @@ export interface TableNodeColumn<Row> extends TableColumnBase<Row> {
 
 export type TableColumn<Row> = TableValueColumn<Row> | TableNodeColumn<Row>;
 
-export interface TableProps<Row> {
+export interface TableProps<Row> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'align'> {
   columns: readonly TableColumn<Row>[];
   rows: readonly Row[];
   rowKey: (row: Row) => string | number;
@@ -82,7 +83,12 @@ function compareValues(
 }
 
 function isNestedControl(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest('button, a, input, label') !== null;
+  if (!(target instanceof Element)) return false;
+  return (
+    target.closest(
+      'button, a, input, select, textarea, label, summary, [contenteditable="true"], [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="option"], [role="tab"]'
+    ) !== null
+  );
 }
 
 export function Table<Row>({
@@ -92,7 +98,7 @@ export function Table<Row>({
   caption,
   density = 'm',
   align = 'start',
-  empty = 'Нет данных',
+  empty,
   sort,
   onSortChange,
   filters,
@@ -103,8 +109,13 @@ export function Table<Row>({
   onRowClick,
   rowLabel,
   className,
+  ...rest
 }: TableProps<Row>) {
+  const labels = useLabels();
   const withSelection = Boolean(selectable && onSelectionChange);
+  const grid = Boolean(onRowClick || withSelection);
+  const [activeRow, setActiveRow] = useState(0);
+  const rowRefs = useRef<(HTMLTableRowElement | null)[]>([]);
 
   const visible = useMemo(() => {
     const entries = rows.map((row, index) => ({ row, index }));
@@ -164,6 +175,19 @@ export function Table<Row>({
     visible.length > 0 &&
     visible.every(({ row }) => selectedKeys?.has(rowKey(row)));
 
+  const someVisibleSelected =
+    withSelection &&
+    !allVisibleSelected &&
+    visible.some(({ row }) => selectedKeys?.has(rowKey(row)));
+
+  const activeIndex = visible.length === 0 ? -1 : Math.min(activeRow, visible.length - 1);
+
+  const focusRow = (index: number) => {
+    const next = Math.max(0, Math.min(index, visible.length - 1));
+    setActiveRow(next);
+    rowRefs.current[next]?.focus();
+  };
+
   const handleSelectAll = () => {
     if (!onSelectionChange) return;
     const next = new Set(selectedKeys ?? []);
@@ -197,9 +221,55 @@ export function Table<Row>({
     return sort.direction === 'asc' ? 'ascending' : 'descending';
   };
 
+  const handleRowKeyDown = (
+    event: KeyboardEvent<HTMLTableRowElement>,
+    row: Row,
+    key: string | number,
+    position: number
+  ) => {
+    if (!grid || event.target !== event.currentTarget) return;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        focusRow(position + 1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        focusRow(position - 1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        focusRow(0);
+        break;
+      case 'End':
+        event.preventDefault();
+        focusRow(visible.length - 1);
+        break;
+      case 'Enter':
+        if (!onRowClick) break;
+        event.preventDefault();
+        onRowClick(row);
+        break;
+      case ' ':
+        event.preventDefault();
+        if (withSelection) handleToggleRow(key);
+        else onRowClick?.(row);
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
-    <div className={cx('tb-scroll-fade-x', styles.wrapper, className)}>
-      <table className={styles.table} data-density={density} data-align={align}>
+    <div className={cx('tb-scroll-fade-x', styles.wrapper, className)} {...rest}>
+      <table
+        className={styles.table}
+        data-density={density}
+        data-align={align}
+        role={grid ? 'grid' : undefined}
+        aria-multiselectable={withSelection || undefined}
+      >
         {caption && <caption className={styles.caption}>{caption}</caption>}
         <thead>
           <tr>
@@ -208,9 +278,12 @@ export function Table<Row>({
                 <span className={styles.selectInner}>
                   <Checkbox
                     checked={allVisibleSelected}
+                    indeterminate={someVisibleSelected}
+                    disabled={visible.length === 0}
                     onChange={handleSelectAll}
                     onClick={(event) => event.stopPropagation()}
-                    label={<span className="tb-visually-hidden">Выбрать все</span>}
+                    aria-label={labels.selectAll}
+                    label={null}
                   />
                 </span>
               </th>
@@ -267,8 +340,10 @@ export function Table<Row>({
                   {isValueColumn(column) && column.filterable && (
                     <Input
                       size="s"
-                      placeholder="Фильтр"
-                      aria-label={`Фильтр: ${typeof column.header === 'string' ? column.header : column.id}`}
+                      placeholder={labels.filterPlaceholder}
+                      aria-label={labels.filterLabel(
+                        typeof column.header === 'string' ? column.header : column.id
+                      )}
                       value={filters?.[column.id] ?? ''}
                       onChange={(event) =>
                         onFiltersChange({ ...filters, [column.id]: event.target.value })
@@ -282,34 +357,36 @@ export function Table<Row>({
         </thead>
         <tbody>
           {visible.length === 0 ? (
-            <tr>
+            <tr role="row">
               <td className={styles.empty} colSpan={columns.length + (withSelection ? 1 : 0)}>
-                {empty}
+                {empty ?? labels.noData}
               </td>
             </tr>
           ) : (
-            visible.map(({ row, index }) => {
+            visible.map(({ row, index }, position) => {
               const key = rowKey(row);
               const selected = selectedKeys?.has(key) ?? false;
 
               return (
                 <tr
                   key={key}
+                  ref={(node) => {
+                    rowRefs.current[position] = node;
+                  }}
                   className={styles.row}
+                  role="row"
+                  data-grid={grid || undefined}
                   data-interactive={onRowClick ? true : undefined}
                   data-selected={selected || undefined}
-                  tabIndex={onRowClick ? 0 : undefined}
+                  tabIndex={grid ? (position === activeIndex ? 0 : -1) : undefined}
+                  aria-selected={withSelection ? selected : undefined}
                   aria-label={rowLabel?.(row)}
+                  onFocus={grid ? () => setActiveRow(position) : undefined}
                   onClick={(event) => {
                     if (!onRowClick || isNestedControl(event.target)) return;
                     onRowClick(row);
                   }}
-                  onKeyDown={(event) => {
-                    if (!onRowClick || event.target !== event.currentTarget) return;
-                    if (event.key !== 'Enter' && event.key !== ' ') return;
-                    event.preventDefault();
-                    onRowClick(row);
-                  }}
+                  onKeyDown={(event) => handleRowKeyDown(event, row, key, position)}
                 >
                   {withSelection && (
                     <td className={cx(styles.cell, styles.select)}>
@@ -318,11 +395,8 @@ export function Table<Row>({
                           checked={selected}
                           onChange={() => handleToggleRow(key)}
                           onClick={(event) => event.stopPropagation()}
-                          label={
-                            <span className="tb-visually-hidden">
-                              {rowLabel?.(row) ?? 'Выбрать строку'}
-                            </span>
-                          }
+                          aria-label={rowLabel?.(row) ?? labels.selectRow}
+                          label={null}
                         />
                       </span>
                     </td>

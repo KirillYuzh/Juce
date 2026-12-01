@@ -1,0 +1,61 @@
+---
+title: Juce
+description: 'React UI-кит juce-ui: примитивы, AI-паттерны, блоки и страницы.'
+template: splash
+hero:
+  title: Juce
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Juce это React UI-кит на TypeScript для React 19. Пакет `juce-ui` даёт примитивы, AI-паттерны, блоки и страницы, он работает и внутри приложения, и в стороннем проекте.
+
+## Из чего состоит кит
+
+- `components/ui`: кнопки, карточки, поля ввода, навигация, диалоги, таблицы, сайдбар.
+- `components/ai`: `Chat`, `PromptInput`, `Message`, `Reasoning`, `Sources`, `Markdown`.
+- `components/blocks`: `Header` и `Footer`.
+- Готовые экраны в Storybook, раздел `Primitives/Page`.
+
+## Начало
+
+<CardGrid>
+  <LinkCard
+    title="Установка"
+    description="Требования, пакет, CSS-входы и тема до первого кадра."
+    href="/ru/getting-started/install"
+  />
+  <LinkCard
+    title="Быстрый старт"
+    description="Экран из Page, Card, Input и Button."
+    href="/ru/getting-started/quickstart"
+  />
+  <LinkCard
+    title="Слои и границы"
+    description="Кто кого может импортировать."
+    href="/ru/foundations/layers"
+  />
+  <LinkCard
+    title="Токены"
+    description="Цвет, радиусы, типографика и отступы."
+    href="/ru/foundations/tokens"
+  />
+  <LinkCard
+    title="Темы"
+    description="data-theme, светлые и тёмные наборы, ThemeProvider и ThemeScope."
+    href="/ru/foundations/theming"
+  />
+  <LinkCard
+    title="Компоненты"
+    description="Что входит в кит и где смотреть состояния."
+    href="/ru/components"
+  />
+</CardGrid>
+
+## Storybook
+
+Storybook это источник правды для пропсов, состояний и панели a11y. Запуск: `npm run storybook`, адрес `http://localhost:6006`.
+
+<Aside type="note" title="Перед первым компонентом">
+Подключите стили и поставьте `data-theme` на `<html>`. Без этого компоненты отрисуются в теме по умолчанию. Пошагово в «Установке».
+</Aside>

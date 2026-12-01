@@ -1,0 +1,50 @@
+---
+title: Charts
+description: Area, bar, line, pie and chart parts.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`AreaChart`, `BarChart`, `LineChart` and `PieChart` draw data, `ChartLegend` and `ChartTooltip` build parts.
+
+## When to use
+
+`LineChart` for a trend, `AreaChart` for volume, `BarChart` for comparison, `PieChart` for shares, `ChartLegend` and `ChartTooltip` for custom parts.
+
+## Import
+
+```tsx
+import { AreaChart, BarChart, ChartLegend, ChartTooltip, LineChart, PieChart } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<LineChart data={rows} series={[{ key: 'visits', label: 'Visits' }]} xKey="day" />
+<PieChart data={rows} nameKey="source" valueKey="visits" legend />
+```
+
+## States
+
+- Every chart takes `data` and `series`, `xKey` names the axis, the pie takes `nameKey` and `valueKey`.
+- `height` is 240 by default, `legend` is off, `grid` is on.
+- `tooltip`, `tooltipIndicator`, `ticks`, `valueFormat` and `aria-label` are shared by the line and the pie.
+- `LineChart` takes `curve` and `dots`, `AreaChart` takes `fill` and `stacked`.
+- `BarChart` takes `layout` `vertical` or `horizontal`, `stacked` and `labels`.
+- `PieChart` takes `innerRadius`, `centerValue` and `centerLabel`.
+
+## Accessibility
+
+- A chart renders `role="img"` with the `aria-label` caption.
+- A hidden data table sits next to it, so screen readers get the values.
+- The legend and tooltip repeat colour in text, do not rely on the shade alone.
+
+## Bad practices
+
+- Leave a chart without `aria-label`.
+- Pass different row shapes into one `series`.
+- Show dozens of shares in one pie. Use bars instead.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-charts-area--area">Area</StoryLink>, <StoryLink id="primitives-charts-bar--bar">Bars</StoryLink>, <StoryLink id="primitives-charts-line--line">Lines</StoryLink>, <StoryLink id="primitives-charts-pie--pie">Pie</StoryLink>.

@@ -129,6 +129,19 @@ describe('Breadcrumbs', () => {
     expect(nav.querySelector('[href="#"]')).toBeNull();
   });
 
+  it('renders an earlier item with an unsafe href as plain text', () => {
+    render(
+      <Breadcrumbs
+        items={[{ label: 'Раздел', href: 'javascript:alert(1)' }, { label: 'Вектор' }]}
+      />
+    );
+
+    const nav = screen.getByRole('navigation', { name: 'Хлебные крошки' });
+    expect(within(nav).queryByRole('link')).toBeNull();
+    expect(within(nav).getByText('Раздел').tagName).toBe('SPAN');
+    expect(nav.querySelector('a')).toBeNull();
+  });
+
   it('renders an earlier item with only onClick as a button', () => {
     const onClick = vi.fn();
 

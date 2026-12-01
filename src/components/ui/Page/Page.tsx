@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import styles from './Page.module.css';
 import { Stack } from '../Layout';
 import { Heading, Text } from '../Typography';
-import type { LinkRenderer } from '../../../lib/link';
+import { linkProps, type LinkRenderer } from '../../../lib/link';
 import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
 export interface PageProps {
   children: ReactNode;
@@ -83,58 +84,67 @@ export interface BreadcrumbsProps {
   label?: string;
 }
 
-export function Breadcrumbs({
-  items,
-  linkComponent: LinkComponent,
-  label = 'Хлебные крошки',
-}: BreadcrumbsProps) {
+export function Breadcrumbs({ items, linkComponent: LinkComponent, label }: BreadcrumbsProps) {
+  const labels = useLabels();
   return (
-    <nav aria-label={label} className={styles.breadcrumbs}>
+    <nav aria-label={label ?? labels.breadcrumbs} className={styles.breadcrumbs}>
       <ol className={styles.crumbs}>
         {items.map((item, index) => {
           const current = index === items.length - 1;
+          const link = item.href
+            ? linkProps(item.href, { onClick: item.onClick ? () => item.onClick?.() : undefined })
+            : undefined;
           let content: ReactNode;
 
           if (current) {
             content = (
-              <span className={styles.current} aria-current="page">
+              <Text
+                as="span"
+                size="s"
+                tone="secondary"
+                className={styles.current}
+                aria-current="page"
+              >
                 {item.label}
-              </span>
+              </Text>
             );
-          } else if (item.href) {
-            const handleClick = item.onClick
-              ? (event: React.MouseEvent<HTMLAnchorElement>) => {
-                  event.preventDefault();
-                  item.onClick?.();
-                }
-              : undefined;
-
+          } else if (link) {
             content = LinkComponent ? (
-              <LinkComponent href={item.href} onClick={handleClick} className={styles.link}>
-                {item.label}
+              <LinkComponent {...link} className={styles.link}>
+                <Text as="span" size="s" tone="link">
+                  {item.label}
+                </Text>
               </LinkComponent>
             ) : (
-              <a className={styles.link} href={item.href} onClick={handleClick}>
-                {item.label}
+              <a {...link} className={styles.link}>
+                <Text as="span" size="s" tone="link">
+                  {item.label}
+                </Text>
               </a>
             );
           } else if (item.onClick) {
             content = (
               <button type="button" className={styles.crumbButton} onClick={item.onClick}>
-                {item.label}
+                <Text as="span" size="s">
+                  {item.label}
+                </Text>
               </button>
             );
           } else {
-            content = <span>{item.label}</span>;
+            content = (
+              <Text as="span" size="s">
+                {item.label}
+              </Text>
+            );
           }
 
           return (
             <li key={index} className={styles.crumb}>
               {content}
               {current ? null : (
-                <span className={styles.separator} aria-hidden="true">
+                <Text as="span" size="s" tone="tertiary" aria-hidden="true">
                   /
-                </span>
+                </Text>
               )}
             </li>
           );

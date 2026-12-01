@@ -30,6 +30,12 @@ function ModelDrivenShimmer() {
 
 <Shimmer>Генерирую ответ…</Shimmer>
 
+<Shimmer reverse>Думаю над задачей…</Shimmer>
+
+<Shimmer duration="1s" angle="45deg">Быстрый вариант</Shimmer>
+
+<Shimmer active={false}>Без эффекта</Shimmer>
+
 <Shimmer values={steps} interval={2000} />
 
 <ModelDrivenShimmer />`;

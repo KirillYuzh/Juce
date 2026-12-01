@@ -77,6 +77,43 @@ describe('List', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('Статичная строка')).toBeTruthy();
   });
+
+  it('drops an unsafe href and renders the row as static content', () => {
+    render(
+      <List>
+        <ListRow title="Опасная ссылка" href="javascript:alert(1)" />
+      </List>
+    );
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Опасная ссылка').closest('a')).toBeNull();
+  });
+
+  it('keeps a hash href on the same page', () => {
+    render(
+      <List>
+        <ListRow title="Якорь" href="#anchor" />
+      </List>
+    );
+
+    const link = screen.getByRole('link', { name: 'Якорь' });
+    expect(link.getAttribute('href')).toBe('#anchor');
+    expect(link.hasAttribute('target')).toBe(false);
+  });
+
+  it('opens an external href in a new tab', () => {
+    render(
+      <List>
+        <ListRow title="Документация" href="https://go.dev/doc" />
+      </List>
+    );
+
+    const link = screen.getByRole('link', { name: 'Документация' });
+    expect(link.getAttribute('href')).toBe('https://go.dev/doc');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
+  });
 });
 
 describe('CollapsibleList', () => {

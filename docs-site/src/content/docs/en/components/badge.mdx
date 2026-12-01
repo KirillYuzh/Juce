@@ -1,0 +1,50 @@
+---
+title: Indicators
+description: Labels, chips, avatars and loading placeholders.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Badge`, `Chip`, `Avatar` and `Skeleton` show state and hold space until data loads.
+
+## When to use
+
+For a status use `Badge`, for a filter or choice `Chip`, for a user `Avatar`, for waiting `Skeleton`.
+
+## Import
+
+```tsx
+import { Avatar, Badge, Chip, Skeleton } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Badge tone="success">Active</Badge>
+<Chip active onClick={toggle}>Go</Chip>
+<Avatar initials="AL" size="m" />
+<Skeleton width={160} height={20} />
+```
+
+## States
+
+- `Badge tone`: `neutral`, `accent`, `success`, `error`, `warning`.
+- `Chip` with `active` gets `aria-pressed`, `variant` sets `solid` or `outline`.
+- `Avatar` shows `src` or `initials`, `size` takes `s`, `m`, `l`.
+- `Skeleton` takes `width`, `height` and `radius`.
+
+## Accessibility
+
+- `Chip` is a button, `aria-pressed` carries its state.
+- `Avatar` with `initials` or `alt` gets `role="img"` and a name, without them it is hidden from screen readers.
+- `Skeleton` does not announce loading, keep a screen-reader label next to it.
+
+## Bad practices
+
+- Put only an icon in `Badge`. Its meaning is lost for screen readers.
+- Paint a badge with a literal colour. Colour comes from `tone`.
+- Keep `Skeleton` after loading. Show the data.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-display--badges">Badges</StoryLink>, <StoryLink id="primitives-display--chips">Chips</StoryLink>, <StoryLink id="primitives-display--avatars">Avatars</StoryLink>.

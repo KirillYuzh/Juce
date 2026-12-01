@@ -80,18 +80,28 @@ apply();
 
 ### SSR и первый кадр
 
-`ThemeProvider` ставит `data-theme` в эффекте, поэтому при серверном рендеринге первый кадр уходит в тему по умолчанию, а сохранённая тема применяется после гидрации. Чтобы тема не мигала, поставьте атрибут до первого кадра тем же инлайн-скриптом, что и читает хранилище:
+`ThemeProvider` ставит `data-theme` в эффекте, поэтому при серверном рендеринге первый кадр уходит в тему по умолчанию, а сохранённая тема применяется после гидрации. Чтобы тема не мигала, поставьте её блокирующим инлайн-скриптом в `<head>` до стилей и приложения:
 
-```html
-<script>
-  try {
-    var theme = localStorage.getItem('juce-theme');
-    if (theme) document.documentElement.dataset.theme = theme;
-  } catch (error) {}
-</script>
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
 ```
 
-`'juce-theme'` — это `storageKey`, переданный в `ThemeProvider`. Провайдер при этом остаётся единственным владельцем состояния: скрипт только выставляет атрибут, переключение и запись по-прежнему идут через `setTheme`.
+`themeInitScript` читает `localStorage[storageKey]`, сверяет значение со списком `THEMES` и до первой отрисовки ставит `data-theme`; невалидное значение заменяется `defaultTheme`. `<html>` получает `suppressHydrationWarning`, потому что сервер не знает тему пользователя. `color-scheme` не пишется инлайном: его задаёт CSS по `data-theme`. Провайдер при монтировании читает `localStorage[storageKey]`, иначе `defaultTheme`, а `setTheme` владеет переключением и записью в хранилище.
 
 ### Своя тема
 
@@ -177,19 +187,19 @@ import 'juce-ui/fonts.css';
 
 `prefers-reduced-motion: reduce` обрабатывается один раз в `src/styles/motion.css`: переходы схлопываются, декоративные анимации отключаются, индикаторы с классом `tb-motion-essential` продолжают вращаться. Меняются только токены `--tb-duration-*` и классы `tb-motion-*`, остальной документ не затрагивается. Компоненты свой блок `prefers-reduced-motion` не объявляют — за этим следит `npm run lint:css`.
 
-## Patterns
+## Prebuilt
 
-Storybook `Patterns` — сочетания примитивов: как готовые компоненты собираются в экран, без нового API. В `storySort` раздел стоит после `Primitives`.
+Storybook `Prebuilt` — сочетания примитивов и готовые композиции: как компоненты собираются в экран, без нового API. В `storySort` раздел стоит после `Primitives`.
 
 | Раздел                                 | Что внутри                                                                                                                                                                                                               |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Patterns/Layout`                      | форма, настройки, поиск с фильтрами, пустое состояние, список сущностей, уведомление                                                                                                                                     |
-| `Patterns/Using other libs/react-bits` | фоны `HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`; компоненты `TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor` |
-| `Patterns/Using other libs/reactflow`  | граф на React Flow, покрашенный токенами темы                                                                                                                                                                            |
-| `Patterns/Using other libs/antv`       | графы на X6, покрашенные токенами темы                                                                                                                                                                                   |
-| `Patterns/Using other libs/jointjs`    | графы на JointJS, покрашенные токенами темы                                                                                                                                                                              |
+| `Prebuilt/Layout`                      | форма, настройки, поиск с фильтрами, пустое состояние, список сущностей, уведомление                                                                                                                                     |
+| `Prebuilt/Using other libs/react-bits` | фоны `HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`; компоненты `TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor` |
+| `Prebuilt/Using other libs/reactflow`  | граф на React Flow, покрашенный токенами темы                                                                                                                                                                            |
+| `Prebuilt/Using other libs/antv`       | графы на X6, покрашенные токенами темы                                                                                                                                                                                   |
+| `Prebuilt/Using other libs/jointjs`    | графы на JointJS, покрашенные токенами темы                                                                                                                                                                              |
 
-Сторонние библиотеки в `Patterns/Using other libs` вызываются напрямую, без обёрток. Фоны react-bits рисуют в canvas/WebGL и не понимают `var()`, поэтому сторис читает `--tb-bg`, `--tb-text-primary` и `--tb-accent` через `getComputedStyle`, передаёт вычисленные значения в цветовые пропсы и пересчитывает их при смене `data-theme`. Поверх фона и под контентом — скрим из `--tb-bg`, чтобы текст оставался читаемым. `AeroShards` единственный требует WebGPU и devDependency `vgpu`; без WebGPU фон просто не рисуется.
+Сторонние библиотеки в `Prebuilt/Using other libs` вызываются напрямую, без обёрток. Фоны react-bits рисуют в canvas/WebGL и не понимают `var()`, поэтому сторис читает `--tb-bg`, `--tb-text-primary` и `--tb-accent` через `getComputedStyle`, передаёт вычисленные значения в цветовые пропсы и пересчитывает их при смене `data-theme`. Поверх фона и под контентом — скрим из `--tb-bg`, чтобы текст оставался читаемым. `AeroShards` единственный требует WebGPU и devDependency `vgpu`; без WebGPU фон просто не рисуется.
 
 Компоненты react-bits применяются к нашим компонентам: `PixelCard` стоит в `media` у `DetailCard`, `ProfileCard` лежит поверх нашей карточки, `SwipeRow` получает наш контент, `TargetCursor` работает над нашими кнопками, `ElectricLogo` рисует наш логотип. Цвета темы передаются теми же hex-пропсами, что и у фонов. Вендорный CSS в `src/patterns/using-other-libs` — исходники библиотек, поэтому CSS-правила кита (hover, токены движения, ветвление по теме) к нему не применяются.
 

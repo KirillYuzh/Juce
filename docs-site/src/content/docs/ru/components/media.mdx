@@ -1,0 +1,68 @@
+---
+title: Медиа и код
+description: Картинки, галерея, карусель и блоки кода.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Image`, `PhotoGallery`, `Carousel` и `CodeBlock` показывают медиа и код.
+
+## Когда брать
+
+`Image` для одной картинки, `PhotoGallery` для сетки с просмотром, `Carousel` для слайдов, `CodeBlock` для листинга с подсветкой и копированием.
+
+## Импорт
+
+```tsx
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CodeBlock,
+  CodeBlockContent,
+  Image,
+  PhotoGallery,
+} from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Carousel aria-label="Экраны">
+  <CarouselContent>
+    <CarouselItem>
+      <Image src="/home.png" alt="Главная" ratio="video" />
+    </CarouselItem>
+  </CarouselContent>
+  <CarouselPrevious />
+  <CarouselNext />
+</Carousel>
+```
+
+## Состояния
+
+- `Image alt` обязателен, `ratio` это `auto`, `square`, `video` или `photo`, `placeholder` виден при загрузке, `fallback` при ошибке.
+- `PhotoGallery items` берёт `src`, `alt`, `caption` и `fallback`, `columns` принимает 2, 3 или 4.
+- `Carousel orientation` это `horizontal` или `vertical`, `opts` задаёт `loop` и `align`, `setApi` отдаёт управление.
+- `CarouselItem basis` задаёт ширину слайда, `CarouselDots` скрывается при одном слайде.
+- `CodeBlock variant` это `default` или `destructive`, `size` это `default` или `sm`.
+- `CodeBlockContent` берёт `language`, `lineNumbers`, `startLine` и `wrap`, `CodeBlockCopyButton` копирует `value`.
+
+## Доступность
+
+- `Image` требует `alt`, декоративная картинка получает пустой `alt`.
+- Кнопки галереи подписаны, стрелки листают снимки и в диалоге.
+- `CarouselContent` листается стрелками и Home/End, слайды имеют роль группы.
+- `CodeBlockContent` это группа с подписью и фокусом, копирование объявляется через `role="status"`.
+
+## Плохие практики
+
+- Оставлять `alt` пустым у смысловой картинки.
+- Грузить все снимки галереи сразу. `Image` по умолчанию `loading="lazy"`.
+- Оборачивать код в свой `pre`. Берите `CodeBlock`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-image--default">Картинка</StoryLink>, <StoryLink id="primitives-photo-gallery--default">Галерея</StoryLink>, <StoryLink id="primitives-carousel--default">Карусель</StoryLink>, <StoryLink id="primitives-code-block--basic">Код</StoryLink>.

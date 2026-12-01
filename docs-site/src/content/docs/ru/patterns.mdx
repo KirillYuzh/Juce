@@ -1,0 +1,59 @@
+---
+title: Паттерны
+description: Примеры композиции из примитивов и прямое подключение сторонних библиотек.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`src/patterns` показывает, как собрать экран из кита и как подключить чужую библиотеку. В пакет эта папка не входит: сборка типов начинается с `src/index.ts`.
+
+Раздел из двух частей: `Prebuilt/Layout` и `Prebuilt/Using other libs`. Одиночный компонент живёт в своей истории Storybook.
+
+## Layout
+
+`Prebuilt/Layout` собирает экраны из полей, кнопок, карточек, таблиц и навигации и показывает, как элементы ведут себя рядом.
+
+- Форма: сетка полей с подписями, обязательными полями и действиями, контракт `placeholder`/`label` в контексте.
+- Настройки: секции с переключателями, выборами и сохранением.
+- Фильтры поиска: панель условий рядом с результатами.
+- Пустое состояние: иконка, заголовок, текст и действия «Сбросить фильтры»/«Новая задача» там, где данных нет.
+
+Примеры в Storybook: <StoryLink id="prebuilt-layout--form">Форма</StoryLink>, <StoryLink id="prebuilt-layout--settings">Настройки</StoryLink>, <StoryLink id="prebuilt-layout--empty-state">Пустое состояние</StoryLink>.
+
+## Сторонние библиотеки
+
+Библиотеку вызывают напрямую, без обёртки и адаптера. Наши отступы, радиусы и соседство передаются пропсами и значениями `--tb-*` на месте: обёртка превратила бы пример в непубличный API.
+
+### react-bits
+
+Фоны (`HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`) и компоненты (`TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor`) лежат рядом вендорными исходниками и вызываются напрямую.
+
+- Canvas и WebGL не понимают `var()`, часть библиотек игнорирует `oklch` через `fillStyle`. Роли темы читает `getComputedStyle` и приводит к hex, за это отвечает хук `lib/use-theme-tokens.ts`.
+- Поверх фона и под контентом лежит скрим из `--tb-bg`, иначе текст нечитаем. Скрим пропускает только `SideRays`, где лучи уходят от текста.
+- `AeroShards` рисует через WebGPU (`vgpu`, devDependency). Без WebGPU `onError` убирает фон, сцену держит подложка `--tb-bg`.
+- Компоненты react-bits ставят на наши: `PixelCard` в `media` у `DetailCard`, `ProfileCard` поверх нашей карточки, `SwipeRow` с нашим контентом.
+
+Примеры в Storybook: <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Галерея фонов</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">SideRays</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">ProfileCard</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">SpecularButton</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">TargetCursor</StoryLink>.
+
+### Графы
+
+AntV X6, JointJS и React Flow подключены примерами в `src/patterns/using-other-libs/{antv,jointjs,reactflow}`, без обёрток. React Flow ещё собирает граф на странице Platform.
+
+- SVG-атрибуты не понимают `var()`. Цвета, шрифты и радиусы читает `getComputedStyle` от контейнера.
+- Тему контейнера задаёт `data-theme`. При смене темы граф пересоздаётся с новыми значениями.
+- Литеральный цвет в атрибутах графа не переживёт смену темы.
+
+Примеры в Storybook: <StoryLink id="prebuilt-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink>, <StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink>, <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>.
+
+## Лицензии и границы
+
+react-bits под MIT + Commons Clause, поэтому его код живёт только в примерах. В API кита он не входит. Правообладатель, лицензия и полный текст в `THIRD-PARTY-NOTICES.md`.
+
+`no-restricted-imports` валит `@antv/*` и `@joint/*` вне `src/patterns/using-other-libs`. В продукте библиотеку подключают примером в паттернах.
+
+## Плохие практики
+
+- Оборачивать стороннюю библиотеку в компонент кита. Пример вызывает библиотеку напрямую и передаёт `--tb-*` на месте.
+- Отдавать `var()` в canvas. Canvas и WebGL не понимают `var()`, цвет нужен готовым hex из `use-theme-tokens`.
+- Писать цвет атрибутом графа литералом. Цвет читает `getComputedStyle` от контейнера.
+- Импортировать `@antv/*` или `@joint/*` вне `src/patterns/using-other-libs`. Правило `no-restricted-imports` завалит сборку.

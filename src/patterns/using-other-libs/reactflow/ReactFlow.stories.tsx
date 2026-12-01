@@ -16,7 +16,7 @@ import { Badge } from '../../../components/ui/Display';
 import styles from './ReactFlow.module.css';
 
 const meta: Meta = {
-  title: 'Patterns/Using other libs/reactflow',
+  title: 'Prebuilt/Using other libs/reactflow',
   parameters: {
     docs: {
       description: {

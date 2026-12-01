@@ -1,0 +1,56 @@
+---
+title: Страница
+description: Каркас страницы, шапка с хлебными крошками и контент.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Page`, `PageHeader`, `PageContent` и `Breadcrumbs` собирают страницу одной сущности.
+
+## Когда брать
+
+Для экрана сущности, отчёта или раздела с заголовком, действиями и хлебными крошками.
+
+## Импорт
+
+```tsx
+import { Breadcrumbs, Button, Page, PageContent, PageHeader } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Page>
+  <PageHeader
+    title="Репозиторий"
+    description="Сборка, релизы и проверки"
+    breadcrumbs={<Breadcrumbs items={items} />}
+    actions={<Button>Изменить</Button>}
+  />
+  <PageContent>{children}</PageContent>
+</Page>
+```
+
+## Состояния
+
+- `Page` это `Stack` без отступа, задаёт вертикальный каркас.
+- `PageHeader` принимает `title`, `description`, `breadcrumbs`, `actions`, `leading` и `media`.
+- `leading` держит аватар или иконку, `media` рисует обложку над заголовком.
+- `PageContent` добавляет контейнер с боковыми отступами.
+- `Breadcrumbs items` принимает `label`, `href` и `onClick`, последний элемент это текущая страница.
+
+## Доступность
+
+- `PageHeader` выводит заголовок через `h1`.
+- `Breadcrumbs` это `nav` с подписью, текущий элемент помечен `aria-current="page"`.
+- Элемент с `onClick` становится кнопкой, остальные остаются текстом.
+
+## Плохие практики
+
+- Рисовать второй `h1` на странице. Заголовок задаёт `PageHeader`.
+- Делать текущую страницу ссылкой в крошках.
+- Собирать шапку из `Stack` вручную. Берите `PageHeader`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-page--default">Страница</StoryLink>, <StoryLink id="primitives-page--repo">Страница репозитория</StoryLink>, <StoryLink id="primitives-page--bank">Счета банка</StoryLink>, <StoryLink id="primitives-page--profile">Профиль фотографа</StoryLink>, <StoryLink id="primitives-page--studio">Студия разработчика</StoryLink>, <StoryLink id="primitives-breadcrumbs--default">Хлебные крошки</StoryLink>.

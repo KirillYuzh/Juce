@@ -1,6 +1,7 @@
 .link {
   display: block;
   width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   border-radius: var(--tb-radius-xs);
@@ -8,6 +9,10 @@
   font: inherit;
   color: inherit;
   text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
 button.link {
@@ -25,18 +30,13 @@ button.link {
   min-width: 0;
 }
 
-.title {
-  transition: color var(--tb-duration-fast) var(--tb-ease-standard);
-}
-
 .description {
-  font: 400 11px/14px var(--tb-font-text);
-  color: var(--tb-text-muted);
   overflow-wrap: anywhere;
 }
 
 @media (hover: hover) {
-  .link:hover .title {
+  a.link:hover,
+  button.link:hover {
     color: var(--tb-text-link);
   }
 }

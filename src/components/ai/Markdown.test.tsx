@@ -28,6 +28,7 @@ describe('Markdown', () => {
     const { container } = render(<Markdown>![схема](https://go.dev/logo.png)</Markdown>);
     const img = container.querySelector('img');
     expect(img?.getAttribute('src')).toBe('https://go.dev/logo.png');
+    expect(img?.getAttribute('alt')).toBe('схема');
     expect(img?.getAttribute('loading')).toBe('lazy');
     expect(img?.getAttribute('decoding')).toBe('async');
     expect(img?.getAttribute('referrerpolicy')).toBe('no-referrer');
@@ -38,10 +39,30 @@ describe('Markdown', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('drops javascript: links', () => {
-    render(<Markdown>[опасно](javascript:alert(1))</Markdown>);
-    const link = screen.getByText('опасно').closest('a');
-    expect(link?.getAttribute('href')).toBeNull();
+  it('drops images with a protocol-relative source', () => {
+    const { container } = render(<Markdown>![схема](//evil.example/logo.png)</Markdown>);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('renders an unsafe link as plain text and never calls onLinkClick', () => {
+    const onClick = vi.fn();
+    render(<Markdown onLinkClick={onClick}>[опасно](javascript:alert(1))</Markdown>);
+
+    const text = screen.getByText('опасно');
+    expect(text.tagName).toBe('SPAN');
+    expect(text.closest('a')).toBeNull();
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('does not call onLinkClick when the link has no href', () => {
+    const onClick = vi.fn();
+    render(<Markdown onLinkClick={onClick}>[опасно]()</Markdown>);
+
+    const text = screen.getByText('опасно');
+    expect(text.tagName).toBe('SPAN');
+    expect(text.closest('a')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it('renders links through a custom link component', () => {

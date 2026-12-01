@@ -3,6 +3,9 @@ import styles from './Button.module.css';
 import { Icon, type IconName } from './Icon';
 import { cx } from '../../lib/cx';
 import { safeHref } from '../../lib/url';
+import { withoutAnchorProps } from '../../lib/link';
+import { useNestedRadius } from '../../lib/radius';
+import { useMergedRef } from '../../lib/use-merged-ref';
 
 export type ButtonVariant =
   'primary' | 'secondary' | 'white' | 'outline' | 'neutral' | 'ghost' | 'dark' | 'danger';
@@ -41,6 +44,8 @@ export function Button({
     fullWidth && styles.fullWidth,
     className
   );
+  const [localRef, setRef] = useMergedRef<HTMLElement>(ref);
+  useNestedRadius(localRef, true);
   const content = (
     <>
       {loading && <span className={cx(styles.spinner, 'tb-motion-essential')} aria-hidden="true" />}
@@ -62,18 +67,31 @@ export function Button({
 
   if (href) {
     const destination = safeHref(href);
-    const blocked = unavailable || destination === undefined;
+    if (destination === undefined) {
+      return (
+        <button
+          {...rest}
+          ref={setRef as React.Ref<HTMLButtonElement>}
+          className={classes}
+          type="button"
+          disabled
+        >
+          {content}
+        </button>
+      );
+    }
+
     const anchorRest = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
     return (
       <a
         {...anchorRest}
-        ref={ref as React.Ref<HTMLAnchorElement>}
+        ref={setRef as React.Ref<HTMLAnchorElement>}
         className={classes}
         href={destination}
-        aria-disabled={blocked || undefined}
-        tabIndex={blocked ? -1 : anchorRest.tabIndex}
+        aria-disabled={unavailable || undefined}
+        tabIndex={unavailable ? -1 : anchorRest.tabIndex}
         onClick={(event) => {
-          if (blocked) {
+          if (unavailable) {
             event.preventDefault();
             return;
           }
@@ -86,7 +104,13 @@ export function Button({
   }
 
   return (
-    <button ref={ref} className={classes} type={type} disabled={unavailable} {...rest}>
+    <button
+      ref={setRef as React.Ref<HTMLButtonElement>}
+      className={classes}
+      type={type}
+      disabled={unavailable}
+      {...rest}
+    >
       {content}
     </button>
   );
@@ -133,14 +157,23 @@ export interface TextLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElem
 }
 
 export function TextLink({ arrow, children, className, href, ...rest }: TextLinkProps) {
+  const classes = cx(styles.link, arrow && styles.linkArrow, className);
   const destination = href === undefined ? undefined : safeHref(href);
+
+  if (href !== undefined && destination === undefined) {
+    return (
+      <span
+        className={classes}
+        {...(withoutAnchorProps(rest) as React.HTMLAttributes<HTMLSpanElement>)}
+      >
+        {children}
+        {arrow && <Icon name="arrowRight" size={16} />}
+      </span>
+    );
+  }
+
   return (
-    <a
-      className={cx(styles.link, arrow && styles.linkArrow, className)}
-      href={destination}
-      aria-disabled={href !== undefined && destination === undefined ? true : undefined}
-      {...rest}
-    >
+    <a className={classes} href={destination} {...rest}>
       {children}
       {arrow && <Icon name="arrowRight" size={16} />}
     </a>

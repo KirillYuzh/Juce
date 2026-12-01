@@ -30,6 +30,4 @@
   padding: 1px 6px;
   border-radius: var(--tb-radius-xxs);
   background: var(--tb-secondary-soft);
-  font: 400 11px/16px var(--tb-font-text);
-  color: var(--tb-text-secondary);
 }

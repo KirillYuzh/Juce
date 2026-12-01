@@ -1,0 +1,140 @@
+---
+title: Компоненты
+description: Группы кита, контракт полей, ограничения каталога и ссылки в Storybook.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Возьмите готовый компонент из нужной группы. Ниже: что входит в каждую группу и какие правила держит каталог.
+
+Пропсы, состояния и код смотрите в Storybook. Фокус и клавиатура в [гайде по доступности](/ru/guides/accessibility/).
+
+## Тексты интерфейса
+
+Доступные имена и статусы компонент берёт из `defaultLabels`. Приложение переопределяет их одним провайдером:
+
+```tsx
+import { LabelsProvider } from 'juce-ui';
+
+<LabelsProvider labels={{ pendingAnswer: 'Thinking…', sendMessage: 'Send' }}>
+  <App />
+</LabelsProvider>;
+```
+
+Проп компонента выигрывает у словаря: `label`, `aria-label`, `placeholder`.
+
+## Страницы компонентов
+
+- [Кнопка](/ru/components/button/)
+- [Карточка](/ru/components/card/)
+- [Поле ввода](/ru/components/input/)
+- [Выбор из списка](/ru/components/select/)
+- [Таблица](/ru/components/table/)
+- [Табы и аккордеон](/ru/components/tabs/)
+- [Диалог](/ru/components/dialog/)
+- [Боковая панель](/ru/components/sidebar/)
+- [Уведомления](/ru/components/toast/)
+- [Индикаторы](/ru/components/badge/)
+- [Диалог с ассистентом](/ru/components/chat/)
+- [Ввод запроса](/ru/components/prompt-input/)
+- [Разделители и прогресс](/ru/components/display/)
+- [Раскладка и сетки](/ru/components/layout/)
+- [Страница](/ru/components/page/)
+- [Типографика](/ru/components/typography/)
+- [Слои и раскрытие](/ru/components/overlays/)
+- [Списки и данные](/ru/components/data/)
+- [Формы](/ru/components/forms/)
+- [Медиа и код](/ru/components/media/)
+- [Графики](/ru/components/charts/)
+- [Выбор даты](/ru/components/date-picker/)
+- [Ответ и сообщения](/ru/components/ai-message/)
+- [Оболочка чата](/ru/components/ai-chat/)
+- [Готовые карточки](/ru/components/prebuilt/)
+- [Блоки страницы](/ru/components/blocks/)
+- [Темы и подписи](/ru/components/theme/)
+
+## UI-примитивы
+
+- Действия: `Button`, `IconButton`, `TextLink`.
+- Раскладка: `Card` с частями `CardHeader`, `CardBody`, `CardFooter` и `CardMedia`, а также `Stack`, `Grid`, `Resizable`, `Section`, `Page`, `PageHeader`, `PageContent`, `Breadcrumbs`.
+- Данные и статусы: `Table`, `DescriptionList`, `List`, `ListRow`, `CollapsibleList`, `Pagination`, `Timeline`, `Progress`, `Badge`, `Chip`, `Avatar`, `Logo`, `Divider`, `Skeleton`, `Spinner`, `StateMessage`.
+- Ввод: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `ChipSelect`, `FileUpload`.
+- Навигация и слои: `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
+- Содержимое: `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, списки типографики, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer` и модули `date-picker` (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
+
+Примеры в Storybook: <StoryLink id="primitives-buttons--all-variants">Кнопки</StoryLink>, <StoryLink id="primitives-forms--inputs">Поля</StoryLink>, <StoryLink id="primitives-card--default">Карточка</StoryLink>, <StoryLink id="primitives-display--badges">Индикаторы</StoryLink>, <StoryLink id="primitives-navigation--segmented-tabs">Табы</StoryLink>, <StoryLink id="primitives-table--default">Таблица</StoryLink>, <StoryLink id="primitives-page--default">Страница</StoryLink>, <StoryLink id="primitives-layout--default">Раскладка</StoryLink>.
+
+## AI-компоненты
+
+Данные приходят пропсами, отправка и остановка колбэками. Сетевых запросов и состояния переписки внутри нет.
+
+- Диалог: `Chat`, `ChatList`, `ChatLayout`, `MessageScroller`, `Message`, `Bubble`, `MessageContent`, `MessageFooter`, `MessageReactions`.
+- Ответ: `Markdown`, `PromptInput`, `Reasoning`, `Sources`, `InlineCitation` с частями, `Task`, `TaskItem`, `Trace` с частями, `Suggestion`, `Suggestions`, `StackTrace`, `parseStackTrace`.
+
+Тексты шапки, пустого состояния, поля и сноски приходят пропсами. Без этих строк шапка и сноска не рендерятся, пустое состояние остаётся скрытым.
+
+```tsx
+<Chat
+  title="Джупсик"
+  subtitle="ИИ-ассистент по Java, Go и математике"
+  placeholder="Спросите про код, алгоритм или теорему…"
+  emptyTitle="Чем помочь?"
+  emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+  footnote="Джупсик может ошибаться. Проверяйте выкладки по первоисточникам."
+  authorName="Джупсик"
+  authorInitials="Дж"
+  messages={messages}
+  onSend={send}
+/>
+```
+
+`header` заменяет шапку целиком, если её рисует экран.
+
+Примеры в Storybook: <StoryLink id="chat-conversation--conversation">Диалог</StoryLink>, <StoryLink id="chat-message--user-and-assistant">Сообщения</StoryLink>, <StoryLink id="chat-prompt-input--default">Ввод запроса</StoryLink>, <StoryLink id="chat-reasoning--complete">Рассуждение</StoryLink>, <StoryLink id="chat-sources--expanded">Источники</StoryLink>.
+
+## Prebuilt
+
+Готовые композиции из частей кита. `DetailCard` держит медиа в разных положениях, `MediaPanel` даёт панель с медиа и ссылками, `ServiceCard` это карточка сервиса. Новый вид продукта выражается пропсом или частью `Card`.
+
+Примеры в Storybook: <StoryLink id="prebuilt-detail-card--media-positions">DetailCard</StoryLink>, <StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>.
+
+## Блоки
+
+`Header` и `Footer` это рамка страницы. Навигация приходит данными (`NavItem`), футер группами (`FooterGroup`, `FooterSection`). Внутри уже стоят ссылки, типографика, кнопки и иконки.
+
+Примеры в Storybook: <StoryLink id="blocks-header--default">Header</StoryLink> и <StoryLink id="blocks-footer--default">Footer</StoryLink>.
+
+## Паттерны
+
+`src/patterns` это примеры композиции вне пакета: `Prebuilt/Layout` и `Prebuilt/Using other libs`. Правила на странице [Паттерны](/ru/patterns/).
+
+Примеры в Storybook: <StoryLink id="prebuilt-layout--form">Форма</StoryLink> и <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Фоны react-bits</StoryLink>.
+
+## Шаблоны страниц
+
+Демонстрационные страницы живут в `src/components/prebuilt/pages` и из пакета не экспортируются.
+
+Примеры в Storybook: <StoryLink id="primitives-page--repo">Репозиторий</StoryLink>, <StoryLink id="primitives-page--bank">Банк</StoryLink> и <StoryLink id="primitives-page--studio">Студия разработчика</StoryLink>.
+
+## Поля ввода
+
+Контракт один для `Input`, `Textarea`, `Select` и выбора:
+
+- Видимая подпись это `placeholder`. В пустом поле он по центру, при фокусе и заполнении уезжает наверх. `label` ставит статичную подпись сверху, `placeholder` внутри не уезжает.
+- `required` добавляет красную звёздочку, `requiredMark={false}` убирает. Звёздочка декоративная, обязательность передаёт атрибут.
+- Доступное имя берётся из `label`, затем `aria-label`, затем `placeholder`. Для короткой подписи задайте `aria-label`.
+- Размеры `l`/`m`/`s`: высоты без плавающей подписи 56/44/36 px, с плавающей 56/52/44 px. Текст идёт по шкале `--tb-type-size-*`.
+
+Примеры в Storybook: <StoryLink id="primitives-forms--with-labels">Подписи</StoryLink>, <StoryLink id="primitives-forms--input-sizes">Размеры</StoryLink>, <StoryLink id="primitives-forms--input-values">Значения</StoryLink>.
+
+## Плохие практики
+
+- Заводить новый `*Card` под продукт: `ProductCard`, `PromoCard`, `TextCard`. Карточка одна, это `Card` и её части, плюс `DetailCard` и `MediaPanel`.
+- Задавать `span` или `columns` у `Card`. Раскладку задаёт сетка `Grid` и `Stack`.
+- Собирать комбинацию примитивов в своей папке. Готовые комбинации живут в `Prebuilt/Layout`.
+- Оборачивать стороннюю библиотеку в компонент кита. Пример вызывает библиотеку напрямую и передаёт `--tb-*` на месте.
+- Писать вторую реализацию того же примитива. Новый компонент собирается из существующих примитивов и токенов.
+
+## Публичный граф и карта фич
+
+`src/index.ts` это единственный публичный граф: имени нет в файле, значит нет и в пакете. `docs/features.md` это карта фич: где живёт, как открыть. Запуск Storybook: `npm run storybook` на `http://localhost:6006`, там истории по группам, состояния и панель a11y.

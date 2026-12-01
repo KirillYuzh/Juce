@@ -1,15 +1,21 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import styles from './FileUpload.module.css';
+import { FileField } from './FileField';
 import { Icon } from '../Icon';
 import { IconButton } from '../Button';
 import { Text } from '../Typography/Typography';
 import { cx } from '../../../lib/cx';
+import { partitionFiles } from '../../../lib/file-accept';
+import { formatBytes } from '../../../lib/format-bytes';
 import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
+import type { InputSize } from '../Fields';
 
-export interface FileUploadProps {
+export interface FileUploadProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'size'> {
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
+  size?: InputSize;
   label?: ReactNode;
   formats?: ReactNode;
   hint?: ReactNode;
@@ -19,11 +25,7 @@ export interface FileUploadProps {
   value?: File[];
   onFiles: (files: File[]) => void;
   onRemove?: (file: File) => void;
-  className?: string;
 }
-
-const DEFAULT_LABEL = 'Нажмите для загрузки или перетащите';
-const ANY_FILES = 'Любые файлы';
 
 const MIME_FORMATS: Record<string, string> = {
   'application/pdf': 'PDF',
@@ -31,14 +33,9 @@ const MIME_FORMATS: Record<string, string> = {
   'image/jpeg': 'JPG',
 };
 
-function formatBytes(bytes: number) {
-  if (bytes >= 1024 * 1024) return `${Math.round(bytes / (1024 * 1024))} МБ`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} КБ`;
-  return `${bytes} Б`;
-}
-
 function formatToken(raw: string) {
   const token = raw.trim().toLowerCase();
+  if (token === '*/*') return '';
   if (token.startsWith('.')) return token.slice(1).toUpperCase();
   const known = MIME_FORMATS[token];
   if (known) return known;
@@ -46,15 +43,17 @@ function formatToken(raw: string) {
   return (slash === -1 ? token : token.slice(slash + 1)).toUpperCase();
 }
 
-function formatAccept(accept?: string) {
-  if (!accept) return ANY_FILES;
-  return accept.split(',').map(formatToken).filter(Boolean).join(', ');
+function formatAccept(accept: string | undefined, fallback: string) {
+  if (!accept) return fallback;
+  const tokens = accept.split(',').map(formatToken).filter(Boolean);
+  return tokens.length > 0 ? tokens.join(', ') : fallback;
 }
 
 export function FileUpload({
   accept,
   multiple = false,
   disabled = false,
+  size = 'm',
   label,
   formats,
   hint,
@@ -64,79 +63,65 @@ export function FileUpload({
   onFiles,
   onRemove,
   className,
+  ...rest
 }: FileUploadProps) {
+  const labels = useLabels();
   const generated = useDomId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [sizeError, setSizeError] = useState<string | null>(null);
+  const [rejection, setRejection] = useState<string | null>(null);
 
   const labelId = `${generated}-label`;
   const formatsId = `${generated}-formats`;
   const hintId = `${generated}-hint`;
   const errorId = `${generated}-error`;
-  const shownError = error ?? sizeError;
+  const labelSize = size;
+  const noteSize = size === 's' ? 'xs' : 's';
+  const shownError = error ?? rejection;
   const isError = Boolean(shownError);
   const describedBy = [formatsId, hint ? hintId : null, shownError ? errorId : null]
     .filter((value): value is string => value !== null)
     .join(' ');
 
   const acceptFiles = (files: File[]) => {
-    const oversized = files.filter((file) => maxSize !== undefined && file.size > maxSize);
-    const fitting = files.filter((file) => maxSize === undefined || file.size <= maxSize);
-    const picked = multiple ? fitting : fitting.slice(0, 1);
+    const { accepted, oversized, mistyped } = partitionFiles(files, accept, maxSize);
+    const picked = multiple ? accepted : accepted.slice(0, 1);
 
-    setSizeError(
-      oversized.length > 0 && maxSize !== undefined
-        ? `Превышен размер, максимум ${formatBytes(maxSize)}: ${oversized
-            .map((file) => file.name)
-            .join(', ')}`
-        : null
+    setRejection(
+      [
+        oversized.length > 0 && maxSize !== undefined
+          ? labels.uploadTooLarge(
+              formatBytes(maxSize),
+              oversized.map((file) => file.name).join(', ')
+            )
+          : null,
+        mistyped.length > 0
+          ? labels.uploadWrongType(mistyped.map((file) => file.name).join(', '))
+          : null,
+      ]
+        .filter(Boolean)
+        .join('. ') || null
     );
 
     if (picked.length > 0) onFiles(picked);
   };
 
   return (
-    <div className={cx(styles.root, className)}>
-      <input
-        ref={inputRef}
-        id={generated}
-        type="file"
+    <div className={cx(styles.root, className)} {...rest}>
+      <FileField
         accept={accept}
         multiple={multiple}
         disabled={disabled}
-        tabIndex={-1}
-        className={styles.input}
-        aria-labelledby={labelId}
-        aria-describedby={describedBy}
-        aria-invalid={isError || undefined}
-        onChange={(event) => {
-          const files = Array.from(event.currentTarget.files ?? []);
-          event.currentTarget.value = '';
-          acceptFiles(files);
+        inputClassName={styles.input}
+        inputProps={{
+          'aria-labelledby': labelId,
+          'aria-describedby': describedBy,
+          'aria-invalid': isError || undefined,
         }}
-      />
-
-      <div
-        className={styles.zone}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-labelledby={labelId}
-        aria-describedby={describedBy}
-        aria-disabled={disabled || undefined}
-        aria-invalid={isError || undefined}
+        onFiles={acceptFiles}
+        className={cx(styles.zone, styles[`zone-${size}`])}
         data-dragging={dragging || undefined}
         data-disabled={disabled || undefined}
         data-invalid={isError || undefined}
-        onClick={() => {
-          if (!disabled) inputRef.current?.click();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            if (!disabled) inputRef.current?.click();
-          }
-        }}
         onDragOver={(event) => {
           if (disabled) return;
           event.preventDefault();
@@ -154,21 +139,21 @@ export function FileUpload({
         }}
       >
         <span className={styles.zoneIcon}>
-          <Icon name="upload" size={28} />
+          <Icon name="upload" size={size === 'l' ? 32 : size === 's' ? 20 : 28} />
         </span>
-        <Text as="span" id={labelId} size="m" weight="medium">
-          {label ?? DEFAULT_LABEL}
+        <Text as="span" id={labelId} size={labelSize} weight="medium">
+          {label ?? labels.uploadPrompt}
         </Text>
-        <Text as="span" id={formatsId} size="s" tone="muted">
-          {formats ?? formatAccept(accept)}
+        <Text as="span" id={formatsId} size={noteSize} tone="muted">
+          {formats ?? formatAccept(accept, labels.anyFiles)}
           {maxSize !== undefined ? ` · до ${formatBytes(maxSize)}` : null}
         </Text>
         {hint ? (
-          <Text as="span" id={hintId} size="s" tone="secondary">
+          <Text as="span" id={hintId} size={noteSize} tone="secondary">
             {hint}
           </Text>
         ) : null}
-      </div>
+      </FileField>
 
       {value && value.length > 0 ? (
         <ul className={styles.fileList}>
@@ -178,7 +163,7 @@ export function FileUpload({
               {onRemove ? (
                 <IconButton
                   icon="close"
-                  label={`Удалить ${file.name}`}
+                  label={labels.removeFile(file.name)}
                   size="xs"
                   variant="plain"
                   onClick={() => onRemove(file)}

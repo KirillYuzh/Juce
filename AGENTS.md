@@ -23,6 +23,7 @@
 | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `const cx = (...)` в модуле                                        | `import { cx } from '<...>/lib/cx'`                             |
 | `navigator.clipboard` напрямую                                     | `useCopy` из `components/ui/clipboard`                          |
+| русский литерал в `aria-label` или статусе компонента              | ключ из `defaultLabels` через `useLabels()`                     |
 | `any`                                                              | точный тип или `unknown` + проверка                             |
 | `<T>value` вместо `value as T`                                     | `as T`                                                          |
 | комментарии-оправдания (`workaround`, `hack`, `temporary`, `TODO`) | исправить причину или закрепить ограничение типом/тестом/README |
@@ -30,13 +31,15 @@
 
 ## Радиусы
 
-Проп `radius` типизирован: `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. Число не принимается — только токен. Роли: `--tb-radius-control`, `--tb-radius-surface`, `--tb-radius-popover`, `--tb-radius-chip`, `--tb-radius-switch`, `--tb-radius-avatar`; шкала — `--tb-radius-xxs|xs|s|m|l|pill`.
+Проп `radius` типизирован: `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. Число не принимается — только токен. Роли: `--tb-radius-control`, `--tb-radius-surface`, `--tb-radius-popover`, `--tb-radius-chip`, `--tb-radius-switch`, `--tb-radius-avatar`; шкала — `--tb-radius-xxs|xs|s|m|l|pill`.
 
-`radius="inset"` = радиус родителя минус его padding, с клампом от нуля: `max(0px, calc(var(--tb-radius-parent, var(--tb-radius-fallback, var(--tb-radius-m))) - var(--tb-radius-parent-padding, 0px)))`. Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`, компонент — фолбэк `--tb-radius-fallback`. Хелпер — `radiusStyle` из `lib/radius`.
+Вложенный радиус считается сам по формуле из «Your Radius Nesting Guide»: `inner = outer − padding`. Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`; Button, Input, Textarea, Select и Card берут радиус родителя минус отступ. Если разница не положительна, остаётся собственный радиус компонента. Правило — `nestedRadius` и хук `useNestedRadius` из `lib/radius`, демо — `Prebuilt/Layout` → Nested radius. Явный `radius` отключает расчёт.
 
 ## Темы
 
 Цвет — `data-theme` (`light`, `dark`, `heroui`, `heroui-dark`, тёмные пресеты `ocean`, `dune`, `dusk`, `silk`, `aurora`). Компоненты не ветвятся по имени темы: только `--tb-*`-роли. Класс `.dark` удалён, второй оси для формы нет: радиусы, шрифты и движение — структурные роли в `src/styles/structure.css`. Контракт — `openspec/specs/theming/spec.md`.
+
+Тема ставится до первого кадра: `themeInitScript({ storageKey, defaultTheme })` из `src/styles/theme-script.ts` кладут в `<head>` до стилей, на `<html>` — `suppressHydrationWarning` (сниппет — в README, «SSR и первый кадр»). `ThemeProvider` читает `localStorage` и `defaultTheme`; `color-scheme` — только из CSS.
 
 Нейтрали (поверхности, текст, границы, серая шкала) объявлены один раз через `light-dark()`, без оттенка. Тема задаёт только акценты: `--tb-primary*`, `--tb-accent*`, ссылки. Правило 60-30-10 держит тест токенов.
 
@@ -50,12 +53,13 @@
 npm run check                  # typecheck + eslint + ast-grep + фикстуры + css + build:lib + check:pack + тесты + spec
 npm run lint:css               # hover только под указателем, тема не в компонентах, радиусы, цвета и отступы только токенами, transition только токенами и без all, без локальных prefers-reduced-motion
 npm run check:pack             # проверка содержимого пакета
+npm run check:docs             # доки: локали, ссылки в Storybook, манифест; нужен build-storybook
 npm run spec:validate          # openspec validate --all --strict
 npm run test:bombadil          # property-based UI-тест чата в Storybook, нужен браузер
 ```
 
 - Правила: `tools/rules/*.yml`, фикстуры — `tools/rules/fixtures/<id>/{bad,good}`.
-- CSS-долг: литералы отступов (`gap`/`padding`/`margin`) закреплены в `tools/css-token-baseline.json`. Ратчет только вниз: новый литерал валит `npm run lint:css`, а `node scripts/check-css.mjs --write-baseline` перезаписывает базу только если долг не вырос (рост — явный `--force`). Типографика пока вне правила: токена размера шрифта нет, `--tb-font-*` — только семейства.
+- CSS-долг: литералы отступов (`gap`/`padding`/`margin`) закреплены в `tools/css-token-baseline.json`. Ратчет только вниз: новый литерал валит `npm run lint:css`, а `node scripts/check-css.mjs --write-baseline` перезаписывает базу только если долг не вырос (рост — явный `--force`). Типографика держит шкалу в `--tb-type-size-*` и `--tb-type-line-*` (`src/styles/structure.css`); ей пользуются и `Text`, и поля ввода. В ратчет отступов размеры шрифта не входят.
 - Пакет отдаёт 4 CSS-входа: `styles.css` (всё, включая шрифты), `styles-core.css` (без `@font-face`), `fonts.css` (только шрифты), `reset.css`. Шрифты не дублируй в core — их режет `scripts/split-fonts.mjs` на сборке.
 - Публикация — по тегу через `.github/workflows/release.yml`; версия в `package.json` должна совпадать с тегом (шаг «Version matches tag»), иначе релиз падает.
 - Темы и структура: блоки токенов рукописные — цвет и темы в `src/styles/tokens.css`, тёмные пресеты в `src/styles/themes-presets.css`, радиусы/шрифты/движение в `src/styles/structure.css`, список тем — `src/styles/themes.ts`; генератора нет.
@@ -68,7 +72,7 @@ npm run test:bombadil          # property-based UI-тест чата в Storyboo
 
 Запуск, порты, драйвер Chrome и артефакты — в `docs/runtime.md`. Карта фич — `docs/features.md`.
 
-Сочетания примитивов — Storybook `Patterns` (`Layout`, `Using other libs`). Папки — `src/patterns/layout`, `src/patterns/using-other-libs/{react-bits,antv,jointjs}`. В `Patterns` только композиция импортированных компонентов: своих компонентов и обёрток над чужими библиотеками там нет. Карточка одна — `Card` (`components/ui/Card`); готовые композиции — `DetailCard` и `MediaPanel` в `components/prebuilt`; отдельных `*Card`-компонентов не заводим. Движение — токены `--tb-duration-*`, `--tb-ease-standard` и одна защита `prefers-reduced-motion` в `src/styles/motion.css`.
+Сочетания примитивов — Storybook `Prebuilt` (`Layout`, `Using other libs`). Папки — `src/components/prebuilt` для `Layout`, `src/patterns/using-other-libs/{react-bits,antv,jointjs,reactflow}` для сторонних библиотек. В этих разделах только композиция импортированных компонентов: своих компонентов и обёрток над чужими библиотеками там нет. Карточка одна — `Card` (`components/ui/Card`); готовые композиции — `DetailCard` и `MediaPanel` в `components/prebuilt`; отдельных `*Card`-компонентов не заводим. Движение — токены `--tb-duration-*`, `--tb-ease-standard` и одна защита `prefers-reduced-motion` в `src/styles/motion.css`.
 
 Фоны — вендорные `HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`, компоненты — `TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor` в сторис `src/patterns/using-other-libs/react-bits`: библиотеки вызываются напрямую, без обёрток, а цвета темы передаются цветовыми пропсами, вычисленными через `getComputedStyle` (canvas не понимает `var()`) и приведёнными к hex — часть библиотек парсит их через `fillStyle` и молча игнорирует `oklch`; хук — `lib/use-theme-tokens.ts`; поверх фона и под контентом лежит скрим из `--tb-bg`, иначе текст нечитаем; без скрима показан только `SideRays`, где лучи уходят от текста. Фон можно ставить и на место медиа в карточках (`CardMedia`, `MediaPanel`, `DetailCard`, `mediaPosition="back"`). `AeroShards` рисует через WebGPU (`vgpu`, devDependency): без WebGPU `onError` убирает фон и сцену держит подложка. Новый фон или компонент добавляется так же — вендорный исходник в отдельной папке, прямой вызов в сторис. Компоненты react-bits применяются к нашим компонентам, а не заменяют их: `PixelCard` в `media` у `DetailCard`, `ProfileCard` поверх нашей карточки, `SwipeRow` с нашим контентом, `TargetCursor` над нашими кнопками, `ElectricLogo` с нашим логотипом. Вендорный CSS в папках библиотек (`backgrounds`, `Animations`, `Components`, `Micro`, `TextAnimations`) — исходники библиотек, поэтому правила кита про hover, токены движения и ветвление по теме к нему не применяются. Графы X6, JointJS и React Flow — примеры в `src/patterns/using-other-libs/{antv,jointjs,reactflow}`: библиотеки вызываются напрямую, без обёрток, а SVG-атрибуты не понимают `var()`, поэтому цвета, шрифты и радиусы читает `getComputedStyle` от контейнера, и граф пересоздаётся при смене `data-theme`. Литеральные цвета в атрибутах графа — та же ошибка, что в CSS.
 

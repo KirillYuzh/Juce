@@ -1,19 +1,17 @@
 import { memo, useMemo, type MouseEvent } from 'react';
-import ReactMarkdown, { type Components, type UrlTransform } from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import styles from './Markdown.module.css';
 import { cx } from '../../lib/cx';
-import { safeHref } from '../../lib/url';
-import type { LinkRenderer } from '../../lib/link';
+import { linkProps, safeHref, type LinkRenderer } from '../../lib/link';
 
 export type MarkdownComponents = Components;
 
 export type MarkdownLinkTarget = '_blank' | '_self';
 
-export interface MarkdownProps {
+export interface MarkdownProps extends React.HTMLAttributes<HTMLDivElement> {
   children: string;
   streaming?: boolean;
-  className?: string;
   linkComponent?: LinkRenderer;
   onLinkClick?: (href: string, event: MouseEvent<HTMLAnchorElement>) => void;
   linkTarget?: MarkdownLinkTarget;
@@ -21,8 +19,6 @@ export interface MarkdownProps {
 }
 
 const remarkPlugins = [remarkGfm];
-
-const transformUrl: UrlTransform = (url) => safeHref(url) ?? null;
 
 interface LinkOptions {
   linkComponent?: LinkRenderer;
@@ -37,35 +33,13 @@ function buildComponents({
 }: LinkOptions): Components {
   return {
     a: ({ href, children }) => {
-      const onClick = onLinkClick
-        ? (event: MouseEvent<HTMLAnchorElement>) => {
-            event.preventDefault();
-            onLinkClick(href ?? '', event);
-          }
-        : undefined;
+      const link = linkProps(href, {
+        external: linkTarget === '_blank',
+        onClick: onLinkClick,
+      });
+      if (!link) return <span>{children}</span>;
 
-      if (!href) {
-        return <a onClick={onClick}>{children}</a>;
-      }
-
-      if (Link) {
-        return (
-          <Link href={href} onClick={onClick}>
-            {children}
-          </Link>
-        );
-      }
-
-      return (
-        <a
-          href={href}
-          target={linkTarget === '_blank' ? '_blank' : undefined}
-          rel={linkTarget === '_blank' ? 'noreferrer noopener' : undefined}
-          onClick={onClick}
-        >
-          {children}
-        </a>
-      );
+      return Link ? <Link {...link}>{children}</Link> : <a {...link}>{children}</a>;
     },
     img: ({ src, alt }) => {
       const safe = typeof src === 'string' ? safeHref(src) : undefined;
@@ -96,6 +70,7 @@ export const Markdown = memo(function Markdown({
   onLinkClick,
   linkTarget = '_blank',
   components,
+  ...rest
 }: MarkdownProps) {
   const mergedComponents = useMemo(
     () => ({ ...buildComponents({ linkComponent, onLinkClick, linkTarget }), ...components }),
@@ -106,12 +81,9 @@ export const Markdown = memo(function Markdown({
     <div
       className={cx(styles.markdown, 'tb-motion-decorative', className)}
       data-streaming={streaming || undefined}
+      {...rest}
     >
-      <ReactMarkdown
-        remarkPlugins={remarkPlugins}
-        components={mergedComponents}
-        urlTransform={transformUrl}
-      >
+      <ReactMarkdown remarkPlugins={remarkPlugins} components={mergedComponents}>
         {children}
       </ReactMarkdown>
     </div>

@@ -1,0 +1,53 @@
+---
+title: Sidebar
+description: Navigation panel with groups, menus and a mobile mode.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A sidebar holds app navigation and collapses on narrow screens.
+
+## When to use
+
+For permanent navigation across app sections. For a temporary action menu use `Dialog`.
+
+## Import
+
+```tsx
+import { Sidebar, SidebarMenu, SidebarMenuButton, SidebarProvider } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<SidebarProvider>
+  <Sidebar>
+    <SidebarMenu>
+      <SidebarMenuButton isActive>Overview</SidebarMenuButton>
+    </SidebarMenu>
+  </Sidebar>
+</SidebarProvider>
+```
+
+## States
+
+- `collapsible` sets the mode: `offcanvas`, `icon`, `none`.
+- `variant` switches the look: `sidebar`, `floating`, `inset`.
+- Below 767 px the panel opens as a modal drawer.
+- `SidebarTrigger` opens the panel, Ctrl+B or Cmd+B works inside the provider.
+
+## Accessibility
+
+- The open mobile panel is a `<dialog>` with `aria-modal="true"` and a screen-reader title.
+- After closing, focus returns to `SidebarTrigger`.
+- `SidebarMenuButton` renders a button or a link and marks the active item with `aria-current`.
+
+## Bad practices
+
+- Draw your own panel on `div` with scroll. Use `Sidebar`, it handles the mobile mode and focus.
+- Forget `SidebarProvider`. Panel parts only work inside the provider.
+- Hardcode the width. `SIDEBAR_WIDTH` and CSS variables already exist.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-sidebar--default">Sidebar</StoryLink>.

@@ -1,0 +1,50 @@
+---
+title: Button
+description: Action with variants, sizes and a loading state.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A button runs an action or leads to a link.
+
+## When to use
+
+For an action in a form, panel or card. For navigation, `Button` with `href` is enough.
+
+## Import
+
+```tsx
+import { Button, IconButton, TextLink } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Button variant="secondary" size="m" onClick={saveDraft}>
+  Save draft
+</Button>
+
+<TextLink href="/projects" arrow>All projects</TextLink>
+```
+
+## States
+
+- `variant` sets the colour role: `primary`, `secondary`, `outline`, `ghost`, `danger`.
+- `size` takes `s`, `m`, `l`.
+- `loading` shows a spinner and blocks the click.
+- `disabled` removes the button from focus and events.
+
+## Accessibility
+
+- This is a native `<button>`; with `href` it renders an `<a>` link.
+- `IconButton` takes its accessible name from `label`, Enter and Space work as usual.
+
+## Bad practices
+
+- Paint a button with a literal colour. Colour comes from `variant` and the `--tb-primary` role.
+- Put `onClick` on a `div` styled as a button. Use `Button`.
+- Leave a button without text. For an icon, use `IconButton` with `label`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-buttons--all-variants">All variants</StoryLink>, <StoryLink id="primitives-buttons--sizes">Sizes</StoryLink>.

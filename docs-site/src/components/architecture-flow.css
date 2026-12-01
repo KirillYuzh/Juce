@@ -1,0 +1,89 @@
+.arch {
+  margin: var(--tb-space-6) 0;
+}
+
+.arch figcaption {
+  margin-top: var(--tb-space-2);
+  color: var(--tb-text-tertiary);
+  font: 400 var(--tb-type-size-s) / var(--tb-type-line-s) var(--tb-font-text);
+}
+
+.arch .arch__canvas {
+  height: 620px;
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius-surface);
+  background: var(--tb-bg-secondary);
+}
+
+.arch .react-flow {
+  height: 100%;
+}
+
+.arch-node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--tb-space-2) var(--tb-space-3);
+  border: 1px solid var(--tb-border-strong);
+  border-radius: var(--tb-radius-control);
+  background: var(--tb-surface);
+  color: var(--tb-text-primary);
+  box-shadow: var(--tb-shadow-control);
+}
+
+.arch-node__title {
+  font: 600 var(--tb-type-size-s) / var(--tb-type-line-s) var(--tb-font-text);
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .arch-node__title:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.arch-node__title:focus-visible {
+  outline: var(--tb-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--tb-radius-xxs);
+}
+
+.arch-node__can {
+  color: var(--tb-text-tertiary);
+  font: 400 var(--tb-type-size-xs) / var(--tb-type-line-xs) var(--tb-font-text);
+}
+
+.arch .react-flow__edges {
+  inset: 0;
+}
+
+.arch .react-flow__edges svg {
+  width: 100%;
+  height: 100%;
+}
+
+.arch .react-flow__edge-path {
+  stroke: var(--tb-border-strong);
+}
+
+.arch .react-flow__attribution {
+  color: var(--tb-text-muted);
+  background: var(--tb-bg-secondary);
+}
+
+.arch .react-flow__attribution a {
+  color: var(--tb-text-link);
+}
+
+.arch .react-flow__controls button {
+  border-bottom-color: var(--tb-border);
+  background: var(--tb-surface);
+  color: var(--tb-text-primary);
+  fill: var(--tb-text-primary);
+}
+
+.arch .react-flow__background pattern circle {
+  fill: var(--tb-border-strong);
+}

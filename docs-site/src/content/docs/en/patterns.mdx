@@ -1,0 +1,59 @@
+---
+title: Patterns
+description: Composition examples from primitives and direct third-party library usage.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`src/patterns` shows how to assemble a screen from the kit and how to connect a library. The folder stays outside the package, since type building starts at `src/index.ts`.
+
+The section has two parts: `Prebuilt/Layout` and `Prebuilt/Using other libs`. A single component belongs in its own Storybook story.
+
+## Layout
+
+`Prebuilt/Layout` assembles screens from fields, buttons, cards, tables and navigation, and shows how elements behave next to each other.
+
+- Form: a grid of labelled fields with required inputs and actions, the `placeholder`/`label` contract in context.
+- Settings: sections with switches, choices and saving.
+- Search filters: a condition panel next to results.
+- Empty state: icon, title, text and “Reset filters”/“New task” actions where there is no data.
+
+Examples in Storybook: <StoryLink id="prebuilt-layout--form">Form</StoryLink>, <StoryLink id="prebuilt-layout--settings">Settings</StoryLink>, <StoryLink id="prebuilt-layout--empty-state">Empty state</StoryLink>.
+
+## Third-party libraries
+
+A library is called directly, with no wrapper or adapter. Our spacing, radii and neighbours come in as props and `--tb-*` values on the spot; a wrapper would turn the example into non-public API.
+
+### react-bits
+
+Backgrounds (`HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`) and components (`TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor`) sit nearby as vendored sources and are called directly.
+
+- Canvas and WebGL do not understand `var()`, and some libraries ignore `oklch` through `fillStyle`. Theme roles are read by `getComputedStyle` and converted to hex, which `lib/use-theme-tokens.ts` handles.
+- A scrim from `--tb-bg` sits above the background and below the content, otherwise text is unreadable. Only `SideRays` skips it, because its rays move away from the text.
+- `AeroShards` renders through WebGPU (`vgpu`, a devDependency). Without WebGPU, `onError` removes the background and the `--tb-bg` underlay holds the scene.
+- react-bits components are applied to our components: `PixelCard` in `DetailCard` media, `ProfileCard` over our card, `SwipeRow` with our content.
+
+Examples in Storybook: <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Background gallery</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">SideRays</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">ProfileCard</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">SpecularButton</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">TargetCursor</StoryLink>.
+
+### Graphs
+
+AntV X6, JointJS and React Flow live in examples under `src/patterns/using-other-libs/{antv,jointjs,reactflow}`, without wrappers. React Flow also draws the graph on the Platform page.
+
+- SVG attributes do not understand `var()`. Colours, fonts and radii come from `getComputedStyle` on the container.
+- `data-theme` on the container sets the theme. A change recreates the graph with the new values.
+- A literal colour in graph attributes does not survive a theme change.
+
+Examples in Storybook: <StoryLink id="prebuilt-using-other-libs-antv--flowchart">X6 flowchart</StoryLink>, <StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">JointJS org chart</StoryLink>, <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">React Flow architecture</StoryLink>.
+
+## Licences and boundaries
+
+react-bits is MIT + Commons Clause, so its code lives only in examples. It is not kit API. The rights holder, licence and full text are in `THIRD-PARTY-NOTICES.md`.
+
+`no-restricted-imports` fails `@antv/*` and `@joint/*` outside `src/patterns/using-other-libs`. A product that needs the library wires it up as an example in patterns.
+
+## Bad practices
+
+- Wrap a third-party library in a kit component. The example calls the library directly and passes `--tb-*` on the spot.
+- Pass `var()` into canvas. Canvas and WebGL do not understand `var()`, so the colour must arrive as hex from `use-theme-tokens`.
+- Write a colour as a graph attribute literal. Colour is read by `getComputedStyle` from the container.
+- Import `@antv/*` or `@joint/*` outside `src/patterns/using-other-libs`. The `no-restricted-imports` rule fails the build.
