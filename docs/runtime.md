@@ -59,7 +59,7 @@ npm run test:visual:update   # перезаписать базовые лини�
 
 Базовые линии — `tests/visual/baseline/`, диффы и актуальные снимки при провале — `artifacts/visual/` (папка в `.gitignore`). `--only <подстрока>` гоняет часть шотов, `--themes` проверяет только роли `--tb-*` и контраст в браузере. Скрипт сам поднимает Chrome на порту 9223 (`--no-launch` — подключиться к уже открытому).
 
-CI-джоба `visual` в `.github/workflows/check.yml` идёт на `macos-latest`: шрифты и рендеринг Chrome должны совпадать с теми, на которых сняты базовые линии.
+CI-джоба `visual` в `.github/workflows/check.yml` идёт на `ubuntu-latest` с предустановленным Chrome. Базовые линии сняты на том же ubuntu-образе; пересобрать их можно вручную: Actions → `visual-baselines` → Run workflow (артефакт `visual-baseline` кладётся в `tests/visual/baseline/`). Локальный прогон на macOS сравнивай только с локальными базовыми линиями, в CI они linux.
 
 ## Bombadil
 
@@ -76,3 +76,12 @@ BOMBADIL_URL=... npm run test:bombadil
 ## Артефакты
 
 Скриншоты и видео складывай в `artifacts/` (папка в `.gitignore`). Прикладывай их к каждой правке UI: ревью идёт по артефактам, а не по диффу.
+
+## Публикация
+
+`release.yml` запускается по тегу `v<версия>` и публикует пакет из окружения `prod`. Секрет `NPM_TOKEN` в этом окружении должен быть токеном **Automation** (classic) или Granular с включённым `Bypass two-factor authentication`: обычный Publish-токен требует OTP и падает с `EOTP` уже после подписи provenance.
+
+```bash
+# после обновления секрета: перезапустить упавший ран, тег уже стоит
+gh run rerun <id> --failed
+```
