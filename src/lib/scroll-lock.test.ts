@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lockScroll } from './scroll-lock';
 
 function stubViewport(clientWidth: number, innerWidth: number) {
@@ -10,6 +10,7 @@ function stubViewport(clientWidth: number, innerWidth: number) {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   Reflect.deleteProperty(document.documentElement, 'clientWidth');
   Reflect.deleteProperty(window, 'innerWidth');
   document.body.removeAttribute('style');
@@ -60,6 +61,31 @@ describe('lockScroll', () => {
 
     release();
     expect(document.body.style.paddingRight).toBe('7px');
+  });
+
+  it('добавляет gutter к вычисленному padding-right', () => {
+    document.body.style.paddingRight = '1rem';
+    stubViewport(1000, 1015);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      (element: Element) =>
+        ({ paddingRight: element === document.body ? '16px' : '' }) as CSSStyleDeclaration
+    );
+
+    const release = lockScroll();
+    expect(document.body.style.paddingRight).toBe('31px');
+
+    release();
+    expect(document.body.style.paddingRight).toBe('1rem');
+  });
+
+  it('не падает до появления document.body', () => {
+    Object.defineProperty(document, 'body', { configurable: true, get: () => null });
+    try {
+      const release = lockScroll();
+      expect(() => release()).not.toThrow();
+    } finally {
+      Reflect.deleteProperty(document, 'body');
+    }
   });
 
   it('переживает повторное отпускание', () => {

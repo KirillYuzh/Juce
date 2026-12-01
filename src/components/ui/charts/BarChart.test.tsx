@@ -39,4 +39,30 @@ describe('BarChart', () => {
       ['p1', '2.0 кг', '20.0 кг'],
     ]);
   });
+
+  it('не рисует полоску для нулевого значения', () => {
+    stubPlotWidth(400);
+    const { container } = render(
+      <BarChart
+        data={[
+          { x: 'a', v: 0 },
+          { x: 'b', v: 5 },
+        ]}
+        series={[{ key: 'v', label: 'V' }]}
+        xKey="x"
+      />
+    );
+
+    expect(container.querySelectorAll('rect')).toHaveLength(1);
+  });
+
+  it('прореживает подписи горизонтальной оси при большом числе строк', () => {
+    stubPlotWidth(400);
+    const data = Array.from({ length: 100 }, (_, index) => ({ x: `r${index}`, v: index + 1 }));
+    const { container } = render(
+      <BarChart data={data} series={[{ key: 'v', label: 'V' }]} xKey="x" layout="horizontal" />
+    );
+
+    expect(container.querySelectorAll('text[text-anchor="end"]')).toHaveLength(5);
+  });
 });

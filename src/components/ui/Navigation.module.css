@@ -62,6 +62,10 @@
   box-shadow: none;
 }
 
+.tabs[data-variant='underline'] .tab:focus-visible {
+  outline-offset: -2px;
+}
+
 @media (hover: hover) {
   .tabs[data-variant='underline'] .tab:hover {
     border-bottom-color: var(--tb-border-strong);
@@ -127,12 +131,15 @@
 }
 
 .accordionPanel {
-  display: grid;
   grid-template-rows: 0fr;
   padding-bottom: 0;
   transition:
     grid-template-rows var(--tb-duration-base) var(--tb-ease-standard),
     padding-bottom var(--tb-duration-base) var(--tb-ease-standard);
+}
+
+.accordionPanel:not([hidden]) {
+  display: grid;
 }
 
 .accordionItem[data-state='open'] .accordionPanel {

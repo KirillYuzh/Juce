@@ -443,6 +443,7 @@ export function Select({
           type="button"
           disabled={disabled}
           className={cx(styles.selectTrigger, className)}
+          aria-label={label ? undefined : rest['aria-label']}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-required={required || undefined}
@@ -541,10 +542,12 @@ export function ChipSelect({
   size = 'm',
   className,
   fieldClassName,
+  id,
   'aria-label': ariaLabel,
   ...rest
 }: ChipSelectProps) {
-  const controlId = useDomId();
+  const generated = useDomId();
+  const controlId = id ?? generated;
 
   const toggle = (option: string) => {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
@@ -562,6 +565,7 @@ export function ChipSelect({
       controlClassName={styles.chipGroup}
       controlProps={{
         ...rest,
+        id: controlId,
         role: 'group',
         className,
         'aria-label': label ? undefined : ariaLabel,

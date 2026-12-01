@@ -113,6 +113,13 @@ describe('FileUpload', () => {
     expect(clicks).not.toHaveBeenCalled();
   });
 
+  it('показывает тип для wildcard MIME вместо «*»', () => {
+    render(<FileUpload accept="image/*" onFiles={() => {}} />);
+
+    expect(screen.getByText('Image')).toBeTruthy();
+    expect(screen.queryByText('*')).toBeNull();
+  });
+
   it('прокидывает accept и multiple в input', () => {
     render(<FileUpload accept="image/*" multiple onFiles={() => {}} />);
     const input = fileInput();
@@ -200,6 +207,39 @@ describe('FileUpload', () => {
 
     expect(target.hasAttribute('data-dragging')).toBe(false);
     expect(onFiles).not.toHaveBeenCalled();
+  });
+
+  it('прокидывает name в нативное поле', () => {
+    render(<FileUpload name="resume" onFiles={() => {}} />);
+
+    expect(fileInput().getAttribute('name')).toBe('resume');
+  });
+
+  it('перечисляет два файла с одинаковым именем и удаляет нужный', () => {
+    const onRemove = vi.fn();
+    const first = new File(['a'], 'report.pdf', { type: 'application/pdf' });
+    const second = new File(['bbb'], 'report.pdf', { type: 'application/pdf' });
+    render(<FileUpload value={[first, second]} onFiles={() => {}} onRemove={onRemove} />);
+
+    expect(screen.getAllByText('report.pdf')).toHaveLength(2);
+
+    const removeButtons = screen.getAllByRole('button', { name: 'Удалить report.pdf' });
+    const secondButton = removeButtons[1];
+    if (!secondButton) throw new Error('Второй файл не отрисован');
+    fireEvent.click(secondButton);
+
+    expect(onRemove).toHaveBeenCalledWith(second);
+  });
+
+  it('пересоздаёт элемент, когда файл заменяют одноимённым другого размера', () => {
+    const first = new File(['a'], 'report.pdf', { type: 'application/pdf' });
+    const replacement = new File(['bbb'], 'report.pdf', { type: 'application/pdf' });
+    const { rerender } = render(<FileUpload value={[first]} onFiles={() => {}} />);
+    const before = screen.getByText('report.pdf');
+
+    rerender(<FileUpload value={[replacement]} onFiles={() => {}} />);
+
+    expect(screen.getByText('report.pdf')).not.toBe(before);
   });
 
   it('удаляет выбранный файл через onRemove', () => {

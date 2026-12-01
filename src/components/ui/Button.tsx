@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './Button.module.css';
 import { Icon, type IconName } from './Icon';
+import { Spinner } from './Display';
 import { cx } from '../../lib/cx';
 import { safeHref } from '../../lib/url';
 import { withoutAnchorProps } from '../../lib/link';
@@ -48,7 +49,11 @@ export function Button({
   useNestedRadius(localRef, true);
   const content = (
     <>
-      {loading && <span className={cx(styles.spinner, 'tb-motion-essential')} aria-hidden="true" />}
+      {loading && (
+        <span className={styles.icon}>
+          <Spinner size={16} aria-hidden="true" />
+        </span>
+      )}
       {!loading && iconLeft && (
         <span className={styles.icon}>
           <Icon name={iconLeft} size={size === 's' ? 16 : 20} />
@@ -74,6 +79,7 @@ export function Button({
           ref={setRef as React.Ref<HTMLButtonElement>}
           className={classes}
           type="button"
+          aria-busy={loading || undefined}
           disabled
         >
           {content}
@@ -89,6 +95,7 @@ export function Button({
         className={classes}
         href={destination}
         aria-disabled={unavailable || undefined}
+        aria-busy={loading || undefined}
         tabIndex={unavailable ? -1 : anchorRest.tabIndex}
         onClick={(event) => {
           if (unavailable) {
@@ -110,6 +117,7 @@ export function Button({
       type={type}
       disabled={unavailable}
       {...rest}
+      aria-busy={loading || undefined}
     >
       {content}
     </button>

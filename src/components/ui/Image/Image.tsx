@@ -1,4 +1,4 @@
-import { isValidElement, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
+import { isValidElement, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import styles from './Image.module.css';
 import { cx } from '../../../lib/cx';
 
@@ -68,10 +68,12 @@ export function Image({
   ...rest
 }: ImageProps) {
   const [status, setStatus] = useState<ImageStatus>('loading');
+  const [prevSrc, setPrevSrc] = useState(src);
 
-  useEffect(() => {
+  if (src !== prevSrc) {
+    setPrevSrc(src);
     setStatus('loading');
-  }, [src]);
+  }
 
   const state: ImageStatus = src ? status : 'error';
   const isTextFallback = typeof fallback === 'string' || typeof fallback === 'number';

@@ -10,20 +10,29 @@ export interface TooltipProps extends React.HTMLAttributes<HTMLSpanElement> {
   text: string;
 }
 
+function mergeDescribedBy(existing: string | undefined, id: string): string {
+  const ids = existing?.split(/\s+/).filter(Boolean) ?? [];
+  return ids.includes(id) ? ids.join(' ') : [...ids, id].join(' ');
+}
+
 export function Tooltip({ text, className, children, ...rest }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const id = useDomId();
-  const trigger =
+  const element =
     isValidElement(children) && typeof children.type !== 'symbol'
-      ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
-          'aria-describedby': id,
-        })
-      : children;
+      ? (children as ReactElement<{ 'aria-describedby'?: string }>)
+      : null;
+  const trigger = element
+    ? cloneElement(element, {
+        'aria-describedby': mergeDescribedBy(element.props['aria-describedby'], id),
+      })
+    : children;
 
   return (
     <span
       className={cx(styles.tooltipWrap, className)}
       {...rest}
+      data-open={open ? '' : undefined}
       onPointerEnter={(event) => {
         rest.onPointerEnter?.(event);
         setOpen(true);

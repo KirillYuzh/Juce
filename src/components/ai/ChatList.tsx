@@ -43,7 +43,7 @@ const chatText = (chat: ChatListItem) => [chat.title, chat.preview].filter(Boole
 const chatFileName = (title: string) => {
   const cleaned = Array.from(title, (char) => {
     const code = char.codePointAt(0) ?? 0;
-    return code < 0x20 || code === 0x7f || char === '/' || char === '\\' ? ' ' : char;
+    return code < 0x20 || code === 0x7f || '<>:"/\\|?*'.includes(char) ? ' ' : char;
   })
     .join('')
     .replace(/\s+/g, ' ')
@@ -233,9 +233,15 @@ export function ChatList({
   };
 
   const needle = query.trim().toLowerCase();
-  const filtered = needle
-    ? chats.filter((chat) => `${chat.title} ${chat.preview ?? ''}`.toLowerCase().includes(needle))
-    : chats;
+  const filtered = useMemo(
+    () =>
+      needle
+        ? chats.filter((chat) =>
+            `${chat.title} ${chat.preview ?? ''}`.toLowerCase().includes(needle)
+          )
+        : chats,
+    [chats, needle]
+  );
 
   const liveText = loading
     ? ''

@@ -102,12 +102,13 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function Progress({ value, tone = 'accent', label, className, ...rest }: ProgressProps) {
+  const labels = useLabels();
   const clamped = clamp(value, 0, 100);
   return (
     <div
       className={cx(styles.progress, tone === 'brand' && styles.progressAccent, className)}
       role="progressbar"
-      aria-label={label}
+      aria-label={label ?? labels.progress}
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}

@@ -51,7 +51,7 @@
   flex: none;
   display: inline-flex;
   margin-top: 2px;
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .toast[data-tone='success'] .icon {

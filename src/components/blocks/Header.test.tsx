@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Header } from './Header';
 import { homeNav, type NavItem } from '../../data/home';
 
@@ -211,5 +211,90 @@ describe('Header', () => {
     const menu = screen.getByRole('navigation', { name: 'Мобильное меню' });
     expect(within(menu).queryByRole('link', { name: 'Опасный' })).toBeNull();
     expect(within(menu).getByText('Опасный').closest('a')).toBeNull();
+  });
+
+  it('closes the mobile menu from the login button without dropping its href', () => {
+    render(<Header nav={homeNav} />);
+    fireEvent.click(screen.getByLabelText('Открыть меню'));
+
+    const menu = screen.getByRole('dialog', { name: 'Мобильное меню' });
+    const login = within(menu).getByRole('link', { name: 'Личный кабинет' });
+    expect(login.getAttribute('href')).toBe('#');
+
+    fireEvent.click(login);
+    expect(screen.queryByRole('dialog', { name: 'Мобильное меню' })).toBeNull();
+  });
+
+  it('closes the mobile menu when the viewport switches to desktop', () => {
+    const listeners = new Set<(event: MediaQueryListEvent) => void>();
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        listeners.add(listener);
+      },
+      removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        listeners.delete(listener);
+      },
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      render(<Header nav={homeNav} />);
+      fireEvent.click(screen.getByLabelText('Открыть меню'));
+      expect(screen.getByRole('navigation', { name: 'Мобильное меню' })).toBeTruthy();
+
+      act(() => {
+        const event = { matches: true } as MediaQueryListEvent;
+        listeners.forEach((listener) => listener(event));
+      });
+
+      expect(screen.queryByRole('navigation', { name: 'Мобильное меню' })).toBeNull();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it('exposes the mobile menu as a modal dialog and locks page scroll', () => {
+    render(<Header nav={homeNav} />);
+    fireEvent.click(screen.getByLabelText('Открыть меню'));
+
+    const dialog = screen.getByRole('dialog', { name: 'Мобильное меню' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('cycles Tab focus inside the mobile menu', () => {
+    render(<Header nav={homeNav} />);
+    fireEvent.click(screen.getByLabelText('Открыть меню'));
+
+    const dialog = screen.getByRole('dialog', { name: 'Мобильное меню' });
+    const items = Array.from(
+      dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+    );
+    const first = items[0] as HTMLElement;
+    const last = items[items.length - 1] as HTMLElement;
+
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+
+    first.focus();
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('names the logo link with the home label', () => {
+    render(<Header nav={[]} />);
+
+    const logo = screen.getByRole('link', { name: 'Джус — На главную' });
+    expect(logo.getAttribute('aria-label')).toBe('Джус — На главную');
   });
 });

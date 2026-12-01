@@ -98,6 +98,52 @@ describe('useRovingFocus', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
+  it('перепрыгивает disabled элементы', () => {
+    const first = document.createElement('button');
+    const middle = document.createElement('button');
+    middle.disabled = true;
+    const last = document.createElement('button');
+    const items = [first, middle, last];
+    const onMove = vi.fn();
+    const { result, rerender } = renderHook(
+      (props: { index: number }) =>
+        useRovingFocus({
+          count: items.length,
+          index: props.index,
+          onMove,
+          getItem: (slot) => items[slot] ?? null,
+        }),
+      { initialProps: { index: 0 } }
+    );
+
+    press(result.current, 'ArrowRight');
+    expect(onMove).toHaveBeenLastCalledWith(2);
+
+    rerender({ index: 2 });
+    press(result.current, 'ArrowLeft');
+    expect(onMove).toHaveBeenLastCalledWith(0);
+  });
+
+  it('перепрыгивает элементы с aria-disabled', () => {
+    const first = document.createElement('button');
+    const middle = document.createElement('button');
+    middle.setAttribute('aria-disabled', 'true');
+    const last = document.createElement('button');
+    const items = [first, middle, last];
+    const onMove = vi.fn();
+    const { result } = renderHook(() =>
+      useRovingFocus({
+        count: items.length,
+        index: 0,
+        onMove,
+        getItem: (slot) => items[slot] ?? null,
+      })
+    );
+
+    press(result.current, 'ArrowRight');
+    expect(onMove).toHaveBeenLastCalledWith(2);
+  });
+
   it('держит обработчик стабильным и берёт новый onMove', () => {
     const { result, rerender, onMove } = setup();
     const handler = result.current;

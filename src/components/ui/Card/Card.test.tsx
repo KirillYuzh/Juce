@@ -151,6 +151,12 @@ describe('DetailCard', () => {
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByRole('article')).toBeTruthy();
   });
+
+  it('не печатает числовое media как текст', () => {
+    const { container } = render(<DetailCard title="Заголовок" media={0} />);
+    expect(container.textContent).not.toContain('0');
+    expect(container.querySelector('[data-slot="card-media"]')).toBeNull();
+  });
 });
 
 describe('MediaPanel', () => {
@@ -167,5 +173,10 @@ describe('MediaPanel', () => {
     expect(media?.getAttribute('data-position')).toBe('side');
     expect(container.querySelector('[data-slot="card-footer"]')).toBeNull();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/go');
+  });
+
+  it('не печатает числовой text как содержимое', () => {
+    const { container } = render(<MediaPanel title="Карточка" text={0} />);
+    expect(container.textContent).not.toContain('0');
   });
 });

@@ -61,7 +61,7 @@
 
 .white {
   background: var(--tb-secondary);
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 @media (hover: hover) {
@@ -144,21 +144,6 @@
 .icon {
   display: inline-flex;
   flex: none;
-}
-
-.spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: var(--tb-radius-circle);
-  animation: rotate var(--tb-duration-spin) linear infinite;
-}
-
-@keyframes rotate {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .iconButton {

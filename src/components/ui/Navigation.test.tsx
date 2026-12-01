@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Accordion, Tabs } from './Navigation';
+
+const navigationCss = readFileSync(
+  resolve(process.cwd(), 'src/components/ui/Navigation.module.css'),
+  'utf8'
+);
 
 const items = [
   { id: 'java', label: 'Java', content: 'Первый раздел' },
@@ -52,6 +59,16 @@ describe('Tabs', () => {
     fireEvent.keyDown(third, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(first);
     expect(first.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('в uncontrolled-режиме без defaultValue показывает первую панель', () => {
+    const onChange = vi.fn();
+    render(<Tabs items={items} onChange={onChange} label="Разделы" />);
+
+    const [first] = screen.getAllByRole('tab');
+    expect(first?.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Первый раздел');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('не выбирает вкладку, если controlled value отсутствует в items', () => {
@@ -123,5 +140,27 @@ describe('Accordion', () => {
     screen.getAllByRole('button').forEach((trigger) => {
       expect(trigger.getAttribute('aria-expanded')).toBe('true');
     });
+  });
+
+  it('держит закрытую панель скрытой, а открытую — видимой', () => {
+    render(<Accordion items={accordionItems} defaultOpenId="a" />);
+
+    const openPanel = screen.getByText('Тело A').closest('[data-state]');
+    const closedPanel = screen.getByText('Тело B').closest('[data-state]');
+
+    expect(openPanel?.hasAttribute('hidden')).toBe(false);
+    expect(closedPanel?.hasAttribute('hidden')).toBe(true);
+  });
+});
+
+describe('Navigation: CSS', () => {
+  it('включает display сетки только у видимой панели', () => {
+    expect(navigationCss).toMatch(/\.accordionPanel:not\(\[hidden\]\)\s*\{[^}]*display:\s*grid/);
+  });
+
+  it('держит кольцо фокуса внутри прокручиваемых underline-табов', () => {
+    expect(navigationCss).toMatch(
+      /\.tabs\[data-variant='underline'\]\s+\.tab:focus-visible\s*\{[^}]*outline-offset:\s*-2px/
+    );
   });
 });

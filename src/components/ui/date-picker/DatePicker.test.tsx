@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DatePicker } from './DatePicker';
+import { formatDateFull } from '../../../lib/date';
 
 describe('DatePicker', () => {
   it('объявляет диалог и даёт доступное имя из label', () => {
@@ -24,5 +25,16 @@ describe('DatePicker', () => {
   it('без label оставляет именем текущее значение', () => {
     render(<DatePicker value={new Date(2024, 0, 5)} />);
     expect(screen.getByRole('button', { name: '5 января 2024' })).toBeTruthy();
+  });
+
+  it('возвращает фокус на триггер после выбора даты', () => {
+    render(<DatePicker label="Дата" />);
+    const trigger = screen.getByRole('button', { name: 'Дата' });
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('button', { name: formatDateFull(new Date()) }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });

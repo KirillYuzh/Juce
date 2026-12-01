@@ -93,6 +93,10 @@
   inset-inline-end: calc(var(--tb-field-pad-inline, var(--tb-space-4)) + var(--tb-space-10));
 }
 
+.control.hasSuffix .input {
+  padding-inline-end: calc(var(--tb-field-pad-inline, var(--tb-space-4)) + var(--tb-space-10));
+}
+
 .placeholderInput {
   transform-origin: left center;
 }
@@ -236,7 +240,7 @@
   min-height: var(--tb-select-height, 56px);
   padding: var(--tb-space-1);
   padding-inline-end: var(--tb-select-inline-end, var(--tb-space-3));
-  border-radius: var(--tb-radius-popover);
+  border-radius: var(--tb-radius, var(--tb-radius-popover));
   background: var(--tb-surface);
   box-shadow: inset 0 0 0 1px var(--tb-border-control);
   text-align: left;

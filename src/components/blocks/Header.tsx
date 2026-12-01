@@ -10,6 +10,7 @@ import { cx } from '../../lib/cx';
 import { linkProps } from '../../lib/link';
 import { useDomId } from '../../lib/use-id';
 import { useLabels } from '../../lib/labels';
+import { lockScroll } from '../../lib/scroll-lock';
 
 export interface HeaderProps {
   nav: NavItem[];
@@ -23,6 +24,13 @@ export interface HeaderProps {
 
 function isMousePointer(event: ReactPointerEvent): boolean {
   return event.pointerType === 'mouse';
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled])';
+
+function focusableItems(root: HTMLElement | null): HTMLElement[] {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
 }
 
 function focusFirstLink(panel: HTMLDivElement | null) {
@@ -220,7 +228,22 @@ export function Header({
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener('change', onChange);
+    return () => desktop.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    return lockScroll();
+  }, [menuOpen]);
+
   const label = loginLabel ?? 'Личный кабинет';
+  const logoLabel = brand ? `${brand} — ${labels.logoHome}` : labels.logoHome;
   const logoAnchor = linkProps(homeHref);
   const loginAnchor = linkProps(loginHref);
 
@@ -228,7 +251,7 @@ export function Header({
     <header className={cx(styles.header, scrolled && styles.scrolled, className)}>
       <div className={cx('tb-container', styles.inner)}>
         {logoAnchor ? (
-          <a className={styles.logo} {...logoAnchor} aria-label={brand}>
+          <a className={styles.logo} {...logoAnchor} aria-label={logoLabel}>
             <Logo label={brand} />
           </a>
         ) : (
@@ -286,7 +309,30 @@ export function Header({
       </div>
 
       {menuOpen && (
-        <div className={styles.mobileMenu} id={menuId} ref={menuRef}>
+        <div
+          className={styles.mobileMenu}
+          id={menuId}
+          ref={menuRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={labels.mobileNav}
+          onKeyDown={(event) => {
+            if (event.key !== 'Tab') return;
+            const items = focusableItems(menuRef.current);
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (!first || !last) return;
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+              return;
+            }
+            if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }}
+        >
           <div className="tb-container">
             <nav aria-label={labels.mobileNav}>
               {nav.map((item) => {
@@ -349,7 +395,13 @@ export function Header({
               })}
             </nav>
             <div className={styles.mobileMenuFooter}>
-              <Button variant="primary" size="m" href={loginHref} fullWidth>
+              <Button
+                variant="primary"
+                size="m"
+                href={loginHref}
+                fullWidth
+                onClick={() => setMenuOpen(false)}
+              >
                 {label}
               </Button>
             </div>

@@ -150,6 +150,32 @@ describe('Toast', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  it('рисует разные иконки для warning и error', () => {
+    function Tones() {
+      const { toast } = useToast();
+      return (
+        <button
+          onClick={() => {
+            toast({ title: 'Внимание', tone: 'warning' });
+            toast({ title: 'Ошибка', tone: 'error' });
+          }}
+        >
+          Показать
+        </button>
+      );
+    }
+
+    renderWithProvider(<Tones />);
+    fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+
+    const warningIcon = screen.getByText('Внимание').closest('[data-tone]')?.querySelector('svg');
+    const errorIcon = screen.getByText('Ошибка').closest('[data-tone]')?.querySelector('svg');
+
+    expect(warningIcon).toBeTruthy();
+    expect(errorIcon).toBeTruthy();
+    expect(warningIcon?.innerHTML).not.toBe(errorIcon?.innerHTML);
+  });
+
   it('ограничивает стопку через max', () => {
     function Stack() {
       const { toast } = useToast();

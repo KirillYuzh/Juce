@@ -43,6 +43,36 @@ describe('ColorPicker', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('помечает невалидный HEX ошибкой и не откатывает его молча', () => {
+    render(<ColorPicker value="#ff6574" onChange={vi.fn()} />);
+    const input = screen.getByRole('textbox', { name: 'HEX-код цвета' });
+
+    fireEvent.change(input, { target: { value: 'nope' } });
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toContain('HEX');
+
+    fireEvent.blur(input);
+
+    expect((input as HTMLInputElement).value).toBe('nope');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('снимает ошибку, когда HEX снова валидный', () => {
+    render(<ColorPicker defaultValue="#ff6574" onChange={vi.fn()} />);
+    const input = screen.getByRole('textbox', { name: 'HEX-код цвета' });
+
+    fireEvent.change(input, { target: { value: 'nope' } });
+    fireEvent.change(input, { target: { value: '#abc' } });
+
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    fireEvent.blur(input);
+
+    expect((input as HTMLInputElement).value).toBe('#aabbcc');
+  });
+
   it('двигает выбор стрелками', () => {
     const onChange = vi.fn();
     render(<ColorPicker value="#ff6574" onChange={onChange} colors={['#ff6574', '#006fee']} />);
@@ -121,5 +151,12 @@ describe('ColorPicker', () => {
     expect(normalizeHex('#ABC')).toBe('#aabbcc');
     expect(normalizeHex('ff6574')).toBe('#ff6574');
     expect(normalizeHex('nope')).toBeNull();
+  });
+
+  it('принимает короткий и длинный HEX с альфой', () => {
+    expect(normalizeHex('#abc')).toBe('#aabbcc');
+    expect(normalizeHex('#abcd')).toBe('#aabbccdd');
+    expect(normalizeHex('#aabbccdd')).toBe('#aabbccdd');
+    expect(normalizeHex('#GGGG')).toBeNull();
   });
 });

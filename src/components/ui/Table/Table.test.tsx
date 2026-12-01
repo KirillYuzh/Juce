@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
@@ -551,5 +553,50 @@ describe('Table', () => {
     expectTypeOf<TableColumn<User>>().toEqualTypeOf<
       TableValueColumn<User> | TableNodeColumn<User>
     >();
+  });
+
+  it('фильтрует без контролируемого filters', () => {
+    render(
+      <Table columns={makeColumns()} rows={rows} rowKey={rowKey} onFiltersChange={() => {}} />
+    );
+
+    fireEvent.change(screen.getByLabelText('Фильтр: Имя'), { target: { value: 'ал' } });
+
+    expect(screen.getByText('Алан')).toBeTruthy();
+    expect(screen.queryByText('Ада')).toBeNull();
+    expect(screen.queryByText('Грейс')).toBeNull();
+  });
+
+  it('переключает чекбокс без контролируемого selectedKeys', () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <Table
+        columns={makeColumns()}
+        rows={rows}
+        rowKey={rowKey}
+        rowLabel={(row) => row.name}
+        selectable
+        onSelectionChange={onSelectionChange}
+      />
+    );
+
+    const [, firstRow] = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    if (!firstRow) throw new Error('нет чекбокса строки');
+
+    fireEvent.click(firstRow);
+    expect(firstRow.checked).toBe(true);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(new Set([1]));
+
+    fireEvent.click(firstRow);
+    expect(firstRow.checked).toBe(false);
+  });
+
+  it('красит активную сортировку ссылочной ролью', () => {
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/ui/Table/Table.module.css'),
+      'utf8'
+    );
+
+    expect(css).toMatch(/\.sortIcon\[data-active\]\s*\{[^}]*color:\s*var\(--tb-text-link\)/);
   });
 });

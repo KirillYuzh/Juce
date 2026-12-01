@@ -61,7 +61,7 @@ export function Footer({
                               {title}
                             </a>
                           ) : (
-                            <span className={styles.link} key={key}>
+                            <span className={styles.text} key={key}>
                               {title}
                             </span>
                           );

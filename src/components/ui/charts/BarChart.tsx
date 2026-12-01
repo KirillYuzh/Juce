@@ -107,6 +107,7 @@ export function BarChart({
           start: Math.min(from, to),
           size: Math.max(Math.abs(to - from), 0.5),
           offset,
+          value: values[seriesIndex]?.[pointIndex] ?? 0,
         };
       })
     );
@@ -190,23 +191,26 @@ export function BarChart({
       )}
 
       {horizontal &&
-        data.map((row, index) => (
-          <text
-            key={`${String(row[xKey])}-${index}`}
-            x={geometry.padding.left - 12}
-            y={
-              geometry.padding.top +
-              geometry.band * index +
-              geometry.band * 0.16 +
-              geometry.barSize / 2
-            }
-            textAnchor="end"
-            dominantBaseline="middle"
-            className={styles.tick}
-          >
-            {String(row[xKey])}
-          </text>
-        ))}
+        data.map((row, index) => {
+          if (index % every !== 0 && index !== data.length - 1) return null;
+          return (
+            <text
+              key={`${String(row[xKey])}-${index}`}
+              x={geometry.padding.left - 12}
+              y={
+                geometry.padding.top +
+                geometry.band * index +
+                geometry.band * 0.16 +
+                geometry.barSize / 2
+              }
+              textAnchor="end"
+              dominantBaseline="middle"
+              className={styles.tick}
+            >
+              {String(row[xKey])}
+            </text>
+          );
+        })}
 
       {!horizontal && (
         <ChartXAxis
@@ -219,19 +223,22 @@ export function BarChart({
       )}
 
       {series.map((item, seriesIndex) =>
-        geometry.bars[seriesIndex]?.map((bar, pointIndex) => (
-          <rect
-            key={`${item.key}-${pointIndex}`}
-            className={horizontal ? styles.barHorizontal : styles.barVertical}
-            style={{ animationDelay: `${pointIndex * 24}ms`, fill: colors[seriesIndex] }}
-            x={horizontal ? bar.start : bar.offset}
-            y={horizontal ? bar.offset : bar.start}
-            width={horizontal ? bar.size : geometry.barSize}
-            height={horizontal ? geometry.barSize : bar.size}
-            rx={4}
-            pointerEvents="none"
-          />
-        ))
+        geometry.bars[seriesIndex]?.map((bar, pointIndex) => {
+          if (bar.value === 0) return null;
+          return (
+            <rect
+              key={`${item.key}-${pointIndex}`}
+              className={horizontal ? styles.barHorizontal : styles.barVertical}
+              style={{ animationDelay: `${pointIndex * 24}ms`, fill: colors[seriesIndex] }}
+              x={horizontal ? bar.start : bar.offset}
+              y={horizontal ? bar.offset : bar.start}
+              width={horizontal ? bar.size : geometry.barSize}
+              height={horizontal ? geometry.barSize : bar.size}
+              rx={4}
+              pointerEvents="none"
+            />
+          );
+        })
       )}
 
       {labels &&

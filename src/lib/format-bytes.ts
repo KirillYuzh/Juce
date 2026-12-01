@@ -7,7 +7,13 @@ function oneDecimal(value: number): string {
 
 /** Размер файла для подписей и ошибок: `512 Б`, `2 КБ`, `1.4 МБ`. */
 export function formatBytes(bytes: number): string {
-  if (bytes >= MIB) return `${oneDecimal(bytes / MIB)} МБ`;
-  if (bytes >= KIB) return `${Math.round(bytes / KIB)} КБ`;
-  return `${bytes} Б`;
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 Б';
+
+  const whole = Math.round(bytes);
+  if (whole < KIB) return `${whole} Б`;
+
+  const kilobytes = Math.round(bytes / KIB);
+  if (kilobytes < KIB) return `${kilobytes} КБ`;
+
+  return `${oneDecimal(bytes / MIB)} МБ`;
 }

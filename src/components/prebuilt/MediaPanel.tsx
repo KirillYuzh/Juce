@@ -31,7 +31,7 @@ export function MediaPanel({
     <Card tone="secondary" density="l" mediaWidth={mediaWidth} className={className} {...rest}>
       <CardBody>
         <CardTitle as="h3">{title}</CardTitle>
-        {text && <CardDescription>{text}</CardDescription>}
+        {text ? <CardDescription>{text}</CardDescription> : null}
         {links && links.length > 0 && (
           <div className={styles.actions}>
             {links.map((link, index) => (
@@ -46,7 +46,7 @@ export function MediaPanel({
           </div>
         )}
       </CardBody>
-      {media && <CardMedia position="side">{media}</CardMedia>}
+      {media ? <CardMedia position="side">{media}</CardMedia> : null}
     </Card>
   );
 }

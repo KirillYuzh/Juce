@@ -252,6 +252,7 @@ export function CarouselContent({
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(event);
     if (event.defaultPrevented) return;
+    if (event.target !== event.currentTarget) return;
     const previous = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
     const next = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
     if (event.key === previous) {

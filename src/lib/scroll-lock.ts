@@ -7,17 +7,18 @@ function scrollbarWidth(): number {
 }
 
 export function lockScroll(): () => void {
-  if (typeof document === 'undefined') return () => {};
+  if (typeof document === 'undefined' || !document.body) return () => {};
 
   if (!undo) {
     const { style } = document.body;
     const overflow = style.overflow;
     const paddingRight = style.paddingRight;
     const gutter = scrollbarWidth();
+    const padding = Number.parseFloat(getComputedStyle(document.body).paddingRight) || 0;
 
     style.overflow = 'hidden';
     if (gutter > 0) {
-      style.paddingRight = `${(Number.parseFloat(paddingRight) || 0) + gutter}px`;
+      style.paddingRight = `${padding + gutter}px`;
     }
 
     undo = () => {

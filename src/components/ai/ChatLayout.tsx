@@ -1,8 +1,9 @@
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react';
 import styles from './ChatLayout.module.css';
 import { IconButton } from '../ui/Button';
 import type { IconName } from '../ui/Icon';
 import { cx } from '../../lib/cx';
+import { useControllableState } from '../../lib/use-controllable-state';
 import { useLabels } from '../../lib/labels';
 
 export type ChatSidebarSide = 'left' | 'right';
@@ -42,16 +43,18 @@ export function ChatLayout({
   className,
   ...rest
 }: ChatLayoutProps) {
-  const [innerOpen, setInnerOpen] = useState(defaultSidebarOpen);
-  const open = sidebarOpen ?? innerOpen;
-
-  const setOpen = (next: boolean) => {
-    if (sidebarOpen === undefined) setInnerOpen(next);
-    onSidebarOpenChange?.(next);
-  };
+  const [open, setOpen] = useControllableState({
+    value: sidebarOpen,
+    defaultValue: defaultSidebarOpen,
+    onChange: onSidebarOpenChange,
+  });
+  const context = useMemo<ChatLayoutContextValue>(
+    () => ({ open, setOpen, side: sidebarSide }),
+    [open, setOpen, sidebarSide]
+  );
 
   return (
-    <ChatLayoutContext.Provider value={{ open, setOpen, side: sidebarSide }}>
+    <ChatLayoutContext.Provider value={context}>
       <div
         className={cx(styles.layout, className)}
         data-open={open}

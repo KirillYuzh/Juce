@@ -37,6 +37,9 @@ describe('safeHref', () => {
     '/docs',
     '/a',
     '/relative/path',
+    '/about',
+    '?q=1',
+    '#x',
     'example.com/x',
   ])('keeps relative %s as is', (input) => {
     expect(safeHref(input)).toBe(input);
@@ -58,6 +61,9 @@ describe('safeHref', () => {
     '//evil.example',
     '//evil.example/logo.png',
     '//host/path',
+    '\\\\evil.example',
+    '\\/evil.example',
+    '/\\evil.example',
     'localhost:3000',
     '',
     '   ',

@@ -10,6 +10,12 @@ export interface DismissOptions {
   escape?: boolean;
 }
 
+const layers: symbol[] = [];
+
+export function hasOpenDismissLayer(): boolean {
+  return layers.length > 0;
+}
+
 export function useDismiss({
   open,
   onDismiss,
@@ -23,14 +29,21 @@ export function useDismiss({
   useEffect(() => {
     if (!open) return;
 
+    const layer = Symbol('dismiss-layer');
+    layers.push(layer);
+    const isTop = () => layers[layers.length - 1] === layer;
+
     const handlePointerDown = (event: PointerEvent) => {
+      if (!isTop()) return;
       const root = ref.current;
       if (root && event.target instanceof Node && !root.contains(event.target)) {
         dismissRef.current('outside');
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dismissRef.current('escape');
+      if (event.key !== 'Escape' || !isTop()) return;
+      event.preventDefault();
+      dismissRef.current('escape');
     };
 
     if (outside) document.addEventListener('pointerdown', handlePointerDown);
@@ -39,6 +52,8 @@ export function useDismiss({
     return () => {
       if (outside) document.removeEventListener('pointerdown', handlePointerDown);
       if (escape) document.removeEventListener('keydown', handleKeyDown);
+      const index = layers.indexOf(layer);
+      if (index !== -1) layers.splice(index, 1);
     };
   }, [open, ref, outside, escape]);
 }

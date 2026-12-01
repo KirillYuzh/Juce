@@ -163,6 +163,16 @@ describe('ChipSelect', () => {
 
     expect(withoutLabel.hasAttribute('aria-labelledby')).toBe(false);
   });
+
+  it('связывает подпись с контролом по пользовательскому id', () => {
+    const { container } = render(
+      <ChipSelect id="stack" label="Стек" options={options} value={[]} onChange={() => {}} />
+    );
+    const label = container.querySelector('label');
+
+    expect(label?.htmlFor).toBe('stack');
+    expect(screen.getByRole('group', { name: 'Стек' }).id).toBe('stack');
+  });
 });
 
 describe('Select', () => {
@@ -453,5 +463,26 @@ describe('Select', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('уступает aria-label видимому label', () => {
+    render(<Select label="Язык" aria-label="Скрытая подпись" options={options} />);
+
+    expect(screen.getByRole('button', { name: 'Язык' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Скрытая подпись' })).toBeNull();
+  });
+
+  it('помечает обязательный Select через aria-required, нативно submit он не блокирует', () => {
+    render(
+      <form>
+        <Select name="lang" label="Язык" required options={options} />
+      </form>
+    );
+    const form = document.querySelector('form') as HTMLFormElement;
+    const hidden = document.querySelector<HTMLInputElement>('input[type="hidden"]');
+
+    expect(screen.getByRole('button', { name: 'Язык' }).getAttribute('aria-required')).toBe('true');
+    expect(hidden?.willValidate).toBe(false);
+    expect(form.checkValidity()).toBe(true);
   });
 });

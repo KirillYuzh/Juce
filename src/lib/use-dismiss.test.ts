@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RefObject } from 'react';
-import { useDismiss } from './use-dismiss';
+import { useDismiss, hasOpenDismissLayer } from './use-dismiss';
 
 const pointerDown = (target: EventTarget) =>
   target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -98,12 +98,49 @@ describe('useDismiss', () => {
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves the default action of Escape alone', () => {
+  it('consumes the default action of Escape', () => {
     setup();
     const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
 
     document.dispatchEvent(event);
 
-    expect(event.defaultPrevented).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('dismisses only the top layer on Escape', () => {
+    const lower = setup();
+    const upper = setup();
+
+    pressEscape(document);
+
+    expect(upper.onDismiss).toHaveBeenCalledTimes(1);
+    expect(upper.onDismiss).toHaveBeenCalledWith('escape');
+    expect(lower.onDismiss).not.toHaveBeenCalled();
+
+    upper.unmount();
+    pressEscape(document);
+
+    expect(upper.onDismiss).toHaveBeenCalledTimes(1);
+    expect(lower.onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('dismisses only the top layer on an outside pointer down', () => {
+    const lower = setup();
+    const upper = setup();
+
+    pointerDown(lower.container);
+
+    expect(upper.onDismiss).toHaveBeenCalledWith('outside');
+    expect(lower.onDismiss).not.toHaveBeenCalled();
+  });
+
+  it('reports whether a dismiss layer is open', () => {
+    expect(hasOpenDismissLayer()).toBe(false);
+
+    const { unmount } = setup();
+    expect(hasOpenDismissLayer()).toBe(true);
+
+    unmount();
+    expect(hasOpenDismissLayer()).toBe(false);
   });
 });

@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import styles from './Dialog.module.css';
 import { Button, IconButton } from '../Button';
 import { cx } from '../../../lib/cx';
@@ -6,12 +14,13 @@ import { useDomId } from '../../../lib/use-id';
 import { useLabels } from '../../../lib/labels';
 import { lockScroll } from '../../../lib/scroll-lock';
 import { registerModalLayer } from '../../../lib/modal-layer';
+import { hasOpenDismissLayer } from '../../../lib/use-dismiss';
 import { Heading, Text } from '../Typography';
 
 export type DialogSize = 's' | 'm' | 'l';
 export type DialogRole = 'dialog' | 'alertdialog';
 
-interface DialogContextValue {
+export interface DialogContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   titleId: string | null;
@@ -28,6 +37,10 @@ function useDialog(part: string): DialogContextValue {
   return value;
 }
 
+export function useDialogContext(): DialogContextValue {
+  return useDialog('useDialogContext');
+}
+
 export interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -38,14 +51,17 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   const [titleId, setTitleIdState] = useState<string | null>(null);
   const [descriptionId, setDescriptionIdState] = useState<string | null>(null);
 
-  const value: DialogContextValue = {
-    open,
-    setOpen: onOpenChange,
-    titleId,
-    descriptionId,
-    setTitleId: setTitleIdState,
-    setDescriptionId: setDescriptionIdState,
-  };
+  const value = useMemo<DialogContextValue>(
+    () => ({
+      open,
+      setOpen: onOpenChange,
+      titleId,
+      descriptionId,
+      setTitleId: setTitleIdState,
+      setDescriptionId: setDescriptionIdState,
+    }),
+    [open, onOpenChange, titleId, descriptionId]
+  );
 
   return <DialogContext.Provider value={value}>{children}</DialogContext.Provider>;
 }
@@ -53,17 +69,21 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
 export function DialogTrigger({
   children,
   className,
+  onClick,
   ...rest
 }: React.ComponentProps<typeof Button>) {
   const { open, setOpen } = useDialog('DialogTrigger');
 
   return (
     <Button
+      {...rest}
       aria-haspopup="dialog"
       aria-expanded={open}
-      onClick={() => setOpen(!open)}
       className={className}
-      {...rest}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) setOpen(!open);
+      }}
     >
       {children}
     </Button>
@@ -127,6 +147,7 @@ export function DialogContent({
 
     const cancel = (event: Event) => {
       event.preventDefault();
+      if (hasOpenDismissLayer()) return;
       if (closable) setOpen(false);
     };
 
@@ -162,7 +183,7 @@ export function DialogContent({
             onClick={() => setOpen(false)}
           />
         )}
-        <div className={styles.content}>{children}</div>
+        <div className={styles.content}>{open ? children : null}</div>
       </div>
     </dialog>
   );
@@ -241,20 +262,19 @@ export function DialogFooter({
 export function DialogClose({
   children,
   className,
+  onClick,
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const labels = useLabels();
   const { setOpen } = useDialog('DialogClose');
+  const close = (event: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event);
+    if (!event.defaultPrevented) setOpen(false);
+  };
 
   if (children) {
     return (
-      <Button
-        variant="secondary"
-        size="m"
-        className={className}
-        onClick={() => setOpen(false)}
-        {...rest}
-      >
+      <Button variant="secondary" size="m" className={className} onClick={close} {...rest}>
         {children}
       </Button>
     );
@@ -266,7 +286,7 @@ export function DialogClose({
       icon="close"
       label={labels.close}
       variant="ghost"
-      onClick={() => setOpen(false)}
+      onClick={close}
       {...rest}
     />
   );

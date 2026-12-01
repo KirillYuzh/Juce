@@ -80,8 +80,7 @@ export function Popover({
 
   const dismiss = useCallback(
     (reason: DismissReason) => {
-      restoreFocus.current =
-        reason === 'escape' || contentRef.current?.contains(document.activeElement) === true;
+      restoreFocus.current = reason === 'escape';
       rawSetOpen(false);
     },
     [rawSetOpen]
@@ -108,7 +107,7 @@ export function Popover({
   );
 }
 
-export interface PopoverTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface PopoverTriggerProps extends React.ComponentPropsWithRef<'button'> {
   children: ReactNode;
 }
 
@@ -116,6 +115,7 @@ export function PopoverTrigger({
   className,
   children,
   onClick,
+  ref: forwardedRef,
   'aria-haspopup': ariaHaspopup = 'dialog',
   ...rest
 }: PopoverTriggerProps) {
@@ -123,7 +123,12 @@ export function PopoverTrigger({
   return (
     <button
       {...rest}
-      ref={popover.triggerRef}
+      ref={(node) => {
+        popover.triggerRef.current = node;
+        if (typeof forwardedRef === 'function') forwardedRef(node);
+        else if (forwardedRef)
+          (forwardedRef as { current: HTMLButtonElement | null }).current = node;
+      }}
       type="button"
       className={cx(styles.trigger, className)}
       aria-haspopup={ariaHaspopup}

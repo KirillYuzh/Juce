@@ -108,7 +108,7 @@
 }
 
 .sortIcon[data-active] {
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .select {

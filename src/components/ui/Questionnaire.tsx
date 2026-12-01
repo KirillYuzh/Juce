@@ -40,6 +40,7 @@ interface QuestionnaireContextValue {
   index: number;
   answers: QuestionnaireAnswers;
   error: string | null;
+  errorId: string;
   isFirst: boolean;
   isLast: boolean;
   active: QuestionnaireItemConfig | undefined;
@@ -91,6 +92,7 @@ export function Questionnaire({
   ...rest
 }: QuestionnaireProps) {
   const labels = useLabels();
+  const errorId = useDomId();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuestionnaireAnswers>(defaultValues ?? {});
   const [error, setError] = useState<string | null>(null);
@@ -108,8 +110,10 @@ export function Questionnaire({
     setError(null);
     setAnswers((current) => {
       const next = { ...current };
-      delete next[otherKey(item.name)];
-      if (!item.multiple) return { ...next, [item.name]: value };
+      if (!item.multiple) {
+        delete next[otherKey(item.name)];
+        return { ...next, [item.name]: value };
+      }
       const list = Array.isArray(current[item.name]) ? (current[item.name] as string[]) : [];
       const exists = list.includes(value);
       return {
@@ -169,6 +173,7 @@ export function Questionnaire({
         index,
         answers,
         error,
+        errorId,
         isFirst,
         isLast,
         active,
@@ -202,7 +207,8 @@ export function QuestionnaireProgress({
 }: React.HTMLAttributes<HTMLDivElement>) {
   const labels = useLabels();
   const { index, items } = useQuestionnaire('QuestionnaireProgress');
-  const total = items.length || 1;
+  if (!items.length) return null;
+  const total = items.length;
   return (
     <div className={cx(styles.progress, className)} {...rest}>
       <span className={styles.progressText}>
@@ -231,7 +237,7 @@ export interface QuestionnaireItemProps extends React.HTMLAttributes<HTMLFieldSe
 }
 
 export function QuestionnaireItem({ name, children, className, ...rest }: QuestionnaireItemProps) {
-  const { items, index } = useQuestionnaire('QuestionnaireItem');
+  const { items, index, error, errorId } = useQuestionnaire('QuestionnaireItem');
   const item = items.find((entry) => entry.name === name);
   const position = items.findIndex((entry) => entry.name === name);
   const isActive = position === index;
@@ -256,6 +262,9 @@ export function QuestionnaireItem({ name, children, className, ...rest }: Questi
         hidden={!isActive}
         inert={!isActive || undefined}
         {...rest}
+        aria-required={item?.required || undefined}
+        aria-invalid={isActive && error ? true : undefined}
+        aria-describedby={isActive && error ? errorId : undefined}
       >
         {children}
       </fieldset>
@@ -393,10 +402,10 @@ export function QuestionnaireError({
   className,
   ...rest
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  const { error } = useQuestionnaire('QuestionnaireError');
+  const { error, errorId } = useQuestionnaire('QuestionnaireError');
   if (!error) return null;
   return (
-    <p className={cx(styles.error, className)} role="alert" {...rest}>
+    <p id={errorId} className={cx(styles.error, className)} role="alert" {...rest}>
       <Icon name="alertCircle" size={16} />
       {error}
     </p>

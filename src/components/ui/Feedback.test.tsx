@@ -20,10 +20,12 @@ describe('Tooltip', () => {
       button.focus();
     });
     expect(tooltip().getAttribute('aria-hidden')).toBeNull();
+    expect(tooltip().parentElement?.hasAttribute('data-open')).toBe(true);
 
     fireEvent.keyDown(button, { key: 'Escape' });
 
     expect(tooltip().getAttribute('aria-hidden')).toBe('true');
+    expect(tooltip().parentElement?.hasAttribute('data-open')).toBe(false);
     expect(document.activeElement).toBe(button);
   });
 
@@ -44,5 +46,25 @@ describe('Tooltip', () => {
       relatedTarget: document.body,
     });
     expect(tip?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('дополняет существующий aria-describedby, не теряя его', () => {
+    render(
+      <Tooltip text="Подсказка">
+        <button aria-describedby="hint">Кнопка</button>
+      </Tooltip>
+    );
+
+    const describedBy = screen
+      .getByRole('button', { name: 'Кнопка' })
+      .getAttribute('aria-describedby');
+    expect(describedBy).toBe(`hint ${tooltip().id}`);
+  });
+
+  it('не клонирует не-элемент', () => {
+    const { container } = render(<Tooltip text="Подсказка">Просто текст</Tooltip>);
+
+    expect(container.textContent).toContain('Просто текст');
+    expect(tooltip().textContent).toBe('Подсказка');
   });
 });

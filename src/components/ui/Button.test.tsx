@@ -78,4 +78,13 @@ describe('Button', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('показывает спиннер и aria-busy в состоянии loading', () => {
+    render(<Button loading>Отправить</Button>);
+    const button = screen.getByRole('button', { name: 'Отправить' });
+
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.hasAttribute('disabled')).toBe(true);
+    expect(button.querySelector('[role="status"]')).toBeTruthy();
+  });
 });

@@ -63,7 +63,7 @@ export function HoverCard({
     setOpen(true);
   };
 
-  const closeAndFocusTrigger = () => {
+  const closeAndFocusTrigger = useCallback(() => {
     clearTimers();
     setOpen(false);
     const target = triggerRef.current?.querySelector<HTMLElement>(FOCUSABLE);
@@ -71,7 +71,20 @@ export function HoverCard({
     suppressFocusOpen.current = true;
     target.focus();
     suppressFocusOpen.current = false;
-  };
+  }, [clearTimers]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      closeAndFocusTrigger();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, closeAndFocusTrigger]);
 
   return (
     <HoverCardContext.Provider
@@ -93,11 +106,6 @@ export function HoverCard({
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             scheduleClose();
           }
-        }}
-        onKeyDown={(event) => {
-          if (!open || event.key !== 'Escape') return;
-          event.preventDefault();
-          closeAndFocusTrigger();
         }}
       >
         {children}

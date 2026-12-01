@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
 
@@ -80,5 +80,19 @@ describe('PopoverContent как немодальный диалог', () => {
     fireEvent.pointerDown(document.body);
 
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('не отбирает фокус у поля, по которому кликнули снаружи', () => {
+    const { trigger } = renderPopover();
+    const outside = document.createElement('input');
+    document.body.append(outside);
+    const focusSpy = vi.spyOn(trigger, 'focus');
+
+    fireEvent.pointerDown(outside);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(focusSpy).not.toHaveBeenCalled();
+
+    outside.remove();
   });
 });

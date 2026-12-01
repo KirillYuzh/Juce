@@ -8,6 +8,7 @@ type InputProps = Omit<
 
 export interface FileFieldProps extends Omit<ComponentProps<'label'>, 'htmlFor' | 'children'> {
   accept?: string;
+  name?: string;
   multiple?: boolean;
   disabled?: boolean;
   inputClassName?: string;
@@ -22,6 +23,7 @@ export interface FileFieldProps extends Omit<ComponentProps<'label'>, 'htmlFor' 
  */
 export function FileField({
   accept,
+  name,
   multiple = false,
   disabled = false,
   inputClassName,
@@ -38,6 +40,7 @@ export function FileField({
         id={id}
         type="file"
         accept={accept}
+        name={name}
         multiple={multiple}
         disabled={disabled}
         className={inputClassName}

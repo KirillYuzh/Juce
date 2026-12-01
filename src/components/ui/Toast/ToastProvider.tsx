@@ -56,7 +56,7 @@ const TOAST_ICONS: Record<ToastTone, IconName> = {
   neutral: 'info',
   success: 'checkCircle',
   error: 'alertCircle',
-  warning: 'alertCircle',
+  warning: 'info',
 };
 
 const DEFAULT_DURATION = 5000;

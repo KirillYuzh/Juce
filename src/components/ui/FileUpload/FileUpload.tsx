@@ -13,6 +13,7 @@ import type { InputSize } from '../Fields';
 
 export interface FileUploadProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'size'> {
   accept?: string;
+  name?: string;
   multiple?: boolean;
   disabled?: boolean;
   size?: InputSize;
@@ -40,7 +41,11 @@ function formatToken(raw: string) {
   const known = MIME_FORMATS[token];
   if (known) return known;
   const slash = token.indexOf('/');
-  return (slash === -1 ? token : token.slice(slash + 1)).toUpperCase();
+  if (slash === -1) return token.toUpperCase();
+  const type = token.slice(0, slash);
+  const subtype = token.slice(slash + 1);
+  if (subtype === '*') return type.charAt(0).toUpperCase() + type.slice(1);
+  return subtype.toUpperCase();
 }
 
 function formatAccept(accept: string | undefined, fallback: string) {
@@ -51,6 +56,7 @@ function formatAccept(accept: string | undefined, fallback: string) {
 
 export function FileUpload({
   accept,
+  name,
   multiple = false,
   disabled = false,
   size = 'm',
@@ -109,6 +115,7 @@ export function FileUpload({
     <div className={cx(styles.root, className)} {...rest}>
       <FileField
         accept={accept}
+        name={name}
         multiple={multiple}
         disabled={disabled}
         inputClassName={styles.input}
@@ -158,7 +165,10 @@ export function FileUpload({
       {value && value.length > 0 ? (
         <ul className={styles.fileList}>
           {value.map((file, index) => (
-            <li key={`${file.name}-${index}`} className={styles.fileItem}>
+            <li
+              key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+              className={styles.fileItem}
+            >
               <span className={styles.fileName}>{file.name}</span>
               {onRemove ? (
                 <IconButton

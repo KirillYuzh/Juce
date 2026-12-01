@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { Carousel, CarouselContent, CarouselItem } from './Carousel';
+import { describe, expect, it, vi } from 'vitest';
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from './Carousel';
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
@@ -71,6 +71,38 @@ describe('Carousel: роли на русском', () => {
 
     expect(descriptions('region')).toEqual(['галерея']);
     expect(descriptions('group')).toEqual(['фотография', 'фотография']);
+  });
+});
+
+describe('Carousel: клавиатура внутри слайда', () => {
+  it('не листает по стрелкам, когда целевой элемент — вложенное поле', () => {
+    const captured: { api?: CarouselApi } = {};
+    const { container } = render(
+      <Carousel
+        setApi={(next) => {
+          captured.api = next;
+        }}
+      >
+        <CarouselContent>
+          <CarouselItem>
+            <input aria-label="Поле" />
+          </CarouselItem>
+          <CarouselItem>Второй</CarouselItem>
+        </CarouselContent>
+      </Carousel>
+    );
+
+    const api = captured.api;
+    if (!api) throw new Error('Carousel не передал api');
+    const scrollNext = vi.spyOn(api, 'scrollNext').mockImplementation(() => {});
+    const viewport = container.querySelector('[tabindex="0"]');
+    if (!viewport) throw new Error('нет viewport');
+
+    fireEvent.keyDown(screen.getByLabelText('Поле'), { key: 'ArrowRight' });
+    expect(scrollNext).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(viewport, { key: 'ArrowRight' });
+    expect(scrollNext).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type MouseEventHandler } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import {
@@ -10,9 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  useDialogContext,
+  type DialogContextValue,
   type DialogRole,
   type DialogSize,
 } from './Dialog';
+import { useDismiss } from '../../../lib/use-dismiss';
 
 function Harness({
   role,
@@ -63,6 +66,71 @@ function UnmountHarness() {
   );
 }
 
+function ClickHarness({
+  onTriggerClick,
+  onCloseClick,
+}: {
+  onTriggerClick?: MouseEventHandler<HTMLButtonElement>;
+  onCloseClick?: MouseEventHandler<HTMLButtonElement>;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger onClick={onTriggerClick}>Открыть</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Заголовок</DialogTitle>
+        <DialogClose onClick={onCloseClick}>Готово</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FormHarness() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <form onSubmit={(event) => event.preventDefault()}>
+      <input aria-label="Снаружи" />
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger>Открыть</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Форма</DialogTitle>
+          <input required aria-label="Внутри" />
+        </DialogContent>
+      </Dialog>
+    </form>
+  );
+}
+
+function DismissLayer({ open, onDismiss }: { open: boolean; onDismiss: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss({ open, onDismiss, ref });
+  return <div ref={ref}>Вложенный слой</div>;
+}
+
+function NestedLayerHarness() {
+  const [open, setOpen] = useState(false);
+  const [layerOpen, setLayerOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger>Открыть</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Заголовок</DialogTitle>
+        <button type="button" onClick={() => setLayerOpen(true)}>
+          Открыть слой
+        </button>
+        <button type="button" onClick={() => setLayerOpen(false)}>
+          Закрыть слой
+        </button>
+        <DismissLayer open={layerOpen} onDismiss={() => setLayerOpen(false)} />
+        <DialogClose>Готово</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 describe('Dialog', () => {
   it('opens from the trigger and names itself from the title and description', () => {
     render(<Harness />);
@@ -106,6 +174,69 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
 
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('вызывает свой onClick и не отменяет им открытие и закрытие', () => {
+    const onTriggerClick = vi.fn();
+    const onCloseClick = vi.fn();
+    render(<ClickHarness onTriggerClick={onTriggerClick} onCloseClick={onCloseClick} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть' }));
+    expect(onTriggerClick).toHaveBeenCalledTimes(1);
+    expect(dialog().open).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
+    expect(onCloseClick).toHaveBeenCalledTimes(1);
+    expect(dialog().open).toBe(false);
+  });
+
+  it('уважает defaultPrevented из onClick потребителя', () => {
+    render(<ClickHarness onTriggerClick={(event) => event.preventDefault()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть' }));
+
+    expect(dialog().open).toBe(false);
+  });
+
+  it('не держит required-поля закрытого диалога во внешней форме', () => {
+    render(<FormHarness />);
+    const form = document.querySelector('form');
+    if (!form) throw new Error('Форма не отрендерена');
+
+    expect(form.querySelector('input[required]')).toBeNull();
+
+    const submit = vi.fn((event: Event) => event.preventDefault());
+    form.addEventListener('submit', submit);
+    form.requestSubmit();
+    expect(submit).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть' }));
+    expect(form.querySelector('input[required]')).toBeTruthy();
+  });
+
+  it('держит значение контекста стабильным, когда пропсы Dialog не меняются', () => {
+    const seen: DialogContextValue[] = [];
+    const onOpenChange = () => undefined;
+
+    function Probe() {
+      seen.push(useDialogContext());
+      return null;
+    }
+
+    const probe = <Probe />;
+
+    function Root({ tick }: { tick: number }) {
+      return (
+        <Dialog open={tick >= 0} onOpenChange={onOpenChange}>
+          {probe}
+        </Dialog>
+      );
+    }
+
+    const { rerender } = render(<Root tick={0} />);
+    rerender(<Root tick={1} />);
+
+    expect(seen).toHaveLength(1);
   });
 
   it('возвращает фокус, когда открытый DialogContent размонтирован', () => {
@@ -156,6 +287,19 @@ describe('Dialog', () => {
 
     fireEvent(dialog(), new Event('cancel'));
 
+    expect(dialog().open).toBe(false);
+  });
+
+  it('не закрывает диалог по cancel, пока открыт вложенный dismiss-слой', () => {
+    render(<NestedLayerHarness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть слой' }));
+
+    fireEvent(dialog(), new Event('cancel'));
+    expect(dialog().open).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть слой' }));
+    fireEvent(dialog(), new Event('cancel'));
     expect(dialog().open).toBe(false);
   });
 

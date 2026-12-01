@@ -20,14 +20,14 @@ export const COLOR_PRESETS = [
   '#1a1a1a',
 ] as const;
 
-const HEX_PATTERN = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const HEX_PATTERN = /^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 export function normalizeHex(input: string): string | null {
   const value = input.trim();
   if (!HEX_PATTERN.test(value)) return null;
   const digits = value.replace(/^#/, '').toLowerCase();
   const full =
-    digits.length === 3
+    digits.length <= 4
       ? digits
           .split('')
           .map((digit) => digit + digit)
@@ -75,6 +75,7 @@ export function ColorPicker({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const selectedHex = normalizeHex(selected);
+  const invalidHex = draft.trim().length > 0 && normalizeHex(draft) === null;
   const swatches =
     selectedHex && !palette.includes(selectedHex) ? [selectedHex, ...palette] : palette;
   const currentIndex = selectedHex ? swatches.indexOf(selectedHex) : -1;
@@ -147,8 +148,11 @@ export function ColorPicker({
         disabled={disabled}
         aria-label={resolvedLabel === labels.color ? labels.colorHex : `${resolvedLabel}: HEX`}
         value={draft}
+        error={invalidHex ? labels.colorInvalid : undefined}
         onChange={(event) => onHexChange(event.target.value)}
-        onBlur={() => setDraft(selected)}
+        onBlur={() => {
+          if (!invalidHex) setDraft(selected);
+        }}
       />
       {hint ? (
         <Text as="span" size="s" tone="secondary">

@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import styles from './Chat.module.css';
 import { MessageScroller } from './MessageScroller';
 import { Bubble, BubbleContent, Message, MessageContent, MessageReactions } from './Message';
@@ -97,6 +97,15 @@ export function Chat({
     conversationKey !== undefined ? String(conversationKey) : (messages[0]?.id ?? emptyKey);
   const anyStreaming = messages.some((message) => message.streaming);
   const composerStatus = status ?? (anyStreaming ? 'streaming' : 'ready');
+  const suggestionLock = useRef(false);
+  useEffect(() => {
+    suggestionLock.current = false;
+  }, [composerStatus]);
+  const sendSuggestion = (text: string) => {
+    if (composerStatus !== 'ready' || suggestionLock.current) return;
+    suggestionLock.current = true;
+    onSend({ text, files: [] });
+  };
   const retry = useCallback((id: string) => onRetry?.(id), [onRetry]);
   const lastIndex = messages.length - 1;
   const assistantLabel = authorName ?? labels.assistantMessage;
@@ -186,7 +195,7 @@ export function Chat({
               typeof suggestion === 'string' ? (
                 <Suggestion
                   key={`${index}-${suggestion}`}
-                  onClick={() => onSend({ text: suggestion, files: [] })}
+                  onClick={() => sendSuggestion(suggestion)}
                   disabled={composerStatus !== 'ready'}
                 >
                   {suggestion}

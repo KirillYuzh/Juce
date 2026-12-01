@@ -30,6 +30,7 @@ import { repoPageData, type RepoFile, type RepoIssue } from './repo/repo.data';
 import { bankPageData } from './bank/bank.data';
 import { studioPageData } from './studio/studio.data';
 import { profilePageData } from './profile/profile.data';
+import { useLabels } from '../../../lib/labels';
 
 const meta: Meta = {
   title: 'Primitives/Page',
@@ -45,8 +46,7 @@ const money = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 0,
 });
 
-const formatCompact = (value: number) =>
-  value >= 1000 ? `${(value / 1000).toFixed(1).replace('.0', '')}k` : String(value);
+import { formatCompact } from '../../../lib/format-compact';
 
 const fileColumns: TableColumn<RepoFile>[] = [
   {
@@ -148,6 +148,11 @@ const blackTransactions = bankPageData.transactions
 const cashbackPercent = Math.round(
   (bankPageData.cashback.earned / bankPageData.cashback.limit) * 100
 );
+
+function ProductStatusBadge() {
+  const labels = useLabels();
+  return <Badge tone="accent">{labels.productStatus(studioPageData.product.status)}</Badge>;
+}
 
 export const Default: Story = {
   render: () => (
@@ -508,7 +513,7 @@ export const Bank: Story = {
                     </Text>
                     <Heading level={2}>{money.format(blackAccount?.balance ?? 0)}</Heading>
                   </Stack>
-                  <Badge tone="success">Кэшбэк {blackAccount?.cashbackPercent ?? 0}%</Badge>
+                  <Badge tone="success">Кэшбэк {bankPageData.cashback.percent}%</Badge>
                 </Stack>
                 <div className={styles.quickActions}>
                   <Button variant="white" iconLeft="plus">
@@ -612,7 +617,10 @@ export const Bank: Story = {
                         Лимит {money.format(bankPageData.cashback.limit)}
                       </Text>
                     </Stack>
-                    <Progress value={cashbackPercent} label={`Кэшбэк ${cashbackPercent}%`} />
+                    <Progress
+                      value={cashbackPercent}
+                      label={`Использовано ${cashbackPercent}% лимита`}
+                    />
                   </Stack>
                 </CardBody>
               </Card>
@@ -777,7 +785,7 @@ export const Studio: Story = {
           <Stack gap="6">
             <Stack gap="2">
               <div className={styles.fit}>
-                <Badge tone="accent">Beta</Badge>
+                <ProductStatusBadge />
               </div>
               <Heading level={1}>{studioPageData.product.name}</Heading>
               <Text size="l" tone="secondary">
@@ -797,7 +805,7 @@ export const Studio: Story = {
                 </CodeBlock>
               </div>
               <Button iconLeft="arrowRight">Открыть консоль</Button>
-              <Button variant="secondary" iconLeft="doc">
+              <Button variant="secondary" iconLeft="doc" href={studioPageData.product.docsHref}>
                 Документация
               </Button>
             </div>
@@ -861,7 +869,13 @@ export const Studio: Story = {
             <div className={styles.docsGrid}>
               {studioPageData.docs.map((doc) => (
                 <DetailCard key={doc.id} title={doc.title} description={doc.summary}>
-                  <Button size="s" variant="ghost" iconRight="arrowRight" className={styles.fit}>
+                  <Button
+                    size="s"
+                    variant="ghost"
+                    iconRight="arrowRight"
+                    href={doc.href}
+                    className={styles.fit}
+                  >
                     Открыть
                   </Button>
                 </DetailCard>

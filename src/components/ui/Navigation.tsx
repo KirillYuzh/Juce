@@ -40,7 +40,7 @@ export function Tabs({
   const baseId = useDomId();
   const [active, setActive] = useControllableState<string | undefined>({
     value,
-    defaultValue,
+    defaultValue: defaultValue ?? items[0]?.id,
     onChange: (next) => {
       if (next !== undefined) onChange?.(next);
     },

@@ -104,12 +104,17 @@ export function SidebarProvider({
       if (event.key.toLowerCase() !== SIDEBAR_KEYBOARD_SHORTCUT) return;
       if (!event.metaKey && !event.ctrlKey) return;
       if (event.altKey || event.shiftKey) return;
-      const target = event.target;
+      const active = document.activeElement;
       const root = rootRef.current;
-      if (!(target instanceof Node) || !root?.contains(target)) return;
+      const focusOutsideRoot =
+        active instanceof Element &&
+        active !== document.body &&
+        active !== document.documentElement &&
+        !root?.contains(active);
+      if (focusOutsideRoot) return;
       if (
-        target instanceof Element &&
-        target.closest('input, textarea, select, [contenteditable="true"]')
+        active instanceof Element &&
+        active.closest('input, textarea, select, [contenteditable="true"]')
       ) {
         return;
       }
@@ -171,9 +176,22 @@ export function Sidebar({
   className,
   ...rest
 }: SidebarProps) {
-  const { state, openMobile, setOpenMobile, isMobile, sidebarId } = useSidebar();
+  const { state, openMobile, setOpenMobile, isMobile, sidebarId, triggerRef } = useSidebar();
+  const labels = useLabels();
   const titleId = useDomId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const wasExpanded = useRef(false);
+
+  useEffect(() => {
+    if (isMobile) return;
+    if (state === 'expanded') {
+      wasExpanded.current = true;
+      return;
+    }
+    if (!wasExpanded.current) return;
+    wasExpanded.current = false;
+    if (collapsible === 'offcanvas') triggerRef.current?.focus();
+  }, [isMobile, state, collapsible, triggerRef]);
 
   useEffect(() => {
     if (!isMobile || !openMobile) return;
@@ -205,7 +223,7 @@ export function Sidebar({
   const content = (
     <>
       <span id={titleId} className={styles.srOnly}>
-        Боковая панель
+        {labels.sidebar}
       </span>
       {children}
     </>

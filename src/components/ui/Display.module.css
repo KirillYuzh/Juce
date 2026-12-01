@@ -95,7 +95,7 @@
 @media (hover: hover) {
   .chipDark:hover {
     background: var(--tb-secondary);
-    color: var(--tb-primary);
+    color: var(--tb-text-link);
   }
 }
 
@@ -115,14 +115,14 @@
 
 .chipOutline.chipActive {
   background: color-mix(in oklab, var(--tb-primary) 12%, var(--tb-surface));
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
   box-shadow: inset 0 0 0 1px var(--tb-primary);
 }
 
 @media (hover: hover) {
   .chipOutline.chipActive:hover {
     background: color-mix(in oklab, var(--tb-primary) 18%, var(--tb-surface));
-    color: var(--tb-primary);
+    color: var(--tb-text-link);
     box-shadow: inset 0 0 0 1px var(--tb-primary);
   }
 }
@@ -227,7 +227,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .logoWord {

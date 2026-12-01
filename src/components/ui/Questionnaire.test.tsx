@@ -5,6 +5,7 @@ import {
   QuestionnaireActions,
   QuestionnaireChoice,
   QuestionnaireChoices,
+  QuestionnaireError,
   QuestionnaireInput,
   QuestionnaireItem,
   QuestionnaireNext,
@@ -119,6 +120,64 @@ describe('Questionnaire', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
 
     expect(onSubmit).toHaveBeenCalledWith({ stack: 'Svelte' });
+  });
+
+  it('сохраняет свой вариант при клике по чипу множественного вопроса', () => {
+    const onSubmit = vi.fn();
+    render(<SingleForm multiple onSubmit={onSubmit} />);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'React' }));
+    fireEvent.change(screen.getByLabelText('Свой вариант'), { target: { value: 'Svelte' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Vue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ stack: ['react', 'vue', 'Svelte'] });
+  });
+
+  it('связывает ошибку обязательного вопроса с группой', () => {
+    const required: QuestionnaireItemConfig[] = [
+      {
+        name: 'topic',
+        prompt: 'Тема',
+        required: true,
+        choices: [{ value: 'java', label: 'Java' }],
+      },
+    ];
+
+    render(
+      <Questionnaire items={required} onSubmit={vi.fn()}>
+        <QuestionnaireItem name="topic">
+          <QuestionnaireTitle>Тема</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value="java">Java</QuestionnaireChoice>
+          </QuestionnaireChoices>
+          <QuestionnaireError />
+          <QuestionnaireActions>
+            <QuestionnaireSubmit />
+          </QuestionnaireActions>
+        </QuestionnaireItem>
+      </Questionnaire>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
+
+    const group = screen.getByRole('group', { name: 'Тема' });
+    const alert = screen.getByRole('alert');
+
+    expect(group.getAttribute('aria-required')).toBe('true');
+    expect(group.getAttribute('aria-invalid')).toBe('true');
+    expect(group.getAttribute('aria-describedby')).toBe(alert.id);
+  });
+
+  it('не показывает шаг прогресса для пустого списка вопросов', () => {
+    render(
+      <Questionnaire items={[]} onSubmit={vi.fn()}>
+        <QuestionnaireProgress />
+      </Questionnaire>
+    );
+
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText(/Вопрос/)).toBeNull();
   });
 
   it('берёт name из своего вопроса, а не из активного', () => {

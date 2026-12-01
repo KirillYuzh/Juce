@@ -11,6 +11,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from './Sidebar';
+import { LabelsProvider } from '../../lib/labels';
 
 const cssSource = readFileSync(
   resolve(process.cwd(), 'src/components/ui/Sidebar.module.css'),
@@ -199,6 +200,73 @@ describe('Sidebar', () => {
 
     expect(aside?.hasAttribute('inert')).toBe(true);
     expect(aside?.hasAttribute('aria-hidden')).toBe(false);
+  });
+
+  it('возвращает фокус на триггер при закрытии на десктопе', () => {
+    render(<Demo />);
+    const trigger = screen.getByRole('button', { name: 'Переключить панель' });
+    const rail = screen.getByRole('button', { name: 'Свернуть панель' });
+
+    rail.focus();
+    fireEvent.click(trigger);
+
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('переключает панель по Ctrl+B, когда фокус на body', () => {
+    render(<Demo />);
+    const trigger = screen.getByRole('button', { name: 'Переключить панель' });
+
+    fireEvent.keyDown(document.body, { key: 'b', ctrlKey: true });
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('не перехватывает Ctrl+B из поля ввода', () => {
+    render(
+      <SidebarProvider>
+        <Sidebar>
+          <input aria-label="Поиск" />
+        </Sidebar>
+        <SidebarTrigger />
+      </SidebarProvider>
+    );
+    const trigger = screen.getByRole('button', { name: 'Переключить панель' });
+    const input = screen.getByRole('textbox', { name: 'Поиск' });
+
+    input.focus();
+    fireEvent.keyDown(input, { key: 'b', ctrlKey: true });
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('берёт доступное имя панели из labels', () => {
+    render(
+      <LabelsProvider labels={{ sidebar: 'Navigation' }}>
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton>Профиль</SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </Sidebar>
+        </SidebarProvider>
+      </LabelsProvider>
+    );
+
+    expect(screen.getByRole('complementary', { name: 'Navigation' })).toBeTruthy();
+  });
+
+  it('красит активную подпись ссылочным токеном вместо акцентного', () => {
+    for (const selector of [
+      '.menuButton[data-active]',
+      '.menuButton[data-active] .menuLabel',
+      '.menuSubButton[data-active]',
+      '.menuSubButton[data-active] .menuLabel',
+    ]) {
+      expect(ruleBody(selector)).toContain('color: var(--tb-text-link)');
+    }
   });
 });
 

@@ -329,4 +329,58 @@ describe('ChatList', () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
+
+  it('removes characters that are invalid in Windows file names', () => {
+    vi.useFakeTimers();
+    const downloads: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloads.push(this.download);
+    });
+    const createObjectURL = vi.fn(() => 'blob:chat');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL }));
+
+    render(<ChatList chats={[{ id: 'w', title: 'Отчёт: что? <да>' }]} />);
+    fireEvent.click(screen.getByLabelText(/Действия с чатом/));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Скачать/ }));
+
+    expect(downloads).toEqual(['Отчёт что да.txt']);
+
+    click.mockRestore();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('does not refilter when the query and chats stay the same', () => {
+    let filterCalls = 0;
+    const counting = new Proxy(chats, {
+      get(target, prop, receiver) {
+        if (prop === 'filter') filterCalls += 1;
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+
+    function Harness() {
+      const [, setTick] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => setTick((tick) => tick + 1)}>
+            Обновить
+          </button>
+          <ChatList chats={counting} />
+        </>
+      );
+    }
+
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'диалог' },
+    });
+    expect(filterCalls).toBe(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Обновить' }));
+    expect(filterCalls).toBe(1);
+  });
 });

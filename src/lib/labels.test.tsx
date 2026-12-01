@@ -22,6 +22,9 @@ describe('labels', () => {
     expect(screen.getByText('Закрыть')).toBeTruthy();
     expect(screen.getByText('Страница 2')).toBeTruthy();
     expect(defaultLabels.loading).toBe('Загрузка');
+    expect(defaultLabels.progress).toBe('Прогресс');
+    expect(defaultLabels.colorInvalid).toContain('HEX');
+    expect(defaultLabels.sidebar).toBe('Боковая панель');
   });
 
   it('changes only the provided key and keeps the rest', () => {
@@ -69,5 +72,12 @@ describe('labels', () => {
     expect(screen.getByRole('button', { name: 'Page 2' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Forward' })).toBeTruthy();
+  });
+
+  it('names the logo home link and product statuses', () => {
+    expect(defaultLabels.logoHome).toBe('На главную');
+    expect(defaultLabels.productStatus('ga')).toBe('Стабильно');
+    expect(defaultLabels.productStatus('beta')).toBe('Beta');
+    expect(defaultLabels.productStatus('preview')).toBe('Ранний доступ');
   });
 });

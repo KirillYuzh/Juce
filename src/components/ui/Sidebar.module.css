@@ -220,11 +220,11 @@
 
 .menuButton[data-active] {
   background: var(--tb-secondary);
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .menuButton[data-active] .menuLabel {
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .menuButton:focus-visible {
@@ -325,11 +325,11 @@
 }
 
 .menuSubButton[data-active] {
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .menuSubButton[data-active] .menuLabel {
-  color: var(--tb-primary);
+  color: var(--tb-text-link);
 }
 
 .skeleton {

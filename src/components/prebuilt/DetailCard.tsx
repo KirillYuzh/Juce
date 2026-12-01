@@ -48,19 +48,19 @@ export function DetailCard({
 
   return (
     <Card {...cardLink} tone="secondary" className={className} {...rest}>
-      {media && <CardMedia position={mediaPosition}>{media}</CardMedia>}
+      {media ? <CardMedia position={mediaPosition}>{media}</CardMedia> : null}
       <CardBody>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          {tags && <CardAction className={styles.tags}>{tags}</CardAction>}
+          {tags ? <CardAction className={styles.tags}>{tags}</CardAction> : null}
         </CardHeader>
-        {description && <CardDescription>{description}</CardDescription>}
+        {description ? <CardDescription>{description}</CardDescription> : null}
         {children}
         {meta && meta.length > 0 && (
           <div className={styles.meta}>
             {meta.map((item, index) => (
               <span className={styles.metaItem} key={`${item.id ?? 'meta'}-${index}`}>
-                {item.label && <span className={styles.metaLabel}>{item.label}</span>}
+                {item.label != null && <span className={styles.metaLabel}>{item.label}</span>}
                 <span>{item.value}</span>
               </span>
             ))}

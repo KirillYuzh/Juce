@@ -183,10 +183,10 @@ export function Calendar({
         next = endOfWeek(rovingDay);
         break;
       case 'PageUp':
-        next = addMonths(rovingDay, -1);
+        next = addMonths(rovingDay, event.shiftKey ? -12 : -1);
         break;
       case 'PageDown':
-        next = addMonths(rovingDay, 1);
+        next = addMonths(rovingDay, event.shiftKey ? 12 : 1);
         break;
       default:
         return;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import styles from './DatePicker.module.css';
 import { Icon } from '../Icon';
 import { Text } from '../Typography';
@@ -102,6 +102,12 @@ export function DatePicker(props: DatePickerProps) {
     defaultValue: null,
   });
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   const commit = (next: Date | DateRange | null) => {
     setValue(next);
@@ -118,7 +124,7 @@ export function DatePicker(props: DatePickerProps) {
       binding.mode === 'range'
         ? isDateRange(next) && Boolean(next.from && next.to)
         : next instanceof Date;
-    if (complete) setOpen(false);
+    if (complete) close();
   };
 
   const applyPreset = (preset: DateRangePreset) => {
@@ -127,7 +133,7 @@ export function DatePicker(props: DatePickerProps) {
       from: next.from ? clampDate(next.from, min, max) : null,
       to: next.to ? clampDate(next.to, min, max) : null,
     });
-    setOpen(false);
+    close();
   };
 
   const text =
@@ -186,6 +192,7 @@ export function DatePicker(props: DatePickerProps) {
   return (
     <Popover open={open} onOpenChange={setOpen} className={className} {...rest}>
       <PopoverTrigger
+        ref={triggerRef}
         id={id}
         disabled={disabled}
         aria-label={ariaLabel ?? label}

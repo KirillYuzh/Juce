@@ -4,12 +4,15 @@ import { Checkbox, Input } from '../Fields';
 import { Icon } from '../Icon';
 import { cx } from '../../../lib/cx';
 import { useLabels } from '../../../lib/labels';
+import { useControllableState } from '../../../lib/use-controllable-state';
 
 export type TableAlign = 'start' | 'center' | 'end';
 export type TableDensity = 's' | 'm' | 'l';
 export type TableSortDirection = 'asc' | 'desc';
 export type TableFilters = Record<string, string>;
 export type TableValue = string | number | boolean | Date | null | undefined;
+
+const EMPTY_SELECTION: ReadonlySet<string | number> = new Set();
 
 export interface TableSort {
   columnId: string;
@@ -116,12 +119,20 @@ export function Table<Row>({
   const grid = Boolean(onRowClick || withSelection);
   const [activeRow, setActiveRow] = useState(0);
   const rowRefs = useRef<(HTMLTableRowElement | null)[]>([]);
+  const [currentFilters, setFilters] = useControllableState<TableFilters>({
+    value: filters,
+    defaultValue: {},
+    onChange: (next) => onFiltersChange?.(next),
+  });
+  const [selection, setSelection] = useControllableState<ReadonlySet<string | number>>({
+    value: selectedKeys,
+    defaultValue: EMPTY_SELECTION,
+    onChange: (next) => onSelectionChange?.(new Set(next)),
+  });
 
   const visible = useMemo(() => {
     const entries = rows.map((row, index) => ({ row, index }));
-    const activeFilters = filters
-      ? Object.entries(filters).filter(([, query]) => query.trim() !== '')
-      : [];
+    const activeFilters = Object.entries(currentFilters).filter(([, query]) => query.trim() !== '');
     const filterColumns = columns.filter(
       (column): column is TableValueColumn<Row> =>
         isValueColumn(column) && Boolean(column.filterable)
@@ -168,17 +179,13 @@ export function Table<Row>({
     }
 
     return result;
-  }, [columns, filters, rows, sort]);
+  }, [columns, currentFilters, rows, sort]);
 
   const allVisibleSelected =
-    withSelection &&
-    visible.length > 0 &&
-    visible.every(({ row }) => selectedKeys?.has(rowKey(row)));
+    withSelection && visible.length > 0 && visible.every(({ row }) => selection.has(rowKey(row)));
 
   const someVisibleSelected =
-    withSelection &&
-    !allVisibleSelected &&
-    visible.some(({ row }) => selectedKeys?.has(rowKey(row)));
+    withSelection && !allVisibleSelected && visible.some(({ row }) => selection.has(rowKey(row)));
 
   const activeIndex = visible.length === 0 ? -1 : Math.min(activeRow, visible.length - 1);
 
@@ -190,21 +197,25 @@ export function Table<Row>({
 
   const handleSelectAll = () => {
     if (!onSelectionChange) return;
-    const next = new Set(selectedKeys ?? []);
-    for (const { row } of visible) {
-      const key = rowKey(row);
-      if (allVisibleSelected) next.delete(key);
-      else next.add(key);
-    }
-    onSelectionChange(next);
+    setSelection((previous) => {
+      const next = new Set(previous);
+      for (const { row } of visible) {
+        const key = rowKey(row);
+        if (allVisibleSelected) next.delete(key);
+        else next.add(key);
+      }
+      return next;
+    });
   };
 
   const handleToggleRow = (key: string | number) => {
     if (!onSelectionChange) return;
-    const next = new Set(selectedKeys ?? []);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    onSelectionChange(next);
+    setSelection((previous) => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   };
 
   const handleSort = (columnId: string) => {
@@ -344,9 +355,9 @@ export function Table<Row>({
                       aria-label={labels.filterLabel(
                         typeof column.header === 'string' ? column.header : column.id
                       )}
-                      value={filters?.[column.id] ?? ''}
+                      value={currentFilters[column.id] ?? ''}
                       onChange={(event) =>
-                        onFiltersChange({ ...filters, [column.id]: event.target.value })
+                        setFilters({ ...currentFilters, [column.id]: event.target.value })
                       }
                     />
                   )}
@@ -365,7 +376,7 @@ export function Table<Row>({
           ) : (
             visible.map(({ row, index }, position) => {
               const key = rowKey(row);
-              const selected = selectedKeys?.has(key) ?? false;
+              const selected = selection.has(key);
 
               return (
                 <tr

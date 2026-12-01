@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useLayoutEffect, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Image } from './Image';
 import { Card, CardMedia } from '../Card';
@@ -91,6 +92,32 @@ describe('Image', () => {
     expect(container.querySelector('[data-slot="image"]')?.getAttribute('data-state')).toBe(
       'loading'
     );
+  });
+
+  it('shows loading in the first committed frame after src changes', () => {
+    const seen: Array<string | null> = [];
+
+    function Probe({ src }: { src: string }) {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        const root = ref.current?.querySelector('[data-slot="image"]');
+        seen.push(root?.getAttribute('data-state') ?? null);
+      });
+      return (
+        <span ref={ref}>
+          <Image src={src} alt="" fallback={<span>Ошибка загрузки</span>} />
+        </span>
+      );
+    }
+
+    const { container, rerender } = render(<Probe src="/broken.png" />);
+    fireEvent.error(container.querySelector('img')!);
+    seen.length = 0;
+
+    rerender(<Probe src="/cover.png" />);
+
+    expect(seen.at(-1)).toBe('loading');
+    expect(screen.queryByText('Ошибка загрузки')).toBeNull();
   });
 
   it('passes alt, loading and decoding to the img', () => {

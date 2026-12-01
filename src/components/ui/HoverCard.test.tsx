@@ -92,6 +92,21 @@ describe('HoverCard', () => {
     expect(screen.getByRole('dialog', { name: 'Подсказка' })).toBeTruthy();
   });
 
+  it('Escape закрывает карточку, открытую наведением', () => {
+    const { container } = renderCard();
+    const root = container.firstElementChild as HTMLElement;
+
+    fireEvent.mouseEnter(root);
+    act(() => {
+      vi.advanceTimersByTime(DELAY);
+    });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('закрывает после closeDelay на mouseleave', () => {
     const { container } = renderCard();
     const root = container.firstElementChild as HTMLElement;

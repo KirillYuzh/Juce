@@ -58,6 +58,39 @@ describe('ThemeProvider', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
+  it('removes the theme from the document root on unmount when there was none', () => {
+    const { unmount } = render(
+      <ThemeProvider defaultTheme="dark">
+        <span />
+      </ThemeProvider>
+    );
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    unmount();
+
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('restores the previous theme when a second provider unmounts', () => {
+    render(
+      <ThemeProvider defaultTheme="dark">
+        <span />
+      </ThemeProvider>
+    );
+    const second = render(
+      <ThemeProvider defaultTheme="ocean">
+        <span />
+      </ThemeProvider>
+    );
+
+    expect(document.documentElement.dataset.theme).toBe('ocean');
+
+    second.unmount();
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
   it('updates the document theme and reports the new theme', () => {
     const onChange = vi.fn();
 

@@ -63,7 +63,17 @@ export function ThemeProvider({
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    const previous = root.dataset.theme;
+    root.dataset.theme = theme;
+
+    return () => {
+      if (previous === undefined) {
+        delete root.dataset.theme;
+        return;
+      }
+      root.dataset.theme = previous;
+    };
   }, [theme]);
 
   useEffect(() => {

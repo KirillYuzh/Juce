@@ -73,6 +73,21 @@ describe('useControllableState', () => {
     expect(onChange).toHaveBeenCalledWith(10);
   });
 
+  it('не переносит отвергнутое значение в следующий updater при контроле', () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useControllableState({ value: 1, defaultValue: 0, onChange })
+    );
+
+    act(() => {
+      result.current[1]((prev) => prev + 1);
+      result.current[1]((prev) => prev + 1);
+    });
+
+    expect(onChange.mock.calls).toEqual([[2], [2]]);
+    expect(result.current[0]).toBe(1);
+  });
+
   it('keeps the setter identity stable when onChange changes', () => {
     const first = vi.fn();
     const second = vi.fn();

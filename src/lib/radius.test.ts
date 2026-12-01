@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { nestedRadius, radiusStyle } from './radius';
+import { renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nestedRadius, radiusStyle, useNestedRadius } from './radius';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+});
 
 describe('radiusStyle', () => {
   it('passes the style through when no radius is given', () => {
@@ -16,6 +22,53 @@ describe('radiusStyle', () => {
     expect(radiusStyle('m')).toEqual({ '--tb-radius': 'var(--tb-radius-m)' });
     expect(radiusStyle('l')).toEqual({ '--tb-radius': 'var(--tb-radius-l)' });
     expect(radiusStyle('pill')).toEqual({ '--tb-radius': 'var(--tb-radius-pill)' });
+  });
+});
+
+describe('useNestedRadius', () => {
+  function setup() {
+    const parent = document.createElement('div');
+    const element = document.createElement('div');
+    parent.append(element);
+    document.body.append(parent);
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((target: Element) => {
+      if (target === parent) {
+        const values: Record<string, string> = {
+          '--tb-radius-parent': '12px',
+          '--tb-radius-parent-padding': '4px',
+        };
+        return {
+          getPropertyValue: (name: string) => values[name] ?? '',
+        } as CSSStyleDeclaration;
+      }
+      const inline = (target as HTMLElement).style.getPropertyValue('--tb-radius');
+      return { borderTopLeftRadius: inline || '12px' } as CSSStyleDeclaration;
+    });
+
+    return { element, ref: { current: element } };
+  }
+
+  it('keeps the nested radius stable across layout runs', () => {
+    const { element, ref } = setup();
+
+    const { rerender } = renderHook(() => useNestedRadius(ref, true));
+    expect(element.style.getPropertyValue('--tb-radius')).toBe('8px');
+
+    rerender();
+    expect(element.style.getPropertyValue('--tb-radius')).toBe('8px');
+
+    rerender();
+    expect(element.style.getPropertyValue('--tb-radius')).toBe('8px');
+  });
+
+  it('leaves the inline radius alone when disabled', () => {
+    const { element, ref } = setup();
+    element.style.setProperty('--tb-radius', '20px');
+
+    renderHook(() => useNestedRadius(ref, false));
+
+    expect(element.style.getPropertyValue('--tb-radius')).toBe('20px');
   });
 });
 

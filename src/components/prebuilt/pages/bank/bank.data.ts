@@ -7,7 +7,6 @@ export interface BankAccount {
   maskedPan: string;
   balance: number;
   currency: 'RUB';
-  cashbackPercent?: number;
   creditLimit?: number;
 }
 
@@ -65,7 +64,6 @@ export const bankPageData: BankPageData = {
       maskedPan: '•• 4417',
       balance: 128450.2,
       currency: 'RUB',
-      cashbackPercent: 5,
     },
     {
       id: 'savings',
@@ -74,7 +72,6 @@ export const bankPageData: BankPageData = {
       maskedPan: '•• 9032',
       balance: 340000,
       currency: 'RUB',
-      cashbackPercent: 2,
     },
     {
       id: 'credit',

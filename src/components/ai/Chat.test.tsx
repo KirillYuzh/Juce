@@ -310,6 +310,28 @@ describe('Chat', () => {
     }
   });
 
+  it('sends one message when a suggestion is clicked twice in a row', () => {
+    const onSend = vi.fn();
+    render(<Chat messages={[]} onSend={onSend} suggestions={['Строка']} />);
+    const button = screen.getByRole('button', { name: 'Строка' });
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send from a suggestion while the chat is streaming', () => {
+    const onSend = vi.fn();
+    render(<Chat messages={[]} status="streaming" onSend={onSend} suggestions={['Строка']} />);
+    const button = screen.getByRole('button', { name: 'Строка' });
+
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button);
+
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
   it('does not re-render the message history when the chat re-renders', () => {
     messageContentSpy.mockClear();
     reactionsSpy.mockClear();

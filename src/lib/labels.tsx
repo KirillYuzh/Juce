@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type JSX, type ReactNode } from 're
 
 export interface Labels {
   loading: string;
+  progress: string;
   close: string;
   closeNotification: string;
   copied: string;
@@ -16,6 +17,7 @@ export interface Labels {
   theme: string;
   color: string;
   colorHex: string;
+  colorInvalid: string;
   showAll: string;
   collapse: string;
   selectPlaceholder: string;
@@ -64,6 +66,7 @@ export interface Labels {
   nextPhoto: string;
 
   toggleSidebar: string;
+  sidebar: string;
   collapseSidebar: string;
   expandSidebar: string;
 
@@ -81,6 +84,8 @@ export interface Labels {
   mainNav: string;
   mobileNav: string;
   subnav: (title: string) => string;
+  logoHome: string;
+  productStatus: (status: 'ga' | 'beta' | 'preview') => string;
   search: string;
   openMenu: string;
   closeMenu: string;
@@ -146,6 +151,7 @@ function sourcesWord(count: number): string {
 
 export const defaultLabels: Labels = {
   loading: 'Загрузка',
+  progress: 'Прогресс',
   close: 'Закрыть',
   closeNotification: 'Закрыть уведомление',
   copied: 'Скопировано',
@@ -160,6 +166,7 @@ export const defaultLabels: Labels = {
   theme: 'Тема',
   color: 'Цвет',
   colorHex: 'HEX-код цвета',
+  colorInvalid: 'HEX-код должен быть в формате #RGB, #RGBA, #RRGGBB или #RRGGBBAA',
   showAll: 'Показать все',
   collapse: 'Свернуть',
   selectPlaceholder: 'Выберите',
@@ -208,6 +215,7 @@ export const defaultLabels: Labels = {
   nextPhoto: 'Следующее фото',
 
   toggleSidebar: 'Переключить панель',
+  sidebar: 'Боковая панель',
   collapseSidebar: 'Свернуть панель',
   expandSidebar: 'Развернуть панель',
 
@@ -225,6 +233,9 @@ export const defaultLabels: Labels = {
   mainNav: 'Основное меню',
   mobileNav: 'Мобильное меню',
   subnav: (title) => `Подразделы: ${title}`,
+  logoHome: 'На главную',
+  productStatus: (status) =>
+    status === 'ga' ? 'Стабильно' : status === 'beta' ? 'Beta' : 'Ранний доступ',
   search: 'Поиск',
   openMenu: 'Открыть меню',
   closeMenu: 'Закрыть меню',

@@ -45,6 +45,11 @@ export function useNestedRadius(ref: RefObject<HTMLElement | null>, enabled: boo
     const parent = element?.parentElement;
     if (!element || !parent || !enabled) return;
 
+    // `borderTopLeftRadius` уже учитывает `--tb-radius`, поставленный прошлым
+    // прогоном. Снимаем его, иначе собственный радиус читается как вычисленный
+    // и значение скачет между вложенным и классовым.
+    element.style.removeProperty('--tb-radius');
+
     const parentStyle = getComputedStyle(parent);
     const parentRadius = parsePx(parentStyle.getPropertyValue('--tb-radius-parent').trim());
     if (parentRadius === null) return;
@@ -54,8 +59,7 @@ export function useNestedRadius(ref: RefObject<HTMLElement | null>, enabled: boo
     if (ownRadius === null) return;
 
     const value = nestedRadius(parentRadius, padding, ownRadius);
-    if (value === ownRadius) element.style.removeProperty('--tb-radius');
-    else element.style.setProperty('--tb-radius', `${value}px`);
+    if (value !== ownRadius) element.style.setProperty('--tb-radius', `${value}px`);
   });
 }
 
