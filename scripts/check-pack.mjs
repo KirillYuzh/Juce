@@ -49,6 +49,7 @@ for (const rel of [
   'LICENSES/GPL-2.0.txt',
   'LICENSES/LinuxLibertine-GPL-2.0-with-font-exception.txt',
   'LICENSES/ReactBits-MIT-Commons-Clause.txt',
+  'LICENSES/AntDesign-MIT.txt',
   'THIRD-PARTY-NOTICES.md',
 ]) {
   if (!existsSync(join(root, rel))) {

@@ -130,7 +130,7 @@ document.documentElement.dataset.theme = 'lagoon';
 - роли: `--tb-radius-control`, `--tb-radius-surface`, `--tb-radius-popover`, `--tb-radius-chip`, `--tb-radius-switch`, `--tb-radius-avatar`;
 - шкала: `--tb-radius-xxs`, `--tb-radius-xs`, `--tb-radius-s`, `--tb-radius-m`, `--tb-radius-l`, `--tb-radius-pill`, `--tb-radius-circle`.
 
-Проп `radius` принимает `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. `inset` — радиус родителя минус его padding, с клампом от нуля.
+Проп `radius` принимает `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. Вложенный радиус пропом не задаётся: родитель объявляет `--tb-radius-parent` и `--tb-radius-parent-padding`, ребёнок считает радиус сам.
 
 Тени: `--tb-shadow-control`, `--tb-shadow-card`, `--tb-shadow-popover`, `--tb-shadow-modal`, `--tb-shadow-float`.
 
@@ -207,15 +207,15 @@ Storybook `Prebuilt` — сочетания примитивов и готовы
 
 ## Лицензии
 
-|                  | Лицензия                                                         |
-| ---------------- | ---------------------------------------------------------------- |
-| Код              | MIT                                                              |
-| Ant Design Icons | MIT                                                              |
-| Manrope          | OFL                                                              |
-| JetBrains Mono   | OFL                                                              |
-| Linux Libertine  | GPL-2.0 с font exception, дополнительно OFL                      |
-| ReactBits        | MIT + Commons Clause, вендорные копии использованных компонентов |
-| X6, JointJS      | MIT, MPL-2.0 — devDependencies, только примеры                   |
+|                  | Лицензия                                                                |
+| ---------------- | ----------------------------------------------------------------------- |
+| Код              | MIT                                                                     |
+| Ant Design Icons | MIT, текст — [`LICENSES/AntDesign-MIT.txt`](LICENSES/AntDesign-MIT.txt) |
+| Manrope          | OFL                                                                     |
+| JetBrains Mono   | OFL                                                                     |
+| Linux Libertine  | GPL-2.0 с font exception, дополнительно OFL                             |
+| ReactBits        | MIT + Commons Clause, вендорные копии использованных компонентов        |
+| X6, JointJS      | MIT, MPL-2.0 — devDependencies, только примеры                          |
 
 Полные тексты лицензий шрифтов лежат в `LICENSES/`.
 Сводка по шрифтам с правообладателями и источниками — в `THIRD-PARTY-NOTICES.md`.
