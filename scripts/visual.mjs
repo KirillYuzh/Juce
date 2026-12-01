@@ -9,8 +9,16 @@ import { PNG } from 'pngjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_DIR = path.join(ROOT, 'tests', 'visual', 'baseline');
 const ARTIFACT_DIR = path.join(ROOT, 'artifacts', 'visual');
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].filter(Boolean);
 const CHROME =
-  process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate)) ?? CHROME_CANDIDATES[0];
 
 const BOOLEAN_FLAGS = new Set(['update', 'themes', 'no-launch', 'help']);
 const DEFAULT_TIMEOUT = 30_000;
