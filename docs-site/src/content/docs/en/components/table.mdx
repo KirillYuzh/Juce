@@ -25,15 +25,15 @@ const columns: TableColumn<User>[] = [
   { kind: 'value', id: 'score', header: 'Score', align: 'end', value: (row) => row.score },
 ];
 
-<Table columns={columns} rows={users} rowKey={(row) => row.id} />
+<Table columns={columns} rows={users} rowKey={(row) => row.id} />;
 ```
 
 ## States
 
 - `density` changes row height: `s`, `m`, `l`.
 - `sort` and `onSortChange` enable sorting on columns with `sortable`.
-- `filters` and `onFiltersChange` enable filters on columns with `filterable`.
-- `selectable` with `selectedKeys` and `onSelectionChange` adds row selection.
+- `filters` and `onFiltersChange` enable filters on columns with `filterable`. Without `filters` the filter lives in internal state.
+- `selectable` with `selectedKeys` and `onSelectionChange` adds row selection. Without `selectedKeys` the selection lives inside the table.
 - `empty` sets the empty-table text.
 
 ## Accessibility

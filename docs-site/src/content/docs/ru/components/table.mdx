@@ -25,15 +25,15 @@ const columns: TableColumn<User>[] = [
   { kind: 'value', id: 'score', header: 'Баллы', align: 'end', value: (row) => row.score },
 ];
 
-<Table columns={columns} rows={users} rowKey={(row) => row.id} />
+<Table columns={columns} rows={users} rowKey={(row) => row.id} />;
 ```
 
 ## Состояния
 
 - `density` меняет высоту строк: `s`, `m`, `l`.
 - `sort` и `onSortChange` включают сортировку у колонок с `sortable`.
-- `filters` и `onFiltersChange` включают фильтры у колонок с `filterable`.
-- `selectable` с `selectedKeys` и `onSelectionChange` добавляет выбор строк.
+- `filters` и `onFiltersChange` включают фильтры у колонок с `filterable`. Без `filters` фильтр работает на внутреннем состоянии.
+- `selectable` с `selectedKeys` и `onSelectionChange` добавляет выбор строк. Без `selectedKeys` выбор хранится внутри таблицы.
 - `empty` задаёт текст пустой таблицы.
 
 ## Доступность

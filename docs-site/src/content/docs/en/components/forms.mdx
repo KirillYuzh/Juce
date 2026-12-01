@@ -32,9 +32,9 @@ import { Checkbox, COLOR_PRESETS, ColorPicker, FileUpload, Radio, Switch } from 
 - `Radio label` wraps the `input`, the native `name` sets the group.
 - `Switch` is a checkbox with `role="switch"` and a `label`.
 - `size` on `Checkbox`, `Radio`, `Switch` and `FileUpload` takes `s`, `m`, `l`, default `m`.
-- `FileUpload` takes `accept`, `multiple`, `maxSize`, `value`, `onFiles` and `onRemove`, it drops extra files with an error text.
+- `FileUpload` takes `accept`, `multiple`, `maxSize`, `value`, `onFiles`, `onRemove` and `name`; `name` submits the files in a native form. Extra files are dropped with an error text.
 - `Questionnaire items` describes the steps, `QuestionnaireChoice`, `QuestionnaireInput` and the buttons build a step, `onSubmit` returns answers.
-- `ColorPicker` takes `value`, `defaultValue` and `onChange`, `colors` defaults to `COLOR_PRESETS`.
+- `ColorPicker` takes `value`, `defaultValue` and `onChange`, `colors` defaults to `COLOR_PRESETS`. It accepts `#RGB`, `#RGBA`, `#RRGGBB` and `#RRGGBBAA`; invalid input gets `aria-invalid` and an error text.
 
 ## Accessibility
 
