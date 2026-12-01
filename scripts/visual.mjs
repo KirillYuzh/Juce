@@ -132,6 +132,7 @@ async function launchChrome(port) {
     CHROME,
     [
       '--headless=new',
+      '--hide-scrollbars',
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${profile}`,
       '--no-first-run',
@@ -245,7 +246,7 @@ async function loadStory(cdp, url, { width, height }) {
     cdp,
     `(() => {
       const style = document.createElement('style');
-      style.textContent = '*{animation:none!important;transition:none!important;caret-color:transparent!important}';
+      style.textContent = '*{animation:none!important;transition:none!important;caret-color:transparent!important;scrollbar-width:none!important}*::-webkit-scrollbar{width:0!important;height:0!important}';
       document.head.appendChild(style);
       return true;
     })()`
