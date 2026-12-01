@@ -15,22 +15,28 @@ export function useControllableState<T>({
   defaultValue,
   onChange,
 }: ControllableStateOptions<T>): ControllableState<T> {
-  const [inner, setInner] = useState(defaultValue);
   const controlled = value !== undefined;
+  const [inner, setInner] = useState(defaultValue);
+  if (controlled && inner !== value) setInner(value);
+
   const current = controlled ? value : inner;
 
-  const currentRef = useRef(current);
-  currentRef.current = current;
+  const valueRef = useRef<T>(value ?? defaultValue);
+  if (value !== undefined) valueRef.current = value;
+  const innerRef = useRef(inner);
+  innerRef.current = inner;
   const controlledRef = useRef(controlled);
   controlledRef.current = controlled;
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   const set = useCallback((next: ControllableStateUpdater<T>) => {
-    const resolved =
-      typeof next === 'function' ? (next as (prev: T) => T)(currentRef.current) : next;
-    currentRef.current = resolved;
-    if (!controlledRef.current) setInner(resolved);
+    const base = controlledRef.current ? valueRef.current : innerRef.current;
+    const resolved = typeof next === 'function' ? (next as (prev: T) => T)(base) : next;
+    if (!controlledRef.current) {
+      innerRef.current = resolved;
+      setInner(resolved);
+    }
     onChangeRef.current?.(resolved);
   }, []);
 

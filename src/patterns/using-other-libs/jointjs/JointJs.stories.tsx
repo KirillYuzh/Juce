@@ -4,9 +4,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { dia, shapes } from '@joint/core';
 
 const meta: Meta = {
-  title: 'Patterns/Using other libs/jointjs',
+  title: 'Prebuilt/Using other libs/jointjs',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -14,7 +13,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

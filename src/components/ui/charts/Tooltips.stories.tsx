@@ -5,8 +5,6 @@ import type { ChartRow } from './chartUtils';
 
 const meta: Meta = {
   title: 'Primitives/Charts/Tooltips',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

@@ -1,9 +1,19 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import styles from './AlertDialog.module.css';
+import type { ReactNode } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../Dialog';
 import { Button } from '../Button';
-import { cx } from '../../../lib/cx';
+import { useLabels } from '../../../lib/labels';
 
-export interface AlertDialogProps {
+export interface AlertDialogProps extends Omit<
+  React.HTMLAttributes<HTMLDialogElement>,
+  'title' | 'onChange' | 'role'
+> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
@@ -11,7 +21,6 @@ export interface AlertDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
-  className?: string;
 }
 
 export function AlertDialog({
@@ -19,65 +28,23 @@ export function AlertDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Подтвердить',
-  cancelLabel = 'Отмена',
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   className,
+  ...rest
 }: AlertDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
-  const titleId = useId();
-  const descriptionId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) {
-        triggerRef.current =
-          document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        dialog.showModal();
-      }
-      dialog.querySelector<HTMLButtonElement>('button')?.focus();
-      return;
-    }
-    if (dialog.open) dialog.close();
-    triggerRef.current?.focus();
-    triggerRef.current = null;
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const cancel = (event: Event) => {
-      event.preventDefault();
-      onOpenChange(false);
-    };
-    dialog.addEventListener('cancel', cancel);
-    return () => dialog.removeEventListener('cancel', cancel);
-  }, [onOpenChange]);
-
+  const labels = useLabels();
   return (
-    <dialog
-      ref={dialogRef}
-      className={cx(styles.dialog, className)}
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
-    >
-      <div className={styles.content}>
-        <h2 id={titleId} className={styles.title}>
-          {title}
-        </h2>
-        {description && (
-          <p id={descriptionId} className={styles.description}>
-            {description}
-          </p>
-        )}
-        <div className={styles.actions}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent role="alertdialog" closable={false} size="s" className={className} {...rest}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
+        </DialogHeader>
+        <DialogFooter>
           <Button variant="secondary" size="m" onClick={() => onOpenChange(false)}>
-            {cancelLabel}
+            {cancelLabel ?? labels.cancel}
           </Button>
           <Button
             variant="danger"
@@ -87,10 +54,10 @@ export function AlertDialog({
               onOpenChange(false);
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? labels.confirm}
           </Button>
-        </div>
-      </div>
-    </dialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

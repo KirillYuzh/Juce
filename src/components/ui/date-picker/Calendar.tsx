@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './Calendar.module.css';
 import { Icon } from '../Icon';
+import { Text } from '../Typography';
 import {
   MONTHS_NOMINATIVE,
   WEEKDAYS_SHORT,
@@ -21,11 +22,25 @@ import {
   startOfDay,
   startOfMonth,
   startOfWeek,
+  toValidDate,
   type DateRange,
 } from '../../../lib/date';
 import { cx } from '../../../lib/cx';
+import { useDomId } from '../../../lib/use-id';
+import { useLabels } from '../../../lib/labels';
+import { isDateRange } from './date-range';
 
 export type CalendarMode = 'single' | 'range';
+
+function assertModeMatchesValue(mode: CalendarMode, value: Date | DateRange | null | undefined) {
+  if (value == null) return;
+  if (mode === 'range' && !isDateRange(value)) {
+    throw new Error('Calendar: режим "range" ожидает DateRange, а получил Date');
+  }
+  if (mode === 'single' && isDateRange(value)) {
+    throw new Error('Calendar: режим "single" ожидает Date, а получил DateRange');
+  }
+}
 
 export function shiftFocusedDay(day: Date, months: number, min?: Date, max?: Date): Date {
   return clampDate(addMonths(day, months), min, max);
@@ -40,7 +55,7 @@ function firstEnabledDay(month: Date, min?: Date, max?: Date): Date | null {
   return null;
 }
 
-export interface CalendarProps {
+export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   mode?: CalendarMode;
   value?: Date | DateRange | null;
   onChange?: (value: Date | DateRange | null) => void;
@@ -50,7 +65,6 @@ export interface CalendarProps {
   min?: Date;
   max?: Date;
   autoFocus?: boolean;
-  className?: string;
 }
 
 export function Calendar({
@@ -64,14 +78,24 @@ export function Calendar({
   max,
   autoFocus = true,
   className,
+  ...rest
 }: CalendarProps) {
-  const selectedDay = mode === 'single' ? ((value as Date | null | undefined) ?? null) : null;
-  const range = mode === 'range' ? ((value as DateRange | null | undefined) ?? null) : null;
+  const labels = useLabels();
+  assertModeMatchesValue(mode, value);
+  const selectedDay = mode === 'single' ? toValidDate(isDateRange(value) ? null : value) : null;
+  const rangeValue = mode === 'range' && isDateRange(value) ? value : null;
+  const range: DateRange | null = rangeValue
+    ? { from: toValidDate(rangeValue.from), to: toValidDate(rangeValue.to) }
+    : null;
+  const safeMonth = toValidDate(month);
+  const safeDefaultMonth = toValidDate(defaultMonth);
+  const safeMin = toValidDate(min) ?? undefined;
+  const safeMax = toValidDate(max) ?? undefined;
 
   const [innerMonth, setInnerMonth] = useState(() =>
-    startOfMonth(defaultMonth ?? selectedDay ?? range?.from ?? new Date())
+    startOfMonth(safeDefaultMonth ?? selectedDay ?? range?.from ?? new Date())
   );
-  const visibleMonth = month ? startOfMonth(month) : innerMonth;
+  const visibleMonth = safeMonth ? startOfMonth(safeMonth) : innerMonth;
 
   const [focusedDay, setFocusedDay] = useState(() =>
     startOfDay(selectedDay ?? range?.from ?? new Date())
@@ -93,17 +117,17 @@ export function Calendar({
     setFocusedDay(startOfDay(new Date(selectedTime)));
   }, [selectedTime]);
 
-  const titleId = useId();
+  const titleId = useDomId();
   const dayRefs = useRef(new Map<string, HTMLButtonElement>());
   const wantFocus = useRef(true);
 
   const setMonth = (next: Date) => {
-    if (!month) setInnerMonth(next);
+    if (!safeMonth) setInnerMonth(next);
     onMonthChange?.(next);
   };
 
   const moveFocus = (next: Date) => {
-    const target = clampDate(next, min, max);
+    const target = clampDate(next, safeMin, safeMax);
     wantFocus.current = true;
     setFocusedDay(target);
     if (!isSameMonth(target, visibleMonth)) setMonth(startOfMonth(target));
@@ -116,7 +140,9 @@ export function Calendar({
   }, [rovingDay, autoFocus]);
 
   const goMonth = (amount: number) => {
-    setFocusedDay(shiftFocusedDay(rovingDay ?? startOfMonth(visibleMonth), amount, min, max));
+    setFocusedDay(
+      shiftFocusedDay(rovingDay ?? startOfMonth(visibleMonth), amount, safeMin, safeMax)
+    );
     setMonth(addMonths(visibleMonth, amount));
   };
 
@@ -157,10 +183,10 @@ export function Calendar({
         next = endOfWeek(rovingDay);
         break;
       case 'PageUp':
-        next = addMonths(rovingDay, -1);
+        next = addMonths(rovingDay, event.shiftKey ? -12 : -1);
         break;
       case 'PageDown':
-        next = addMonths(rovingDay, 1);
+        next = addMonths(rovingDay, event.shiftKey ? 12 : 1);
         break;
       default:
         return;
@@ -169,29 +195,36 @@ export function Calendar({
     moveFocus(next);
   };
 
-  const canGoPrev = !min || isBefore(min, startOfMonth(visibleMonth));
-  const canGoNext = !max || isBefore(endOfMonth(visibleMonth), max);
+  const canGoPrev = !safeMin || isBefore(safeMin, startOfMonth(visibleMonth));
+  const canGoNext = !safeMax || isBefore(endOfMonth(visibleMonth), safeMax);
   const todayKey = dateKey(new Date());
 
   return (
-    <div className={cx(styles.calendar, className)}>
+    <div className={cx(styles.calendar, className)} {...rest}>
       <div className={styles.header}>
         <button
           type="button"
           className={styles.navButton}
-          aria-label="Предыдущий месяц"
+          aria-label={labels.previousMonth}
           disabled={!canGoPrev}
           onClick={() => goMonth(-1)}
         >
           <Icon name="chevronLeft" size={20} />
         </button>
-        <div id={titleId} className={styles.title} aria-live="polite">
+        <Text
+          as="div"
+          size="m"
+          weight="medium"
+          id={titleId}
+          className={styles.title}
+          aria-live="polite"
+        >
           {`${MONTHS_NOMINATIVE[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`}
-        </div>
+        </Text>
         <button
           type="button"
           className={styles.navButton}
-          aria-label="Следующий месяц"
+          aria-label={labels.nextMonth}
           disabled={!canGoNext}
           onClick={() => goMonth(1)}
         >
@@ -222,7 +255,7 @@ export function Calendar({
               }
 
               const key = dateKey(day);
-              const disabled = isDateDisabled(day, min, max);
+              const disabled = isDateDisabled(day, safeMin, safeMax);
               const isFrom = mode === 'range' && !!range?.from && isSameDay(day, range.from);
               const isTo = mode === 'range' && !!range?.to && isSameDay(day, range.to);
               const isSelected =
@@ -233,11 +266,11 @@ export function Calendar({
                   : false;
               const suffix =
                 isFrom && isTo
-                  ? ', диапазон'
+                  ? labels.dateRange
                   : isFrom
-                    ? ', начало диапазона'
+                    ? labels.dateRangeStart
                     : isTo
-                      ? ', конец диапазона'
+                      ? labels.dateRangeEnd
                       : '';
 
               return (

@@ -1,0 +1,50 @@
+---
+title: Диалог с ассистентом
+description: Готовый экран переписки с историей, вводом и ответом.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Chat` собирает экран переписки из шапки, ленты сообщений и поля ввода.
+
+## Когда брать
+
+Для ассистента с историей сообщений и отправкой. Для одного ответа хватает `Markdown`.
+
+## Импорт
+
+```tsx
+import { Chat, type ChatMessage } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+const messages: ChatMessage[] = [{ id: '1', role: 'user', content: 'Привет' }];
+
+<Chat messages={messages} onSend={({ text }) => send(text)} title="Ассистент" />;
+```
+
+## Состояния
+
+- `messages` несёт историю, `onSend` получает `{ text, files }`.
+- `onStop` и `status` переключают кнопку остановки и стриминг.
+- `emptyTitle` и `emptyText` задают пустое состояние, `emptyState` его заменяет.
+- `showReasoning` и `showSources` показывают блоки рассуждения и источников.
+- `header` заменяет шапку целиком.
+
+## Доступность
+
+- Лента это `role="log"` с `aria-busy` во время стриминга.
+- У поля ввода есть `aria-label`, по умолчанию «Сообщение ассистенту».
+- Ответы идут текстом, разметка проходит через `Markdown`.
+
+## Плохие практики
+
+- Держать сетевой запрос внутри `Chat`. Компонент получает данные пропсами.
+- Забывать тексты шапки. Без `title` и `subtitle` шапка не рендерится.
+- Обрезать `files` из `onSend`. Payload несёт текст и файлы.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="chat-conversation--conversation">Диалог</StoryLink>.

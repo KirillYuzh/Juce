@@ -30,7 +30,6 @@ import { Skeleton } from './Display';
 const meta: Meta = {
   title: 'Primitives/Sidebar',
   parameters: { layout: 'fullscreen' },
-  tags: ['autodocs'],
 };
 
 export default meta;

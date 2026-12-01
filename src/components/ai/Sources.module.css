@@ -1,14 +1,42 @@
 .link {
   display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
   border-radius: var(--tb-radius-xs);
-}
-
-.title {
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: color var(--tb-duration-fast) var(--tb-ease-standard);
 }
 
+button.link {
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: var(--tb-focus-ring);
+  outline-offset: 2px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.description {
+  overflow-wrap: anywhere;
+}
+
 @media (hover: hover) {
-  .link:hover .title {
+  a.link:hover,
+  button.link:hover {
     color: var(--tb-text-link);
   }
 }

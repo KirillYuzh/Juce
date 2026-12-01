@@ -1,0 +1,83 @@
+---
+title: Quickstart
+description: One screen from Page, Card, Input and Button, then a theme switch.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Build a subscription screen from four kit components, then switch the theme. The screen code is on this page; states and behaviour are in Storybook.
+
+## Steps
+
+<Steps>
+
+1. Connect the styles. `import 'juce-ui/styles.css'` brings tokens, utilities and component styles.
+2. Set `data-theme` on `<html>`. Use `ThemeProvider` to switch the theme from the UI.
+3. Build the screen from `Page`, `Card`, `Input` and `Button`.
+4. Compare it with the `Primitives/Page` stories in Storybook.
+
+</Steps>
+
+## Example screen
+
+```tsx
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Input,
+  Page,
+  PageContent,
+  PageHeader,
+} from 'juce-ui';
+
+export function SubscriptionPage() {
+  return (
+    <Page>
+      <PageHeader
+        title="Vector project"
+        description="A summary of the repository and the latest changes."
+        actions={<Button href="/projects/vector/settings">Settings</Button>}
+      />
+      <PageContent>
+        <Card>
+          <CardHeader>
+            <CardTitle>Release subscription</CardTitle>
+            <CardDescription>An email arrives after every release.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Input placeholder="Email address" type="email" required />
+          </CardContent>
+          <CardFooter>
+            <Button type="button" variant="secondary">
+              Subscribe
+            </Button>
+          </CardFooter>
+        </Card>
+      </PageContent>
+    </Page>
+  );
+}
+```
+
+`Page` sets the vertical flow. `PageHeader` draws the heading with a description and an actions slot, `PageContent` holds the container. `Card` is one surface split into zones: `CardHeader`, `CardContent` and `CardFooter`.
+
+An `Input` with no `label` shows `placeholder` as its label: centred in an empty field, above it on focus or when filled. `required` adds the red asterisk. `Button` with `href` renders a link, without `href` a button.
+
+## Theme switch
+
+```ts
+document.documentElement.dataset.theme = 'dark';
+```
+
+The `data-theme` attribute carries the theme. Values: `light` (default), `dark`, `heroui`, `heroui-dark`, and the dark presets `ocean`, `dune`, `dusk`, `silk`, `aurora`. A preset changes accents only, neutrals are shared by every theme. There is no `.dark` class.
+
+For part of a page, `ThemeScope` resets the parent colour and uses its own.
+
+Examples in Storybook: <StoryLink id="primitives-page--repo">Repository page</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-forms--whole-form">Whole form</StoryLink>, <StoryLink id="foundations-tokens--colors">Colours</StoryLink>.

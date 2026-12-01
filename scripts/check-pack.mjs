@@ -49,6 +49,7 @@ for (const rel of [
   'LICENSES/GPL-2.0.txt',
   'LICENSES/LinuxLibertine-GPL-2.0-with-font-exception.txt',
   'LICENSES/ReactBits-MIT-Commons-Clause.txt',
+  'LICENSES/AntDesign-MIT.txt',
   'THIRD-PARTY-NOTICES.md',
 ]) {
   if (!existsSync(join(root, rel))) {
@@ -292,6 +293,16 @@ if (existsSync(fontsCss)) {
     fail('dist/juce-ui-fonts.css без @font-face', 'запустите npm run build:lib (split-fonts.mjs)');
   }
   checkFontUrls(css, 'dist/juce-ui-fonts.css');
+  const residue = css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@font-face\s*\{[^}]*\}/g, '')
+    .trim();
+  if (residue.length > 0) {
+    fail(
+      `dist/juce-ui-fonts.css содержит не только @font-face — лишнее: ${JSON.stringify(residue.slice(0, 60))}`,
+      'запустите npm run build:lib (split-fonts.mjs)'
+    );
+  }
 }
 
 const typesDir = join(dist, 'types');

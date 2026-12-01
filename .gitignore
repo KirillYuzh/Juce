@@ -1,5 +1,7 @@
 node_modules
 dist
+docs-site/dist
+docs-site/.astro
 dist-demo
 storybook-static
 .research

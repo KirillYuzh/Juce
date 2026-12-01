@@ -1,0 +1,52 @@
+---
+title: Layout and grids
+description: Flex, grid, section and resizable panels.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Stack`, `Grid`, `Section` and `ResizablePanelGroup` place blocks without hand written styles.
+
+## When to use
+
+`Stack` handles one axis, `Grid` gives columns, `Section` builds a titled block, `ResizablePanelGroup` splits a view into panels.
+
+## Import
+
+```tsx
+import { Grid, ResizableHandle, ResizablePanel, ResizablePanelGroup, Section, Stack } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Grid columns={2} gap="4">
+  <Section title="Usage"><Stack gap="3">Requests per day</Stack></Section>
+  <Section title="Limits" description="Per workspace">Two projects.</Section>
+</Grid>
+```
+
+## States
+
+- `Stack direction` is `column` or `row`, `gap` takes a scale step, `align`, `justify` and `wrap` control the flow.
+- `Grid columns` takes 1, 2, 3, 4 or 6, `minItemWidth` sets the `s`, `m` or `l` threshold.
+- `Section` takes `title`, `description` and `actions`, the heading is tied to the section.
+- `ResizablePanelGroup orientation` is `horizontal` or `vertical`, `onLayoutChange` reports percentages.
+- `ResizablePanel` takes `defaultSize`, `minSize` and `maxSize`, sizes are normalised to 100 percent.
+- `ResizableHandle withHandle` draws the grip, arrow keys and Home/End move the border.
+
+## Accessibility
+
+- `Section` renders a `section` with `aria-labelledby` on its heading.
+- `ResizableHandle` has `role="separator"`, `aria-orientation` and the current size values.
+- The handle is focusable and moves from the keyboard.
+
+## Bad practices
+
+- Build columns with `Stack`. Use `Grid` for a grid.
+- Size panels in pixels. Work with percentages and limits.
+- Draw a section heading by hand. The `title` prop keeps the markup link.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-layout--default">Layout</StoryLink>, <StoryLink id="primitives-section--default">Section</StoryLink>, <StoryLink id="primitives-resizable--horizontal">Panels</StoryLink>.

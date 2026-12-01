@@ -1,72 +1,58 @@
-import {
-  cloneElement,
-  isValidElement,
-  useId,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import styles from './Feedback.module.css';
-import { Icon, type IconName } from './Icon';
 import { Button } from './Button';
+import { Text } from './Typography';
 import { cx } from '../../lib/cx';
+import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
-export type AlertTone = 'info' | 'warning' | 'error' | 'success';
-
-const ALERT_ICONS: Record<AlertTone, IconName> = {
-  info: 'info',
-  warning: 'alertCircle',
-  error: 'alertCircle',
-  success: 'checkCircle',
-};
-
-export interface AlertProps {
-  tone?: AlertTone;
-  children: ReactNode;
-  action?: ReactNode;
-  className?: string;
+export interface TooltipProps extends React.HTMLAttributes<HTMLSpanElement> {
+  text: string;
 }
 
-export function Alert({ tone = 'info', children, action, className }: AlertProps) {
-  return (
-    <div
-      className={cx(
-        styles.alert,
-        tone !== 'info' && styles[`alert${tone[0].toUpperCase()}${tone.slice(1)}`],
-        className
-      )}
-      role={tone === 'error' ? 'alert' : 'status'}
-    >
-      <span className={styles.alertIcon}>
-        <Icon name={ALERT_ICONS[tone]} size={24} />
-      </span>
-      <div className={styles.alertContent}>
-        <span className={styles.alertText}>{children}</span>
-        {action && <span className={styles.alertAction}>{action}</span>}
-      </div>
-    </div>
-  );
+function mergeDescribedBy(existing: string | undefined, id: string): string {
+  const ids = existing?.split(/\s+/).filter(Boolean) ?? [];
+  return ids.includes(id) ? ids.join(' ') : [...ids, id].join(' ');
 }
 
-export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
+export function Tooltip({ text, className, children, ...rest }: TooltipProps) {
   const [open, setOpen] = useState(false);
-  const id = useId();
-  const trigger =
+  const id = useDomId();
+  const element =
     isValidElement(children) && typeof children.type !== 'symbol'
-      ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
-          'aria-describedby': id,
-        })
-      : children;
+      ? (children as ReactElement<{ 'aria-describedby'?: string }>)
+      : null;
+  const trigger = element
+    ? cloneElement(element, {
+        'aria-describedby': mergeDescribedBy(element.props['aria-describedby'], id),
+      })
+    : children;
 
   return (
     <span
-      className={styles.tooltipWrap}
-      onPointerEnter={() => setOpen(true)}
-      onPointerLeave={() => setOpen(false)}
-      onFocusCapture={() => setOpen(true)}
+      className={cx(styles.tooltipWrap, className)}
+      {...rest}
+      data-open={open ? '' : undefined}
+      onPointerEnter={(event) => {
+        rest.onPointerEnter?.(event);
+        setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        rest.onPointerLeave?.(event);
+        setOpen(false);
+      }}
+      onFocusCapture={(event) => {
+        rest.onFocusCapture?.(event);
+        setOpen(true);
+      }}
       onBlurCapture={(event) => {
+        rest.onBlurCapture?.(event);
         const next = event.relatedTarget;
         if (!(next instanceof Node && event.currentTarget.contains(next))) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        rest.onKeyDown?.(event);
+        if (event.key === 'Escape') setOpen(false);
       }}
     >
       {trigger}
@@ -77,32 +63,41 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
   );
 }
 
-export interface CookieNoticeProps {
+export interface CookieNoticeProps extends React.HTMLAttributes<HTMLDivElement> {
   text?: ReactNode;
   actionLabel?: string;
   onAccept?: () => void;
-  className?: string;
 }
 
 export function CookieNotice({
   text = (
     <>
       Мы используем{' '}
-      <a className={styles.cookieLink} href="#">
+      <Text as="a" size="s" href="#">
         куки
-      </a>
+      </Text>
       , чтобы делать сайт удобным для вас
     </>
   ),
   actionLabel = 'Хорошо',
   onAccept,
   className,
+  ...rest
 }: CookieNoticeProps) {
+  const labels = useLabels();
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
   return (
-    <div className={cx(styles.cookie, className)} role="dialog" aria-label="Использование куки">
-      <span className={styles.cookieText}>{text}</span>
+    <div
+      className={cx(styles.cookie, className)}
+      role="region"
+      aria-live="polite"
+      aria-label={labels.cookieUsage}
+      {...rest}
+    >
+      <Text as="span" size="s" className={styles.cookieText}>
+        {text}
+      </Text>
       <span className={styles.cookieAction}>
         <Button
           variant="secondary"

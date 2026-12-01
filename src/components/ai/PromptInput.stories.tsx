@@ -4,8 +4,6 @@ import { PromptInput, type PromptInputPayload, type PromptInputStatus } from './
 
 const meta: Meta = {
   title: 'Chat/Prompt input',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

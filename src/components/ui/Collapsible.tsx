@@ -1,13 +1,13 @@
 import {
   createContext,
   useContext,
-  useId,
   type ButtonHTMLAttributes,
   type ComponentProps,
   type HTMLAttributes,
 } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllableState } from '../../lib/use-controllable-state';
+import { useDomId } from '../../lib/use-id';
 
 interface CollapsibleContextValue {
   open: boolean;
@@ -39,7 +39,7 @@ export function Collapsible({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
-  const reactId = useId().replace(/:/g, '');
+  const reactId = useDomId();
 
   return (
     <CollapsibleContext.Provider
@@ -100,7 +100,6 @@ export function CollapsibleContent({
       data-state={open ? 'open' : 'closed'}
       hidden={!open}
       inert={!open}
-      aria-hidden={!open || undefined}
     >
       {children}
     </div>

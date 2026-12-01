@@ -1,0 +1,50 @@
+---
+title: Date picker
+description: Date, period, calendar and a popover panel.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`DatePicker`, `Calendar`, `Popover`, `PopoverTrigger` and `PopoverContent` pick a date and open a panel.
+
+## When to use
+
+`DatePicker` for a field with a calendar, `Calendar` for an inline calendar, `Popover` for your own panel around a button.
+
+## Import
+
+```tsx
+import { Calendar, DatePicker, Popover, PopoverContent, PopoverTrigger } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<DatePicker mode="range" label="Period" onChange={setRange} />
+<Calendar mode="single" value={day} onChange={setDay} />
+```
+
+## States
+
+- `DatePicker mode` is `single` by default, the `range` mode changes the `value` and `onChange` types.
+- `presets` work in `range` mode, `defaultRangePresets` is the default.
+- `inline` shows the calendar in place without a popover.
+- `min` and `max` limit the choice, `size` is `m` or `l`, `disabled` closes the field.
+- `Calendar mode` is `single` or `range`, `month` and `onMonthChange` drive the month.
+- `Popover` takes `open`, `defaultOpen` and `onOpenChange`, the trigger stays a button.
+
+## Accessibility
+
+- `Calendar` moves with arrow keys by day, PageUp and PageDown change the month, Home and End move across the week.
+- `PopoverTrigger` carries `aria-expanded` and `aria-controls`, `PopoverContent` gets the dialog role.
+- Escape closes the popover and returns focus to the trigger.
+
+## Bad practices
+
+- Pass a date as a string. Work with `Date` and `DateRange`.
+- Put `presets` in `single` mode. Quick periods exist only for `range`.
+- Build a popover from an absolute `div`. Use `Popover`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-date-picker--single">Single date</StoryLink>, <StoryLink id="primitives-date-picker--range-with-presets">Period</StoryLink>, <StoryLink id="primitives-date-picker--inline">Inline</StoryLink>.

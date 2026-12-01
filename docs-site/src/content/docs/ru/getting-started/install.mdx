@@ -1,0 +1,94 @@
+---
+title: Установка
+description: Требования, пакет juce-ui, CSS-входы и тема до первого кадра.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Поставьте `juce-ui`, подключите один CSS-вход и тему до первого кадра.
+
+Пакет `juce-ui` под лицензией MIT.
+
+## Требования
+
+- Node.js: диапазон `^22.12.0 || ^24.0.0 || >=26.0.0` из `engines`.
+- React: `react` и `react-dom` версии `>=19`. Это peer-зависимости, поставьте их сами.
+- Модули: пакет только ESM. `require('juce-ui')` не работает, нужен ESM-импорт или бандлер.
+
+## Установка
+
+```bash
+npm install juce-ui
+```
+
+Сборку можно поставить из репозитория: `npm i github:KirillYuzh/Juce#develop`.
+
+## Стили
+
+Стили приходят четырьмя CSS-входами. Подключите `styles.css` или `styles-core.css`:
+
+- `juce-ui/styles.css`: рекомендуемый вход с токенами, утилитами, стилями компонентов и `@font-face` шрифтов.
+- `juce-ui/styles-core.css`: то же без `@font-face`, для своих шрифтов.
+- `juce-ui/fonts.css`: только `@font-face` (Manrope, Linux Libertine, JetBrains Mono), в паре со `styles-core.css`.
+- `juce-ui/reset.css`: нормализатор для приложений без своего reset.
+
+```tsx
+import 'juce-ui/styles.css';
+```
+
+Документ остаётся у хоста: `body`, `a`, `button`, `ul` и заголовки не сбрасываются, поэтому `reset.css` подключают вручную.
+
+## Тема до первого кадра
+
+Серверный кадр уходит в тему по умолчанию, потому что `ThemeProvider` ставит `data-theme` в эффекте. Блокирующий скрипт в `<head>` до стилей и приложения применяет сохранённую тему раньше:
+
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+`themeInitScript` читает `localStorage[storageKey]`, сверяет значение со списком тем и невалидное заменяет на `defaultTheme`. `suppressHydrationWarning` нужен, потому что сервер не знает тему пользователя. `color-scheme` задаёт CSS по `data-theme`.
+
+Дальше тему ведёт `ThemeProvider` с тем же `storageKey`. Без ключа выбор не сохраняется:
+
+```tsx
+import { ThemeProvider } from 'juce-ui';
+
+<ThemeProvider defaultTheme="light" storageKey="juce-theme">
+  <App />
+</ThemeProvider>;
+```
+
+## Результат установки
+
+`import { Button } from 'juce-ui'` собирается без ошибок. Кнопка выглядит как в ките, на `<html>` стоит тема из `THEMES`, сохранённая тема применяется после перезагрузки без вспышки.
+
+Примеры в Storybook: <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink>, <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink>.
+
+<Aside type="caution" title="Только токены">
+  Цвет, радиусы и отступы приходят ролями `--tb-*`. Тема меняет только акценты, нейтрали у всех тем
+  общие. Подробности в «Токенах» и «Темах».
+</Aside>
+
+## Плохие практики
+
+- Красить компонент по имени темы: `[data-theme='ocean'] .card`. Тема меняет только роли `--tb-*`.
+- Писать цвет литералом. Цвет приходит из роли.
+- Импортировать пакет через `require`. Пакет только ESM.
+- Ставить тему только в `ThemeProvider`. Первый серверный кадр уйдёт в тему по умолчанию.

@@ -1,0 +1,54 @@
+---
+title: Слои и раскрытие
+description: Подсказки, карточки при наведении, куки, подтверждение и раскрытие.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Tooltip`, `HoverCard`, `CookieNotice`, `AlertDialog` и `Collapsible` показывают слой поверх страницы или раскрывают деталь.
+
+## Когда брать
+
+`Tooltip` для короткой подсказки, `HoverCard` для карточки при наведении, `CookieNotice` для плашки согласия, `AlertDialog` для опасного подтверждения, `Collapsible` для скрытой детали.
+
+## Импорт
+
+```tsx
+import { AlertDialog, Collapsible, CollapsibleContent, CollapsibleTrigger, CookieNotice, HoverCard, HoverCardContent, HoverCardTrigger, Tooltip } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Tooltip text="Скопировать ссылку">
+  <IconButton icon="link" label="Скопировать ссылку" />
+</Tooltip>
+<Collapsible>
+  <CollapsibleTrigger>Детали</CollapsibleTrigger>
+  <CollapsibleContent>Три запроса за сутки.</CollapsibleContent>
+</Collapsible>
+```
+
+## Состояния
+
+- `Tooltip text` открывается по наведению и фокусу, Escape закрывает, триггер получает `aria-describedby`.
+- `HoverCard` берёт `delay`, `closeDelay` и `defaultOpen`, Escape возвращает фокус на триггер.
+- `CookieNotice` принимает `text`, `actionLabel` и `onAccept`, после нажатия скрывается.
+- `AlertDialog` управляется `open` и `onOpenChange`, кнопки берут `confirmLabel` и `cancelLabel`.
+- `Collapsible` принимает `open`, `defaultOpen`, `onOpenChange` и `keepMounted`.
+
+## Доступность
+
+- `Tooltip` связан с триггером через `aria-describedby`, текст не заменяет доступное имя.
+- `AlertDialog` это модальный `alertdialog` без кнопки закрытия, фокус остаётся внутри.
+- `CollapsibleTrigger` несёт `aria-expanded` и `aria-controls`, закрытый контент получает `inert`.
+
+## Плохие практики
+
+- Прятать важный текст в `Tooltip`. Он доступен только по наведению и фокусу.
+- Собирать подтверждение на `Dialog`. Для опасного действия есть `AlertDialog`.
+- Оставлять `Tooltip` только с иконкой без подписи.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-feedback--tooltips">Подсказки</StoryLink>, <StoryLink id="primitives-feedback--cookie">Куки</StoryLink>, <StoryLink id="primitives-hover-card--default">Карточка при наведении</StoryLink>, <StoryLink id="primitives-alert-dialog--default">Подтверждение</StoryLink>, <StoryLink id="primitives-collapsible--default">Раскрытие</StoryLink>.

@@ -1,22 +1,28 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import styles from './Navigation.module.css';
 import { Icon } from './Icon';
+import { Text } from './Typography';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './Collapsible';
 import { cx } from '../../lib/cx';
 import { useControllableState } from '../../lib/use-controllable-state';
+import { useDomId } from '../../lib/use-id';
+import { useRovingFocus } from '../../lib/use-roving-focus';
+import { useLabels } from '../../lib/labels';
 
 export interface TabItem {
   id: string;
-  label: string;
+  label: ReactNode;
   content?: ReactNode;
 }
 
-export interface TabsProps {
+export type TabsVariant = 'segmented' | 'underline';
+
+export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   items: TabItem[];
   value?: string;
   defaultValue?: string;
   onChange?: (id: string) => void;
-  className?: string;
+  variant?: TabsVariant;
   label?: string;
 }
 
@@ -25,25 +31,24 @@ export function Tabs({
   value,
   defaultValue,
   onChange,
+  variant = 'segmented',
   className,
-  label = 'Разделы',
+  label,
+  ...rest
 }: TabsProps) {
-  const baseId = useId().replace(/:/g, '');
-  const [active, setActive] = useControllableState({
+  const labels = useLabels();
+  const baseId = useDomId();
+  const [active, setActive] = useControllableState<string | undefined>({
     value,
-    defaultValue: defaultValue ?? items[0]?.id ?? '',
-    onChange,
+    defaultValue: defaultValue ?? items[0]?.id,
+    onChange: (next) => {
+      if (next !== undefined) onChange?.(next);
+    },
   });
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  useEffect(() => {
-    if (value !== undefined) return;
-    if (!items.length) return;
-    if (!items.some((item) => item.id === active)) setActive(items[0].id);
-  }, [items, value, active, setActive]);
-
-  const activeIndex = items.findIndex((item) => item.id === active);
-  const currentIndex = activeIndex >= 0 ? activeIndex : items.length ? 0 : -1;
+  const currentIndex = items.findIndex((item) => item.id === active);
+  const focusIndex = currentIndex >= 0 ? currentIndex : items.length ? 0 : -1;
   const hasPanels = items.some((item) => item.content !== undefined);
   const tabId = (index: number) => `${baseId}-tab-${index}`;
   const panelId = (index: number) => `${baseId}-panel-${index}`;
@@ -55,34 +60,20 @@ export function Tabs({
     tabRefs.current[index]?.focus();
   };
 
-  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (!items.length) return;
-    switch (event.key) {
-      case 'ArrowRight':
-        event.preventDefault();
-        selectTab((index + 1) % items.length);
-        break;
-      case 'ArrowLeft':
-        event.preventDefault();
-        selectTab((index - 1 + items.length) % items.length);
-        break;
-      case 'Home':
-        event.preventDefault();
-        selectTab(0);
-        break;
-      case 'End':
-        event.preventDefault();
-        selectTab(items.length - 1);
-        break;
-    }
-  };
+  const onTabKeyDown = useRovingFocus({
+    count: items.length,
+    index: currentIndex,
+    onMove: selectTab,
+  });
 
   return (
     <>
       <div
         className={cx(styles.tabs, 'tb-scrollbar-hidden', className)}
+        data-variant={variant}
         role="tablist"
-        aria-label={label}
+        aria-label={label ?? labels.sections}
+        {...rest}
       >
         {items.map((item, index) => {
           const selected = index === currentIndex;
@@ -97,12 +88,19 @@ export function Tabs({
               role="tab"
               aria-selected={selected}
               aria-controls={hasPanels ? panelId(index) : undefined}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={index === focusIndex ? 0 : -1}
               className={cx(styles.tab, selected && styles.tabActive)}
               onClick={() => setActive(item.id)}
-              onKeyDown={(event) => onTabKeyDown(event, index)}
+              onKeyDown={onTabKeyDown}
             >
-              {item.label}
+              <Text
+                as="span"
+                size="m"
+                tone={variant === 'underline' && !selected ? 'secondary' : 'primary'}
+                weight={variant === 'underline' && selected ? 'medium' : 'regular'}
+              >
+                {item.label}
+              </Text>
             </button>
           );
         })}
@@ -130,14 +128,13 @@ export interface AccordionItem {
   content: ReactNode;
 }
 
-export interface AccordionProps {
+export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
   items: AccordionItem[];
   openId?: string | null;
   onOpenChange?: (id: string | null) => void;
   multiple?: boolean;
   defaultOpenIds?: string[];
   defaultOpenId?: string;
-  className?: string;
 }
 
 export function Accordion({
@@ -148,9 +145,15 @@ export function Accordion({
   defaultOpenIds,
   defaultOpenId,
   className,
+  ...rest
 }: AccordionProps) {
+  const controlledOpenIds = useMemo(
+    () => (openId === undefined ? undefined : openId === null ? [] : [openId]),
+    [openId]
+  );
+
   const [openIds, setOpenIds] = useControllableState<string[]>({
-    value: openId === undefined ? undefined : openId === null ? [] : [openId],
+    value: controlledOpenIds,
     defaultValue: defaultOpenIds ?? (defaultOpenId ? [defaultOpenId] : []),
     onChange: (next) => onOpenChange?.(next[0] ?? null),
   });
@@ -165,7 +168,7 @@ export function Accordion({
   };
 
   return (
-    <div className={cx(styles.accordion, className)}>
+    <div className={cx(styles.accordion, className)} {...rest}>
       {items.map((item) => {
         const open = openIds.includes(item.id);
         return (
@@ -177,13 +180,17 @@ export function Accordion({
             className={styles.accordionItem}
           >
             <CollapsibleTrigger className={styles.accordionButton}>
-              {item.title}
+              <Text as="span" size="l" weight="medium">
+                {item.title}
+              </Text>
               <span className={styles.accordionChevron}>
                 <Icon name="chevronDown" size={20} />
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent className={styles.accordionPanel}>
-              <div className={styles.accordionPanelInner}>{item.content}</div>
+              <Text as="div" size="m" tone="secondary" className={styles.accordionPanelInner}>
+                {item.content}
+              </Text>
             </CollapsibleContent>
           </Collapsible>
         );

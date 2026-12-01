@@ -3,14 +3,14 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import styles from './Popover.module.css';
 import { cx } from '../../../lib/cx';
-import { useDismiss } from '../../../lib/use-dismiss';
+import { useDomId } from '../../../lib/use-id';
+import { useDismiss, type DismissReason } from '../../../lib/use-dismiss';
 
 interface PopoverContextValue {
   open: boolean;
@@ -29,12 +29,10 @@ function usePopover(component: string): PopoverContextValue {
   return context;
 }
 
-export interface PopoverProps {
+export interface PopoverProps extends React.HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  className?: string;
-  children: ReactNode;
 }
 
 export function Popover({
@@ -43,6 +41,7 @@ export function Popover({
   onOpenChange,
   className,
   children,
+  ...rest
 }: PopoverProps) {
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const open = openProp ?? innerOpen;
@@ -50,14 +49,25 @@ export function Popover({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const contentId = useId();
+  const restoreFocus = useRef(false);
+  const contentId = useDomId();
 
-  const setOpen = useCallback(
+  const rawSetOpen = useCallback(
     (next: boolean) => {
       if (openProp === undefined) setInnerOpen(next);
       onOpenChange?.(next);
     },
     [openProp, onOpenChange]
+  );
+
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (!next) {
+        restoreFocus.current = contentRef.current?.contains(document.activeElement) === true;
+      }
+      rawSetOpen(next);
+    },
+    [rawSetOpen]
   );
 
   useEffect(() => {
@@ -68,17 +78,21 @@ export function Popover({
     target.focus();
   }, [open]);
 
-  const close = useCallback(() => setOpen(false), [setOpen]);
-  useDismiss(wrapperRef, { onDismiss: close, enabled: open });
+  const dismiss = useCallback(
+    (reason: DismissReason) => {
+      restoreFocus.current = reason === 'escape';
+      rawSetOpen(false);
+    },
+    [rawSetOpen]
+  );
+  useDismiss({ open, onDismiss: dismiss, ref: wrapperRef });
 
   const wasOpen = useRef(false);
   useEffect(() => {
-    if (wasOpen.current && !open) {
-      const active = document.activeElement;
-      if (!active || active === document.body || contentRef.current?.contains(active)) {
-        triggerRef.current?.focus();
-      }
+    if (wasOpen.current && !open && restoreFocus.current) {
+      triggerRef.current?.focus();
     }
+    restoreFocus.current = false;
     wasOpen.current = open;
   }, [open]);
 
@@ -86,14 +100,14 @@ export function Popover({
     <PopoverContext.Provider
       value={{ open, setOpen, wrapperRef, triggerRef, contentRef, contentId }}
     >
-      <div ref={wrapperRef} className={cx(styles.wrapper, className)}>
+      <div ref={wrapperRef} className={cx(styles.wrapper, className)} {...rest}>
         {children}
       </div>
     </PopoverContext.Provider>
   );
 }
 
-export interface PopoverTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface PopoverTriggerProps extends React.ComponentPropsWithRef<'button'> {
   children: ReactNode;
 }
 
@@ -101,6 +115,7 @@ export function PopoverTrigger({
   className,
   children,
   onClick,
+  ref: forwardedRef,
   'aria-haspopup': ariaHaspopup = 'dialog',
   ...rest
 }: PopoverTriggerProps) {
@@ -108,7 +123,12 @@ export function PopoverTrigger({
   return (
     <button
       {...rest}
-      ref={popover.triggerRef}
+      ref={(node) => {
+        popover.triggerRef.current = node;
+        if (typeof forwardedRef === 'function') forwardedRef(node);
+        else if (forwardedRef)
+          (forwardedRef as { current: HTMLButtonElement | null }).current = node;
+      }}
       type="button"
       className={cx(styles.trigger, className)}
       aria-haspopup={ariaHaspopup}

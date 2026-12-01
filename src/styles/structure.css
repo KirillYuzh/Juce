@@ -41,6 +41,17 @@
   --tb-font-quote: 'Linux Libertine', 'Linux Libertine O', Georgia, 'Times New Roman', serif;
   --tb-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  --tb-type-size-xs: 12px;
+  --tb-type-size-s: 13px;
+  --tb-type-size-m: 15px;
+  --tb-type-size-l: 17px;
+  --tb-type-size-xl: 20px;
+  --tb-type-line-xs: 18px;
+  --tb-type-line-s: 20px;
+  --tb-type-line-m: 24px;
+  --tb-type-line-l: 24px;
+  --tb-type-line-xl: 28px;
+
   --tb-container: 1152px;
   --tb-gutter: 24px;
   --tb-header-height: 64px;

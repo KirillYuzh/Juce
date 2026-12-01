@@ -25,12 +25,25 @@ describe('safeHref', () => {
     expect(safeHref(input)).toBe(input);
   });
 
-  it.each(['#id', '?q=1', './a', '../a', '/a', '/relative/path', 'example.com/x'])(
-    'keeps relative %s as is',
-    (input) => {
-      expect(safeHref(input)).toBe(input);
-    }
-  );
+  it.each([
+    '#anchor',
+    '#id',
+    '?page=2',
+    '?q=1',
+    './a.png',
+    './a',
+    '../up/a.png',
+    '../a',
+    '/docs',
+    '/a',
+    '/relative/path',
+    '/about',
+    '?q=1',
+    '#x',
+    'example.com/x',
+  ])('keeps relative %s as is', (input) => {
+    expect(safeHref(input)).toBe(input);
+  });
 
   it('normalises a scheme written in another case', () => {
     expect(safeHref('HTTPS://Example.com/A')).toBe('https://example.com/A');
@@ -46,7 +59,11 @@ describe('safeHref', () => {
     'vbscript:msgbox(1)',
     'file:///etc/passwd',
     '//evil.example',
+    '//evil.example/logo.png',
     '//host/path',
+    '\\\\evil.example',
+    '\\/evil.example',
+    '/\\evil.example',
     'localhost:3000',
     '',
     '   ',

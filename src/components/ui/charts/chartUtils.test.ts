@@ -6,6 +6,7 @@ import {
   bandIndex,
   labelStep,
   linePath,
+  measureLabelWidth,
   niceStep,
   pointerIndex,
   signedTicks,
@@ -75,12 +76,41 @@ describe('arcPath', () => {
     expect(path.endsWith('Z')).toBe(true);
     expect(path).toContain('A40,40');
   });
+
+  it('draws a full turn as two arcs so the circle is visible', () => {
+    const pie = arcPath(50, 50, 0, 40, -Math.PI / 2, (Math.PI * 3) / 2);
+    expect(pie.match(/A40,40/g)).toHaveLength(2);
+
+    const ring = arcPath(50, 50, 20, 40, -Math.PI / 2, (Math.PI * 3) / 2);
+    expect(ring.match(/A40,40/g)).toHaveLength(2);
+    expect(ring.match(/A20,20/g)).toHaveLength(2);
+  });
 });
 
 describe('labelStep', () => {
   it('always keeps at least one label per gap', () => {
     expect(labelStep(12, 600, 64)).toBe(2);
     expect(labelStep(120, 640, 64)).toBe(12);
+  });
+
+  it('never forces two slots into a width that fits one label', () => {
+    expect(labelStep(3, 300, 800)).toBe(3);
+    expect(labelStep(8, 320, 240)).toBe(8);
+  });
+
+  it('keeps every second label at a width and gap that fit two', () => {
+    expect(labelStep(6, 348, 64)).toBe(2);
+  });
+});
+
+describe('measureLabelWidth', () => {
+  it('estimates the widest label from its length without canvas', () => {
+    expect(measureLabelWidth([], '400 12px sans-serif')).toBe(0);
+    expect(measureLabelWidth(['abcd', 'abc'], '400 12px sans-serif')).toBe(28);
+  });
+
+  it('scales the estimate with the parsed font size', () => {
+    expect(measureLabelWidth(['abcd'], '400 24px sans-serif')).toBe(56);
   });
 });
 

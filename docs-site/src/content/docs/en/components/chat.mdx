@@ -1,0 +1,50 @@
+---
+title: Assistant conversation
+description: Ready conversation screen with history, composer and answer.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Chat` builds a conversation screen from a header, a message feed and a composer.
+
+## When to use
+
+For an assistant with message history and sending. A single answer is `Markdown`.
+
+## Import
+
+```tsx
+import { Chat, type ChatMessage } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+const messages: ChatMessage[] = [{ id: '1', role: 'user', content: 'Hello' }];
+
+<Chat messages={messages} onSend={({ text }) => send(text)} title="Assistant" />;
+```
+
+## States
+
+- `messages` carries the history, `onSend` receives `{ text, files }`.
+- `onStop` and `status` switch the stop button and streaming.
+- `emptyTitle` and `emptyText` set the empty state, `emptyState` replaces it.
+- `showReasoning` and `showSources` show the reasoning and sources blocks.
+- `header` replaces the whole header.
+
+## Accessibility
+
+- The feed is `role="log"` with `aria-busy` during streaming.
+- The composer is a labeled field with `aria-label`.
+- Answers are text, markup goes through `Markdown`.
+
+## Bad practices
+
+- Keep the network request inside `Chat`. The component receives data as props.
+- Skip the header copy. Without `title` and `subtitle` the header does not render.
+- Drop `files` from `onSend`. The payload carries text and files.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="chat-conversation--conversation">Conversation</StoryLink>.

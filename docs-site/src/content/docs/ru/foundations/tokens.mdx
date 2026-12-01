@@ -1,0 +1,93 @@
+---
+title: Токены
+description: Роли цвета, шкалы отступов, радиусов, типографики и движения.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Компонент берёт цвет, отступ, радиус, шрифт и движение из ролей `--tb-*`. Литералы в CSS запрещены, поэтому тема и структурные настройки меняются без правки компонентов.
+
+## Цвет и роли
+
+Нейтрали объявлены один раз через `light-dark()` без оттенка, тема задаёт акценты.
+
+| Роль                                                           | Назначение                                  |
+| -------------------------------------------------------------- | ------------------------------------------- |
+| `--tb-bg`, `--tb-surface`                                      | фон страницы и поверхность карточки         |
+| `--tb-text-primary`                                            | основной текст                              |
+| `--tb-text-secondary`, `--tb-text-tertiary`, `--tb-text-muted` | вторичный текст                             |
+| `--tb-border`                                                  | граница-разделитель                         |
+| `--tb-primary`                                                 | главный акцент (кнопка, активное состояние) |
+| `--tb-accent`, `--tb-accent-soft`, `--tb-accent-text`          | смысловой акцент и его подложка             |
+
+Имя роли описывает назначение, значение приходит из темы, поэтому `--tb-blue` не бывает. Полный набор в Storybook: <StoryLink id="foundations-tokens--colors">Цвета</StoryLink>.
+
+## Отступы
+
+Шкала `--tb-space-*` кратна 4px: `--tb-space-1: 4px`, `2: 8px`, `3: 12px`, `4: 16px`,
+`5: 20px`, `6: 24px`, `8: 32px`, `10: 40px`, `12: 48px`, `16: 64px`, `20: 80px`,
+`24: 96px`, `32: 128px`. Ключ означает множитель.
+
+`gap`, `padding` и `margin` берутся только из шкалы, литерал валит `npm run lint:css`. Живой набор в Storybook: <StoryLink id="foundations-tokens--spacing">Отступы</StoryLink>.
+
+## Радиусы
+
+Шкала и роли живут в `src/styles/structure.css`, форма от темы не зависит.
+
+| Токен              | Значение |
+| ------------------ | -------- |
+| `--tb-radius-xxs`  | 4px      |
+| `--tb-radius-xs`   | 8px      |
+| `--tb-radius-s`    | 12px     |
+| `--tb-radius-m`    | 16px     |
+| `--tb-radius-l`    | 24px     |
+| `--tb-radius-pill` | 999px    |
+
+Роли: `--tb-radius-control` (равна `s`), `--tb-radius-surface` (равна `l`), `--tb-radius-popover`
+(равна `m`), `--tb-radius-chip` и `--tb-radius-switch` (равны `pill`), `--tb-radius-avatar`
+(равна `--tb-radius-circle`, 50%).
+
+Проп `radius` принимает только `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, число не принимается.
+
+Вложенный радиус компонент считает сам. Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`, ребёнок берёт радиус родителя минус отступ, пока отступ меньше половины радиуса, иначе оставляет свой. Явный `radius` отключает расчёт. Разницу считает `nestedRadius` из `lib/radius`, в CSS она записана так:
+
+```
+max(0px, calc(var(--tb-radius-parent) - var(--tb-radius-parent-padding)))
+```
+
+Примеры в Storybook: <StoryLink id="prebuilt-layout--nested-radius">Вложенный радиус</StoryLink>.
+
+## Типографика
+
+Семейства: `--tb-font-heading` и `--tb-font-text` (Manrope), `--tb-font-quote` (Linux Libertine), `--tb-font-mono` (JetBrains Mono).
+
+| Токен                                     | Размер / строка |
+| ----------------------------------------- | --------------- |
+| `--tb-type-size-xs` / `--tb-type-line-xs` | 12 / 18px       |
+| `--tb-type-size-s` / `--tb-type-line-s`   | 13 / 20px       |
+| `--tb-type-size-m` / `--tb-type-line-m`   | 15 / 24px       |
+| `--tb-type-size-l` / `--tb-type-line-l`   | 17 / 24px       |
+| `--tb-type-size-xl` / `--tb-type-line-xl` | 20 / 28px       |
+
+Шкалой пользуются `Text` и поля ввода. Примеры в Storybook: <StoryLink id="foundations-tokens--typography">Типографика</StoryLink>, <StoryLink id="foundations-tokens--icons">Иконки</StoryLink>.
+
+## Движение
+
+`--tb-duration-fast` 120ms, `--tb-duration-base` 180ms, `--tb-duration-slow` 280ms. Кривые `--tb-ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`) и `--tb-ease-out`. Служебные циклы: `spin`, `blink`, `shimmer`, `ambient`, `ambient-slow`.
+
+## Плохие практики
+
+Всё это ловит `npm run lint:css`.
+
+- Писать цвет литералом, например `#1f6feb`. Цвет приходит из роли `--tb-*`.
+- Красить компонент по имени темы: `[data-theme='ocean'] .card`. Тема меняет только роли `--tb-*`.
+- Ставить отступ или радиус числом. Значение берут из шкалы `--tb-space-*` или `--tb-radius-*`.
+- Объявлять `:hover` вне `@media (hover: hover)`. Линтер принимает только этот вариант.
+- Писать `transition: all` или время без токена. Свойство перечисляют явно, время берут из `--tb-duration-*`.
+- Добавлять локальный `@media (prefers-reduced-motion: reduce)` в CSS-модуле. Правка живёт в `src/styles/motion.css`.
+
+Вендорный CSS в `src/patterns/using-other-libs` под правила кита не попадает.
+
+## Долг по отступам
+
+Литералы отступов, которые уже есть в коде, закреплены в `tools/css-token-baseline.json`. Новый литерал валит линтер, поэтому база двигается только вниз: `node scripts/check-css.mjs --write-baseline` перезаписывает её, если долг не вырос. Рост требует явного `--force`.

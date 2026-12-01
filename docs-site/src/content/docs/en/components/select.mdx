@@ -1,0 +1,49 @@
+---
+title: Select
+description: Single choice from a list and multiple choice with chips.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Select` picks one value from a list, `ChipSelect` holds a set of values.
+
+## When to use
+
+For one value use `Select`, for several use `ChipSelect`. For two states, `Switch` is enough.
+
+## Import
+
+```tsx
+import { ChipSelect, Select } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Select label="Language" options={languages} value={language} onChange={setLanguage} />
+<ChipSelect label="Topics" options={directions} value={tags} onChange={setTags} />
+```
+
+## States
+
+- `Select` holds the open menu, the active option and the selected value.
+- `ChipSelect` is controlled by a `value` array and an `onChange` callback.
+- `disabled` and `error` work on both, `required` adds an asterisk and `aria-required`; `Select` does not run native form validation: an empty required `Select` is checked by the app.
+- `size` takes `l`, `m`, `s`: heights 56/44/36, chips 48/40/32.
+- `Select` with `name` submits its value in a form through a hidden input.
+
+## Accessibility
+
+- `Select` is a button with `aria-haspopup="listbox"`, the list has `role="listbox"`, options have `role="option"`.
+- Arrows move the active option, Enter and Space select, Escape closes.
+- `ChipSelect` is a group of chips, each with `aria-pressed`.
+
+## Bad practices
+
+- Build a custom list from `div`. Use `Select`.
+- Store selected chips as a string. `ChipSelect` expects a `string[]`.
+- Drop the label. Use `aria-label` for a short caption.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-forms--selects">Selects</StoryLink>, <StoryLink id="primitives-forms--input-sizes">Sizes</StoryLink>, <StoryLink id="primitives-forms--multiple-choice">Multiple choice</StoryLink>.

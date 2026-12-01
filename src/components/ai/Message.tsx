@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import styles from './Message.module.css';
 import { IconButton } from '../ui/Button';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 export type MessageAlign = 'start' | 'end';
 export type BubbleVariant = 'muted' | 'accent' | 'outline';
@@ -11,13 +12,10 @@ export function Message({
   align = 'start',
   children,
   className,
-}: {
-  align?: MessageAlign;
-  children: ReactNode;
-  className?: string;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement> & { align?: MessageAlign }) {
   return (
-    <div className={cx(styles.message, className)} data-align={align}>
+    <div className={cx(styles.message, className)} data-align={align} {...rest}>
       {children}
     </div>
   );
@@ -26,28 +24,31 @@ export function Message({
 export function MessageContent({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.content, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.content, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
 export function MessageFooter({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.footer, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.footer, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
-export interface MessageReactionsProps {
+export interface MessageReactionsProps extends React.HTMLAttributes<HTMLDivElement> {
   content: string;
   onRetry?: () => void;
   retryOnly?: boolean;
-  className?: string;
 }
 
 export function MessageReactions({
@@ -55,17 +56,19 @@ export function MessageReactions({
   onRetry,
   retryOnly = false,
   className,
+  ...rest
 }: MessageReactionsProps) {
+  const labels = useLabels();
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const { copied, copy } = useCopy(content);
 
   if (retryOnly) {
     if (!onRetry) return null;
     return (
-      <MessageFooter className={className}>
+      <MessageFooter className={className} {...rest}>
         <IconButton
           icon="refresh"
-          label="Повторить ответ"
+          label={labels.retryResponse}
           size="xs"
           variant="ghost"
           onClick={onRetry}
@@ -75,17 +78,17 @@ export function MessageReactions({
   }
 
   return (
-    <MessageFooter className={className}>
+    <MessageFooter className={className} {...rest}>
       <IconButton
         icon={copied ? 'check' : 'copy'}
-        label={copied ? 'Скопировано' : 'Скопировать ответ'}
+        label={copied ? labels.copied : labels.copyResponse}
         size="xs"
         variant="ghost"
         onClick={copy}
       />
       <IconButton
         icon={vote === 'up' ? 'thumbsUpFilled' : 'thumbsUp'}
-        label="Полезный ответ"
+        label={labels.helpfulResponse}
         size="xs"
         variant="ghost"
         aria-pressed={vote === 'up'}
@@ -93,7 +96,7 @@ export function MessageReactions({
       />
       <IconButton
         icon={vote === 'down' ? 'thumbsDownFilled' : 'thumbsDown'}
-        label="Неполезный ответ"
+        label={labels.unhelpfulResponse}
         size="xs"
         variant="ghost"
         aria-pressed={vote === 'down'}
@@ -102,7 +105,7 @@ export function MessageReactions({
       {onRetry && (
         <IconButton
           icon="refresh"
-          label="Повторить ответ"
+          label={labels.retryResponse}
           size="xs"
           variant="ghost"
           onClick={onRetry}
@@ -117,14 +120,18 @@ export function Bubble({
   variant = 'muted',
   children,
   className,
-}: {
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement> & {
   align?: MessageAlign;
   variant?: BubbleVariant;
-  children: ReactNode;
-  className?: string;
 }) {
   return (
-    <div className={cx(styles.bubble, className)} data-align={align} data-variant={variant}>
+    <div
+      className={cx(styles.bubble, className)}
+      data-align={align}
+      data-variant={variant}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -133,9 +140,11 @@ export function Bubble({
 export function BubbleContent({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.bubbleContent, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.bubbleContent, className)} {...rest}>
+      {children}
+    </div>
+  );
 }

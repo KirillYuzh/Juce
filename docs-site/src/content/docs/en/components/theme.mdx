@@ -1,0 +1,54 @@
+---
+title: Themes and labels
+description: Theme provider, nested theme, switcher and label dictionary.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`ThemeProvider`, `ThemeScope`, `ThemePicker`, `THEMES` and `LabelsProvider` set the theme and interface copy.
+
+## When to use
+
+`ThemeProvider` for the app theme, `ThemeScope` for a nested block, `ThemePicker` for a switcher, `LabelsProvider` for the label dictionary.
+
+## Import
+
+```tsx
+import { LabelsProvider, THEMES, ThemePicker, ThemeProvider, ThemeScope } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<ThemeProvider defaultTheme="light" storageKey="juce-theme">
+  <LabelsProvider labels={{ sendMessage: 'Send' }}>
+    <ThemePicker label="Theme" />
+    <ThemeScope theme="dark">{preview}</ThemeScope>
+  </LabelsProvider>
+</ThemeProvider>
+```
+
+## States
+
+- `ThemeProvider` takes `theme`, `defaultTheme`, `onThemeChange` and `storageKey`.
+- A controlled `theme` stops writes to `localStorage`, the theme goes to `html` through `data-theme`.
+- `ThemeScope theme` sets the theme for a subtree and leaves the rest of the page alone.
+- `ThemePicker variant` is `named` or `dots`, the list comes from `THEMES`.
+- `THEMES` lists nine themes with a `mode` field.
+- `LabelsProvider labels` extends the parent dictionary and `defaultLabels`.
+
+## Accessibility
+
+- `ThemePicker` is a labelled group, each theme has `aria-pressed` and a name.
+- `LabelsProvider` changes accessible names and statuses, the strings must stay clear.
+- The theme switcher does not override the system preference for the user.
+
+## Bad practices
+
+- Branch a component by theme name. Use the `--tb-*` roles.
+- Keep the theme in screen state. `ThemeProvider` exists for it.
+- Duplicate labels in each component. Collect them in `LabelsProvider`.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink>, <StoryLink id="foundations-theme-scopes--two-themes">Nested themes</StoryLink>, <StoryLink id="primitives-theme-picker--named">Switcher</StoryLink>.

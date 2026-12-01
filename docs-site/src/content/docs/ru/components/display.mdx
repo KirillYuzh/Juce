@@ -1,0 +1,51 @@
+---
+title: Разделители и прогресс
+description: Разделители, логотип, прогресс и индикаторы загрузки.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Divider`, `Logo`, `Progress`, `Spinner`, `Icon` и `Shimmer` закрывают мелкие задачи отображения.
+
+## Когда брать
+
+`Divider` разделяет блоки, `Logo` ставит знак, `Progress` показывает ход задачи, `Spinner` ждёт без счёта, `Icon` рисует пиктограмму, `Shimmer` подменяет текст.
+
+## Импорт
+
+```tsx
+import { Divider, Icon, Logo, Progress, Shimmer, Spinner } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Logo />
+<Progress value={64} label="Загрузка файла" />
+<Spinner size={20} />
+<Divider />
+```
+
+## Состояния
+
+- `Progress` принимает `value` от 0 до 100, значение обрезается, `tone` задаёт `accent` или `brand`, `label` называет прогресс.
+- `Spinner size` в пикселях, по умолчанию 24, подпись берётся из `defaultLabels.loading`.
+- `Icon name` берёт имя из набора, `size` по умолчанию 24, остальные пропсы уходят в `svg`.
+- `Shimmer` крутит `values` или показывает `value`, `once`, `reverse` и `duration` меняют поведение.
+- `Divider` это `hr`, `Logo label` по умолчанию `Джус`.
+
+## Доступность
+
+- `Progress` имеет `role="progressbar"` и значения `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, без `label` прогресс безымянный.
+- `Spinner` объявляет `role="status"` и подпись загрузки.
+- `Icon` по умолчанию `aria-hidden`, для смысловой иконки задайте `aria-label` и `aria-hidden={false}`.
+
+## Плохие практики
+
+- Анимировать ширину полосы вручную. Берите `Progress`.
+- Ставить логотип картинкой. Берите `Logo`.
+- Показывать неизвестное время прогрессом. Для этого есть `Spinner`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-display--dividers">Разделители</StoryLink>, <StoryLink id="primitives-display--logos">Логотипы</StoryLink>, <StoryLink id="primitives-display--progress-bars">Прогресс</StoryLink>, <StoryLink id="primitives-display--spinners">Спиннеры</StoryLink>, <StoryLink id="primitives-display--icons-gallery">Иконки</StoryLink>, <StoryLink id="utilities-effects--shimmer-story">Shimmer</StoryLink>.

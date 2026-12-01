@@ -1,0 +1,55 @@
+---
+title: Оболочка чата
+description: Список чатов, раскладка с панелью и прокрутка сообщений.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`ChatList`, `ChatLayout`, `ChatSidebarToggle`, `MessageScroller` и `MessageScrollerProvider` собирают оболочку чата.
+
+## Когда брать
+
+Когда экран держит список чатов сбоку, основную ленту и прокрутку к последнему сообщению.
+
+## Импорт
+
+```tsx
+import { ChatLayout, ChatList, ChatSidebarToggle, MessageScroller, MessageScrollerProvider } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<ChatLayout sidebar={<><ChatSidebarToggle /><ChatList chats={chats} activeId={id} onSelect={openChat} /></>}>
+  <MessageScrollerProvider autoScroll>
+    <MessageScroller.Root><MessageScroller.Viewport>{messages}</MessageScroller.Viewport></MessageScroller.Root>
+  </MessageScrollerProvider>
+</ChatLayout>
+```
+
+## Состояния
+
+- `ChatLayout sidebarSide` это `left` или `right`, `sidebarOpen` и `defaultSidebarOpen` управляют панелью, `sidebarWidth` по умолчанию 240.
+- `ChatList` берёт `chats`, `activeId`, `onSelect`, `onCreate`, `onDelete`, `onCopy` и `onDownload`.
+- `ChatList loading` показывает скелеты, `searchable` включает поиск, `emptyText` задаёт пустоту.
+- `ChatSidebarToggle` переключает панель и меняет стрелку по стороне.
+- `MessageScrollerProvider` берёт `autoScroll`, `defaultScrollPosition`, `resetKey` и порог края.
+- `MessageScroller` это набор `Root`, `Viewport`, `Content`, `Item` и `Button`.
+- `MessageScroller.Item scrollAnchor` задаёт якорь, `Button direction` прокручивает к началу или концу.
+
+## Доступность
+
+- `ChatLayout` делает закрытую панель `inert`, фокус не уходит в скрытый список.
+- `ChatSidebarToggle` несёт `aria-expanded` и подпись из `defaultLabels`.
+- `MessageScroller.Viewport` это регион с подписью, `Content` имеет `role="log"` и `aria-relevant="additions"`.
+- `MessageScroller.Button` блокируется, когда прокручивать некуда.
+
+## Плохие практики
+
+- Держать прокрутку своим `useEffect` на каждом сообщении. Берите `MessageScrollerProvider`.
+- Рисовать свою кнопку панели. Для неё есть `ChatSidebarToggle`.
+- Хранить выбранный чат внутри списка. Передавайте `activeId`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="chat-sidebar--default">Список чатов</StoryLink>, <StoryLink id="chat-sidebar--loading">Загрузка списка</StoryLink>, <StoryLink id="chat-message-scroller--default">Прокрутка</StoryLink>, <StoryLink id="chat-conversation--sidebar-left">Оболочка</StoryLink>.

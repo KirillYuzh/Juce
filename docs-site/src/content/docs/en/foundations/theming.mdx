@@ -1,0 +1,62 @@
+---
+title: Theming
+description: One data-theme attribute, neutrals through light-dark and a first frame without flicker.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+A theme switches with the `data-theme` attribute on a container, usually `<html>`. Components read only `--tb-*` roles, so a new theme needs no component edits. Radii, fonts and motion are structural roles in `src/styles/structure.css`, and the `.dark` class is gone.
+
+## Values
+
+| `data-theme`                              | Mode            |
+| ----------------------------------------- | --------------- |
+| `light` (default)                         | light           |
+| `dark`                                    | dark            |
+| `heroui`, `heroui-dark`                   | HeroUI palettes |
+| `ocean`, `dune`, `dusk`, `silk`, `aurora` | dark presets    |
+
+The theme list and types are in `src/styles/themes.ts`, the values in `src/styles/tokens.css` and `src/styles/themes-presets.css`.
+
+`ThemeScope` from the package sets `data-theme` and resets the parent theme, so `<ThemeScope theme="light">` and `<ThemeScope theme="dark">` side by side give two themes on one page.
+
+## Neutrals and accents
+
+Surfaces, text, borders and the grey scale are declared once per mode through `light-dark()` and carry no hue. A theme sets accents: `--tb-primary*`, `--tb-accent*`, `--link`, `--link-hover`, `--tb-border-on-primary`, and dark presets also set `--tb-rb-horizon`, `--tb-rb-wave`, `--tb-rb-crest`.
+
+`src/styles/contrast.test.ts` holds the 60-30-10 rule: text on `--tb-bg`, `--tb-surface` and `--tb-bg-secondary` at 4.5 or above, `--tb-border-control` on surfaces at 3 or above, every theme resolves every role, no neutral override, and neutrals stay achromatic.
+
+`color-scheme` comes from CSS only: `light` in the shared block, `dark` in dark themes and presets.
+
+## First frame
+
+`ThemeProvider` sets `data-theme` in an effect, so a server-rendered first frame uses the default theme. A script in `<head>`, before the styles and the app, sets the theme earlier:
+
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+`themeInitScript` reads `localStorage[storageKey]`, matches the value against `THEMES` and sets `data-theme`. An invalid value falls back to `defaultTheme`. `suppressHydrationWarning` is there because the server cannot know the user's theme. `ThemeProvider` reads the same storage or `defaultTheme`, and `setTheme` writes the choice.
+
+`npm run test` runs `src/styles/contrast.test.ts`. Examples in Storybook: <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink>, <StoryLink id="foundations-tokens--themes">Themes</StoryLink>.
+
+## Bad practices
+
+- Style a component by theme name: `[data-theme='ocean'] .card`. A theme changes only the `--tb-*` roles.
+- Write a colour literal or set a colour inline. The colour comes from a role.
+- Add a new theme by editing components. A new theme is one block of accent roles.

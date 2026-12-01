@@ -1,0 +1,62 @@
+---
+title: Темы
+description: Один атрибут data-theme, нейтрали через light-dark и первый кадр без мигания.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Тема переключается атрибутом `data-theme` на контейнере, обычно на `<html>`. Компоненты читают только роли `--tb-*`, поэтому новая тема не требует правок в них. Радиусы, шрифты и движение задают структурные роли из `src/styles/structure.css`, класс `.dark` удалён.
+
+## Значения
+
+| `data-theme`                              | Режим          |
+| ----------------------------------------- | -------------- |
+| `light` (по умолчанию)                    | светлая        |
+| `dark`                                    | тёмная         |
+| `heroui`, `heroui-dark`                   | палитры HeroUI |
+| `ocean`, `dune`, `dusk`, `silk`, `aurora` | тёмные пресеты |
+
+Список тем и типы лежат в `src/styles/themes.ts`, значения в `src/styles/tokens.css` и `src/styles/themes-presets.css`.
+
+`ThemeScope` из пакета ставит `data-theme` и сбрасывает тему родителя, поэтому `<ThemeScope theme="light">` и `<ThemeScope theme="dark">` рядом дают две темы на одной странице.
+
+## Нейтрали и акценты
+
+Поверхности, текст, границы и серая шкала объявлены один раз на режим через `light-dark()` без оттенка. Тема задаёт акценты `--tb-primary*`, `--tb-accent*`, `--link`, `--link-hover`, `--tb-border-on-primary`, у тёмных пресетов ещё `--tb-rb-horizon`, `--tb-rb-wave`, `--tb-rb-crest`.
+
+Правило 60-30-10 держит `src/styles/contrast.test.ts`: текст на `--tb-bg`, `--tb-surface` и `--tb-bg-secondary` не ниже 4.5, `--tb-border-control` на поверхностях не ниже 3, каждая тема разрешает все роли, нейтраль не переопределяется, нейтральные роли ахроматичны.
+
+`color-scheme` пишется только из CSS: `light` в общем блоке, `dark` в тёмных темах и пресетах.
+
+## Первый кадр
+
+`ThemeProvider` ставит `data-theme` в эффекте, поэтому серверный кадр уходит в тему по умолчанию. Скрипт в `<head>` до стилей и приложения выставляет тему раньше:
+
+```tsx
+import { themeInitScript } from 'juce-ui';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript({ storageKey: 'juce-theme', defaultTheme: 'light' }),
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+`themeInitScript` читает `localStorage[storageKey]`, сверяет значение со списком `THEMES` и ставит `data-theme`. Невалидное значение заменяется на `defaultTheme`. `suppressHydrationWarning` нужен, потому что сервер не знает тему пользователя. `ThemeProvider` читает то же хранилище или `defaultTheme`, а `setTheme` пишет выбор.
+
+`npm run test` прогоняет `src/styles/contrast.test.ts`. Примеры в Storybook: <StoryLink id="foundations-theme-provider--default">Theme provider</StoryLink>, <StoryLink id="foundations-tokens--themes">Темы</StoryLink>.
+
+## Плохие практики
+
+- Красить компонент по имени темы: `[data-theme='ocean'] .card`. Тема меняет только роли `--tb-*`.
+- Писать цвет литералом или задавать его инлайном. Цвет приходит из роли.
+- Добавлять новую тему правкой компонентов. Новая тема это один блок акцентных ролей.

@@ -5,8 +5,6 @@ import { Badge } from '../ui/Display';
 const meta = {
   title: 'Prebuilt/Detail card',
   component: DetailCard,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof DetailCard>;
 
 export default meta;

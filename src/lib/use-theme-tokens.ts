@@ -22,21 +22,26 @@ const EMPTY: ThemeTokens = { bg: '', text: '', accent: '', primary: '', dark: fa
 const PROBE_STYLE =
   'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
 
+// Проба пишет style в наблюдаемое поддерево, поэтому её мутации отличаем от чужих.
+const PROBE_ATTR = 'data-tb-token-probe';
+
 // var(--role, SENTINEL): необъявленный токен даёт sentinel вместо наследования
 // цвета хоста, поэтому неразрешённый токен видно, а не путается с валидным цветом.
 const SENTINEL = 'rgb(1, 2, 3)';
 const SENTINEL_FILL = '#010203';
 const HEX_CACHE_LIMIT = 256;
 
+// canvas/esm-библиотеки принимают hex и rgb(), а тема может выдать oklch/color():
+// приводим всё к hex, чтобы цветовые пропсы не зависели от того, чем записан токен.
+const PARSEABLE_COLOR = /^(#|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\(|color\()/i;
+
 let hexProbe: CanvasRenderingContext2D | null = null;
 const hexCache = new Map<string, string>();
 
-// canvas/esm-библиотеки принимают hex и rgb(), а тема может выдать oklch/color():
-// приводим всё к hex, чтобы цветовые пропсы не зависели от того, чем записан токен.
 // Альфа меньше единицы уходит в hex8, иначе прозрачность токена теряется.
 // Возвращает '' для пустого и невалидного цвета.
 function toHex(color: string): string {
-  if (!color) return '';
+  if (!PARSEABLE_COLOR.test(color)) return color;
   const cached = hexCache.get(color);
   if (cached !== undefined) return cached;
   hexProbe ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -60,14 +65,19 @@ function toHex(color: string): string {
   return value;
 }
 
-const scopeCache = new WeakMap<HTMLElement, { key: string; tokens: ThemeTokens }>();
+// Кеш привязан к хосту и к номеру поколения: смена темы или инлайновых
+// переменных поднимает поколение и обесценивает все записи сразу.
+let generation = 0;
+const tokenCache = new WeakMap<HTMLElement, { key: string; tokens: ThemeTokens }>();
 
 function read(element: HTMLElement): ThemeTokens {
-  const scope = (element.closest('[data-theme]') ?? document.documentElement) as HTMLElement;
-  const key = scope.getAttribute('data-theme') ?? '';
-  const cached = scopeCache.get(scope);
+  const scope = element.closest('[data-theme]');
+  const key = `${generation}#${scope?.getAttribute('data-theme') ?? ''}`;
+  const cached = tokenCache.get(element);
   if (cached?.key === key) return cached.tokens;
+
   const probe = document.createElement('span');
+  probe.setAttribute(PROBE_ATTR, '');
   probe.style.cssText = PROBE_STYLE;
   element.appendChild(probe);
   const style = getComputedStyle(probe);
@@ -83,7 +93,7 @@ function read(element: HTMLElement): ThemeTokens {
     dark: style.colorScheme === 'dark',
   };
   probe.remove();
-  scopeCache.set(scope, { key, tokens });
+  tokenCache.set(element, { key, tokens });
   return tokens;
 }
 
@@ -99,15 +109,20 @@ const listeners = new Set<Listener>();
 let observer: MutationObserver | null = null;
 
 // Один MutationObserver на документ на модуль: смена data-theme сбрасывает кеш
-// по теме и будит всех подписчиков, а не по наблюдателю на каждый инстанс.
+// и будит всех подписчиков, а не по наблюдателю на каждый инстанс.
 function subscribe(listener: Listener): () => void {
   listeners.add(listener);
-  observer ??= new MutationObserver(() => {
+  observer ??= new MutationObserver((records) => {
+    const ownProbe = records.every(
+      (record) => record.target instanceof Element && record.target.hasAttribute(PROBE_ATTR)
+    );
+    if (ownProbe) return;
+    generation += 1;
     for (const item of listeners) item();
   });
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme'],
+    attributeFilter: ['data-theme', 'style'],
     subtree: true,
   });
   return () => {
@@ -120,6 +135,11 @@ function subscribe(listener: Listener): () => void {
 
 // Значение читается до первого paint; на сервере layout-эффект недоступен.
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+export function readThemeTokens(host?: HTMLElement | null): ThemeTokens {
+  if (typeof document === 'undefined') return EMPTY;
+  return read(host ?? document.documentElement);
+}
 
 export function useThemeTokens(host: HTMLElement | null): ThemeTokens {
   const [tokens, setTokens] = useState<ThemeTokens>(EMPTY);

@@ -51,17 +51,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: [
-          'Foundations',
-          'Primitives',
-          'Prebuilt',
-          'Patterns',
-          'Utilities',
-          'Chat',
-          'Blocks',
-          'Templates',
-          'Pages',
-        ],
+        order: ['Foundations', 'Primitives', 'Prebuilt', 'Utilities', 'Chat', 'Blocks'],
       },
     },
   },

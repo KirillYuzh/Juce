@@ -1,0 +1,77 @@
+---
+title: Доступность
+description: Фокус, слои, формы, клавиатура, движение и контраст.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Компоненты кита уже несут роли, доступные имена и клавиатурное поведение. Ниже то, что каждый компонент делает сам и что нужно сохранить при обёртке. Каталог групп в [Компонентах](/ru/components/).
+
+## Фокус
+
+Кольцо фокуса объявлено один раз: `--tb-focus-ring: 2px solid var(--tb-text-link)` в `src/styles/structure.css`. Компоненты рисуют его в `:focus-visible` через `outline` и `outline-offset`.
+
+При `forced-colors: active` `src/styles/global.css` подменяет кольцо на `2px solid CanvasText`, иначе фокус исчезнет вместе с цветом темы.
+
+Интерактивный элемент получает роль, доступное имя и видимое состояние фокуса. `IconButton` требует `label`, который уходит в `aria-label`.
+
+## Диалоги и слои
+
+- `Dialog` и `AlertDialog` работают на нативном `<dialog>` с `showModal()`, поэтому фокус-трап и возврат фокуса на прежний элемент даёт браузер.
+- `DialogContent` ставит `aria-modal="true"` и связывает заголовок и описание через `aria-labelledby` и `aria-describedby`.
+- `Escape` идёт через нативное событие `cancel` и закрывает диалог только при `closable`. У `AlertDialog` `role="alertdialog"` и `closable={false}`, он закрывается кнопками.
+- `Sidebar` на мобильном тоже нативный `<dialog>` с `aria-modal`.
+- `Popover` и `HoverCard` имеют `role="dialog"` без `aria-modal` и без фокус-трапа, это всплывающие панели.
+- `Toast` поднимается в верхний модальный слой через `lib/modal-layer`, поэтому при открытом диалоге оказывается над ним. Ошибка получает `role="alert"`, остальные тона `role="status"`.
+
+Примеры в Storybook: <StoryLink id="primitives-dialog--default">Dialog</StoryLink> ·
+
+<StoryLink id="primitives-alert-dialog--default">AlertDialog</StoryLink> ·
+<StoryLink id="primitives-sidebar--default">Sidebar</StoryLink>
+
+## Формы
+
+- Видимая подпись это `placeholder` или `label`. Доступное имя берётся из `label`, затем из `aria-label`, затем из `placeholder`.
+- Звёздочка скрыта через `aria-hidden="true"`. Обязательность передаёт атрибут `required`, а `requiredMark={false}` убирает звёздочку.
+- Подсказка и ошибка связаны через `aria-describedby`: ссылка ведёт на ошибку, если она есть, иначе на подсказку.
+- Ошибка получает `role="alert"`, поле получает `aria-invalid`.
+- `Select` не подменяет контролируемое значение, которого нет в `options`, и не пишет в родителя сам.
+- После `Escape` в `Select` фокус возвращается на триггер. После клика снаружи фокус остаётся там, куда его перенёс браузер.
+- `Select` это комбобокс: `aria-expanded`, `aria-controls`, `role="listbox"`, `role="option"`, стрелки и `Home`/`End` внутри списка.
+- `Checkbox`, `Radio` и `Switch` остаются нативными `input`, визуальный слой скрыт от скринридера.
+
+Пример в Storybook: <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink>
+
+## Клавиатура
+
+- `Table` переходит в режим сетки при клике по строке или выборе: roving `tabIndex` (`0` у активной строки, `-1` у остальных), `aria-selected` только при выборе.
+- Стрелки, `Home` и `End` обрабатывает `lib/use-roving-focus.ts`. Он же работает в `Tabs` вместе с `role="tablist"` и `aria-selected` у выбранного таба.
+- Текущий пункт навигации помечен `aria-current="page"`, например последний `Breadcrumbs`.
+- Табуляция идёт по документу: `Tab` не перехватывается, кроме модальных слоёв.
+
+Пример в Storybook: <StoryLink id="primitives-table--default">Table</StoryLink>
+
+## Состояния
+
+`StateMessage` объявляет ошибку через `role="alert"`, остальные тона через `role="status"`, поэтому скринридер узнаёт о смене без перехода фокуса.
+
+## Движение
+
+При `prefers-reduced-motion: reduce` `src/styles/motion.css` схлопывает `--tb-duration-*` до `0.01ms` и отключает декоративные анимации. Вращение остаётся у индикаторов `tb-motion-essential`, потому что оно передаёт состояние.
+
+## Контраст
+
+`src/styles/contrast.test.ts` читает `tokens.css`, `structure.css` и `themes-presets.css` и прогоняет их по каждой теме. Текст на `--tb-bg`, `--tb-surface` и `--tb-bg-secondary` не ниже 4.5:1, `--tb-border-control` на поверхностях не ниже 3:1, акценты держат контраст вместе с текстом на них. Нейтрали объявлены один раз и ахроматичны, поэтому акцент не расползается по поверхностям.
+
+## Плохие практики
+
+- Убирать `outline` без замены. Клавиатурный проход держится на кольце фокуса.
+- Писать своё `aria-live` рядом с `StateMessage`. Он уже объявляет смену.
+- Объявлять локальный `@media (prefers-reduced-motion: reduce)` в CSS-модуле. `npm run lint:css` укажет на `src/styles/motion.css`.
+- Писать `transition: all`. Свойства перечисляют явно.
+
+## Инструменты
+
+- `npm run test` прогоняет юнит-тесты и тест контраста токенов.
+- Storybook (`npm run storybook`) с `@storybook/addon-a11y` показывает панель доступности на каждой истории.
+- `npm run test:bombadil` гоняет property-based тест чата в Storybook, нужен браузер.

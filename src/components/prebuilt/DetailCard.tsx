@@ -18,7 +18,7 @@ export interface DetailCardMeta {
   value: ReactNode;
 }
 
-export interface DetailCardProps {
+export interface DetailCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   description?: ReactNode;
   tags?: ReactNode;
@@ -27,7 +27,6 @@ export interface DetailCardProps {
   mediaPosition?: CardMediaPosition;
   href?: string;
   children?: ReactNode;
-  className?: string;
 }
 
 export function DetailCard({
@@ -40,6 +39,7 @@ export function DetailCard({
   href,
   children,
   className,
+  ...rest
 }: DetailCardProps) {
   const link = href ? safeHref(href) : undefined;
   const cardLink = link
@@ -47,20 +47,20 @@ export function DetailCard({
     : { as: 'article' as const };
 
   return (
-    <Card {...cardLink} tone="secondary" className={className}>
-      {media && <CardMedia position={mediaPosition}>{media}</CardMedia>}
+    <Card {...cardLink} tone="secondary" className={className} {...rest}>
+      {media ? <CardMedia position={mediaPosition}>{media}</CardMedia> : null}
       <CardBody>
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          {tags && <CardAction className={styles.tags}>{tags}</CardAction>}
+          {tags ? <CardAction className={styles.tags}>{tags}</CardAction> : null}
         </CardHeader>
-        {description && <CardDescription>{description}</CardDescription>}
+        {description ? <CardDescription>{description}</CardDescription> : null}
         {children}
         {meta && meta.length > 0 && (
           <div className={styles.meta}>
             {meta.map((item, index) => (
               <span className={styles.metaItem} key={`${item.id ?? 'meta'}-${index}`}>
-                {item.label && <span className={styles.metaLabel}>{item.label}</span>}
+                {item.label != null && <span className={styles.metaLabel}>{item.label}</span>}
                 <span>{item.value}</span>
               </span>
             ))}

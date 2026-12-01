@@ -41,4 +41,25 @@ describe('Calendar roving tabindex', () => {
 
     expect(active).toHaveLength(0);
   });
+
+  it('переносит на год по Shift+PageDown/PageUp', () => {
+    render(<Calendar value={new Date(2024, 5, 15)} defaultMonth={new Date(2024, 5, 1)} />);
+    const grid = screen.getByRole('grid');
+
+    fireEvent.keyDown(grid, { key: 'PageDown', shiftKey: true });
+    expect(screen.getByText('Июнь 2025')).toBeTruthy();
+
+    fireEvent.keyDown(grid, { key: 'PageUp', shiftKey: true });
+    expect(screen.getByText('Июнь 2024')).toBeTruthy();
+  });
+
+  it('падает при режиме single и значении-диапазоне вместо тихого null', () => {
+    expect(() =>
+      render(<Calendar mode="single" value={{ from: new Date(2024, 5, 1), to: null }} />)
+    ).toThrow(/single/);
+  });
+
+  it('падает при режиме range и значении-дате вместо тихого null', () => {
+    expect(() => render(<Calendar mode="range" value={new Date(2024, 5, 1)} />)).toThrow(/range/);
+  });
 });

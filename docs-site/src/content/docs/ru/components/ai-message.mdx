@@ -1,0 +1,63 @@
+---
+title: Ответ и сообщения
+description: Markdown, сообщения, цитаты, шаги, источники и ошибки.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Markdown`, `Message`, `Bubble`, `Reasoning`, `Sources`, `Task`, `Trace` и их части собирают ответ ассистента.
+
+## Когда брать
+
+`Markdown` для текста ответа, `Message` и `Bubble` для реплик, `Reasoning` для хода мысли, `Sources` и `InlineCitation` для ссылок, `Task` и `Trace` для шагов, `StackTrace` для ошибки.
+
+## Импорт
+
+```tsx
+import {
+  Bubble,
+  BubbleContent,
+  Markdown,
+  Message,
+  MessageContent,
+  MessageFooter,
+  MessageReactions,
+  Sources,
+} from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Message>
+  <MessageContent><Markdown streaming>{answer}</Markdown></MessageContent>
+  <MessageFooter><MessageReactions content={answer} onRetry={retry} /></MessageFooter>
+</Message>
+<Bubble align="end"><BubbleContent>{question}</BubbleContent></Bubble>
+```
+
+## Состояния
+
+- `Markdown` принимает строку, `streaming` держит поток, `linkComponent` и `linkTarget` управляют ссылками.
+- `Message align` это `start` или `end`, `Bubble variant` это `muted`, `accent` или `outline`.
+- `MessageReactions` берёт `content`, `onRetry` и `retryOnly`, копирование объявляется отдельно.
+- `Reasoning` берёт `text`, `isStreaming`, `duration` и `open`, при потоке раскрывается сам.
+- `Sources sources` убирает повторы по `url`, `InlineCitationCard` открывает карточку при наведении.
+- `Task status` это `running`, `error`, `done` или `pending`, `TaskItem` берёт `step`.
+- `Trace` даёт строку, иконку, заголовок и раскрытие, `StackTrace` разбирает текст ошибки через `parseStackTrace`.
+
+## Доступность
+
+- `Markdown` рендерит семантические `h2`, `ul` и `a`, без сырого HTML.
+- `MessageReactions` меняет подпись кнопки копирования после нажатия.
+- `Task` и `Trace` раскрываются кнопкой с `aria-expanded`, шаги остаются текстом.
+
+## Плохие практики
+
+- Вставлять HTML ответа через `dangerouslySetInnerHTML`. Берите `Markdown`.
+- Писать ссылки на источники простым текстом. Используйте `Sources`.
+- Собирать шаги вручную. Для них есть `Task` и `Trace`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="chat-markdown--default">Markdown</StoryLink>, <StoryLink id="chat-message--bubbles">Сообщения</StoryLink>, <StoryLink id="chat-inline-citation--in-text">Цитаты</StoryLink>, <StoryLink id="chat-reasoning--complete">Рассуждение</StoryLink>, <StoryLink id="chat-sources--expanded">Источники</StoryLink>, <StoryLink id="chat-task--running">Задача</StoryLink>, <StoryLink id="chat-trace--default">Трассировка</StoryLink>, <StoryLink id="chat-stack-trace--expanded">Ошибка</StoryLink>.

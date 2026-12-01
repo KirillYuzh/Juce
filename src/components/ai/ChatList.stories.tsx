@@ -27,8 +27,6 @@ const chats: ChatListItem[] = [
 const meta: Meta<typeof ChatList> = {
   title: 'Chat/Sidebar',
   component: ChatList,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ height: 520, width: 280 }}>
@@ -42,7 +40,13 @@ export default meta;
 type Story = StoryObj<typeof ChatList>;
 
 export const Default: Story = {
-  args: { chats, activeId: 'c2', onCreate: () => undefined, onDelete: () => undefined },
+  args: {
+    chats,
+    activeId: 'c2',
+    onSelect: () => undefined,
+    onCreate: () => undefined,
+    onDelete: () => undefined,
+  },
   parameters: {
     docs: {
       source: {

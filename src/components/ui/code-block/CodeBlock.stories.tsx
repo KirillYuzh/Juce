@@ -14,8 +14,6 @@ import {
 
 const meta: Meta = {
   title: 'Primitives/Code block',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ width: 720, maxWidth: 'calc(100vw - 48px)' }}>

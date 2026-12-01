@@ -1,9 +1,13 @@
+import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Chat, type ChatMessage } from './Chat';
 import type { MessageReactionsProps } from './Message';
 
-const { reactionsSpy } = vi.hoisted(() => ({ reactionsSpy: vi.fn() }));
+const { messageContentSpy, reactionsSpy } = vi.hoisted(() => ({
+  messageContentSpy: vi.fn(),
+  reactionsSpy: vi.fn(),
+}));
 
 vi.mock('./Message', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./Message')>();
@@ -11,7 +15,14 @@ vi.mock('./Message', async (importOriginal) => {
     reactionsSpy(props);
     return actual.MessageReactions(props);
   }
-  return { ...actual, MessageReactions: SpyReactions };
+  return {
+    ...actual,
+    MessageContent: (props: ComponentProps<typeof actual.MessageContent>) => {
+      messageContentSpy();
+      return <actual.MessageContent {...props} />;
+    },
+    MessageReactions: SpyReactions,
+  };
 });
 
 const message: ChatMessage = {
@@ -24,10 +35,6 @@ const message: ChatMessage = {
 };
 
 const noop = () => {};
-
-beforeEach(() => {
-  reactionsSpy.mockClear();
-});
 
 describe('Chat', () => {
   it('hides author, reasoning and sources by default', () => {
@@ -47,6 +54,7 @@ describe('Chat', () => {
         showAuthor
         showReasoning
         showSources
+        authorName="Джупсик"
       />
     );
     expect(screen.getByText('Джупсик')).toBeTruthy();
@@ -81,9 +89,50 @@ describe('Chat', () => {
     expect(screen.queryByLabelText('Скопировать ответ')).toBeNull();
   });
 
+  it('shows skeleton bars instead of an empty streaming answer', () => {
+    const { container } = render(
+      <Chat messages={[{ id: 'p1', role: 'assistant', streaming: true }]} onSend={noop} />
+    );
+
+    const pending = screen.getByRole('status');
+    expect(pending.getAttribute('aria-label')).toBe('Ответ готовится');
+    expect(pending.querySelectorAll('.tb-motion-decorative')).toHaveLength(3);
+    expect(container.textContent).not.toContain('Думаю');
+  });
+
+  it('replaces the whole header when a header node is passed', () => {
+    render(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        title="Заголовок"
+        subtitle="Подзаголовок"
+        header={
+          <div>
+            <span>Свой заголовок</span>
+          </div>
+        }
+      />
+    );
+
+    expect(screen.getByText('Свой заголовок')).toBeTruthy();
+    expect(screen.queryByText('Заголовок')).toBeNull();
+    expect(screen.queryByText('Подзаголовок')).toBeNull();
+  });
+
+  it('renders the title as a heading of the requested level', () => {
+    const { rerender } = render(<Chat title="Ассистент" messages={[]} onSend={noop} />);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Ассистент');
+
+    rerender(<Chat title="Ассистент" titleLevel={3} messages={[]} onSend={noop} />);
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Ассистент');
+  });
+
   it('marks every message as an article named after its author', () => {
     render(
       <Chat
+        title="Ассистент"
+        authorName="Джупсик"
         messages={[
           { id: 'u1', role: 'user', content: 'Вопрос' },
           { id: 'a1', role: 'assistant', content: 'Ответ' },
@@ -94,35 +143,49 @@ describe('Chat', () => {
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.getByRole('article', { name: 'Ваше сообщение' })).toBeTruthy();
     expect(screen.getByRole('article', { name: 'Джупсик' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Джупсик' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Ассистент' })).toBeTruthy();
   });
 
-  it('announces the message log as busy while streaming', () => {
-    const view = render(
+  it('names the assistant without product copy', () => {
+    render(<Chat messages={[{ id: 'a1', role: 'assistant', content: 'Ответ' }]} onSend={noop} />);
+    expect(screen.getByRole('article', { name: 'Ответ ассистента' })).toBeTruthy();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('marks the log busy while streaming and clears it afterwards', () => {
+    const { rerender } = render(
       <Chat
         messages={[{ id: 'a1', role: 'assistant', content: 'Печатаю', streaming: true }]}
         onSend={noop}
       />
     );
-    expect(document.querySelector('[role="log"]')?.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByRole('log').getAttribute('aria-busy')).toBe('true');
 
-    view.rerender(
+    rerender(
       <Chat messages={[{ id: 'a1', role: 'assistant', content: 'Готово' }]} onSend={noop} />
     );
-    expect(document.querySelector('[role="log"]')?.getAttribute('aria-busy')).toBeNull();
+    expect(screen.getByRole('log').hasAttribute('aria-busy')).toBe(false);
   });
 
-  it('survives equal suggestions without key warnings', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    render(<Chat messages={[]} onSend={noop} suggestions={['Повторить', 'Повторить']} />);
-    const duplicate = error.mock.calls.some(
-      ([message]) => typeof message === 'string' && message.includes('same key')
+  it('shows retry only on the last message and passes its id', () => {
+    const onRetry = vi.fn();
+    render(
+      <Chat
+        messages={[
+          { id: 'a1', role: 'assistant', content: 'Первый' },
+          { id: 'a2', role: 'assistant', content: 'Второй' },
+        ]}
+        onSend={noop}
+        onRetry={onRetry}
+      />
     );
-    error.mockRestore();
-    expect(duplicate).toBe(false);
+    const retryButtons = screen.getAllByLabelText('Повторить ответ');
+    expect(retryButtons).toHaveLength(1);
+    fireEvent.click(retryButtons[0]);
+    expect(onRetry).toHaveBeenCalledWith('a2');
   });
 
-  it('offers retry only on the last message', () => {
+  it('offers retry only on the last message when the thread ends with a question', () => {
     render(
       <Chat
         messages={[
@@ -150,12 +213,146 @@ describe('Chat', () => {
     expect(onRetry).toHaveBeenCalledWith('a1');
   });
 
-  it('does not re-render the history when the chat re-renders', () => {
-    const answer: ChatMessage = { id: 'a1', role: 'assistant', content: 'Ответ' };
-    const view = render(<Chat messages={[answer]} onSend={noop} onRetry={noop} />);
-    const before = reactionsSpy.mock.calls.length;
+  it('renders extra instead of markdown and without a streaming caret', () => {
+    const { container } = render(
+      <Chat
+        messages={[
+          {
+            id: 'x1',
+            role: 'assistant',
+            content: '**markdown**',
+            extra: <span data-testid="a2ui">Форма заказа</span>,
+            streaming: true,
+          },
+        ]}
+        onSend={noop}
+      />
+    );
+    const item = container.querySelector('[data-message-id="x1"]');
+    expect(item?.querySelector('[data-testid="a2ui"]')).toBeTruthy();
+    expect(item?.querySelector('[data-streaming]')).toBeNull();
+    expect(screen.queryByText('markdown')).toBeNull();
+  });
 
-    view.rerender(<Chat messages={[answer]} onSend={noop} onRetry={noop} />);
-    expect(reactionsSpy.mock.calls.length).toBe(before);
+  it('renders the empty state only when the app supplies its copy', () => {
+    const { rerender } = render(<Chat messages={[]} onSend={noop} />);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        emptyTitle="Чем помочь?"
+        emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+      />
+    );
+    const status = screen.getByRole('status');
+    expect(status.textContent).toContain('Чем помочь?');
+    expect(status.textContent).toContain(
+      'Разберите код, объясните алгоритм или проверьте доказательство.'
+    );
+  });
+
+  it('replaces the default empty state', () => {
+    render(
+      <Chat
+        messages={[]}
+        onSend={noop}
+        emptyTitle="Чем помочь?"
+        emptyState={<p>С чего начнём?</p>}
+      />
+    );
+    expect(screen.getByText('С чего начнём?')).toBeTruthy();
+    expect(screen.queryByText('Чем помочь?')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('replaces the default actions with messageActions', () => {
+    render(
+      <Chat
+        messages={[{ id: 'm1', role: 'assistant', content: 'Ответ' }]}
+        onSend={noop}
+        messageActions={() => <button type="button">Своё действие</button>}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Своё действие' })).toBeTruthy();
+    expect(screen.queryByLabelText('Скопировать ответ')).toBeNull();
+  });
+
+  it('renders node suggestions as is and sends string suggestions', () => {
+    const onSend = vi.fn();
+    render(
+      <Chat
+        messages={[]}
+        onSend={onSend}
+        suggestions={[
+          <span key="node" data-testid="node">
+            Карточка
+          </span>,
+          'Строка',
+        ]}
+      />
+    );
+    expect(screen.getByTestId('node')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Строка' }));
+    expect(onSend).toHaveBeenCalledWith({ text: 'Строка', files: [] });
+  });
+
+  it('does not warn about duplicate suggestion keys', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<Chat messages={[]} onSend={noop} suggestions={['Дубликат', 'Дубликат']} />);
+      expect(screen.getAllByRole('button', { name: 'Дубликат' })).toHaveLength(2);
+      const keyWarnings = consoleError.mock.calls.filter((call) => String(call[0]).includes('key'));
+      expect(keyWarnings).toHaveLength(0);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('sends one message when a suggestion is clicked twice in a row', () => {
+    const onSend = vi.fn();
+    render(<Chat messages={[]} onSend={onSend} suggestions={['Строка']} />);
+    const button = screen.getByRole('button', { name: 'Строка' });
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send from a suggestion while the chat is streaming', () => {
+    const onSend = vi.fn();
+    render(<Chat messages={[]} status="streaming" onSend={onSend} suggestions={['Строка']} />);
+    const button = screen.getByRole('button', { name: 'Строка' });
+
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button);
+
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('does not re-render the message history when the chat re-renders', () => {
+    messageContentSpy.mockClear();
+    reactionsSpy.mockClear();
+    const { rerender } = render(
+      <Chat title="Ассистент" messages={[message]} onSend={noop} onRetry={noop} />
+    );
+    const contentCalls = messageContentSpy.mock.calls.length;
+    const reactionCalls = reactionsSpy.mock.calls.length;
+    expect(contentCalls).toBeGreaterThan(0);
+    expect(reactionCalls).toBeGreaterThan(0);
+
+    rerender(
+      <Chat
+        title="Ассистент"
+        subtitle="Другая подпись"
+        messages={[message]}
+        onSend={noop}
+        onRetry={noop}
+      />
+    );
+    expect(messageContentSpy.mock.calls.length).toBe(contentCalls);
+    expect(reactionsSpy.mock.calls.length).toBe(reactionCalls);
   });
 });

@@ -3,7 +3,6 @@ import styles from './Prebuilt.module.css';
 import { Button } from '../ui/Button';
 import type { IconName } from '../ui/Icon';
 import { Card, CardBody, CardDescription, CardMedia, CardTitle } from '../ui/Card';
-import { safeHref } from '../../lib/url';
 
 export interface MediaPanelLink {
   label: string;
@@ -11,27 +10,34 @@ export interface MediaPanelLink {
   icon?: IconName;
 }
 
-export interface MediaPanelProps {
+export interface MediaPanelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   text?: ReactNode;
   media?: ReactNode;
   mediaWidth?: string;
   links?: MediaPanelLink[];
-  className?: string;
 }
 
-export function MediaPanel({ title, text, media, mediaWidth, links, className }: MediaPanelProps) {
+export function MediaPanel({
+  title,
+  text,
+  media,
+  mediaWidth,
+  links,
+  className,
+  ...rest
+}: MediaPanelProps) {
   return (
-    <Card tone="secondary" density="l" mediaWidth={mediaWidth} className={className}>
+    <Card tone="secondary" density="l" mediaWidth={mediaWidth} className={className} {...rest}>
       <CardBody>
         <CardTitle as="h3">{title}</CardTitle>
-        {text && <CardDescription>{text}</CardDescription>}
+        {text ? <CardDescription>{text}</CardDescription> : null}
         {links && links.length > 0 && (
           <div className={styles.actions}>
             {links.map((link, index) => (
               <Button
                 key={`${link.href}-${link.label}-${index}`}
-                href={safeHref(link.href)}
+                href={link.href}
                 iconLeft={link.icon}
               >
                 {link.label}
@@ -40,7 +46,7 @@ export function MediaPanel({ title, text, media, mediaWidth, links, className }:
           </div>
         )}
       </CardBody>
-      {media && <CardMedia position="side">{media}</CardMedia>}
+      {media ? <CardMedia position="side">{media}</CardMedia> : null}
     </Card>
   );
 }

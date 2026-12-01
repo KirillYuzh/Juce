@@ -12,6 +12,7 @@ import {
 import { Icon } from '../ui/Icon';
 import { useCopy } from '../ui/clipboard';
 import { cx } from '../../lib/cx';
+import { useLabels } from '../../lib/labels';
 
 export interface StackFrame {
   raw: string;
@@ -40,11 +41,10 @@ export function parseStackTrace(stack: string) {
   return { error, frames };
 }
 
-export interface StackTraceProps {
+export interface StackTraceProps extends React.HTMLAttributes<HTMLDivElement> {
   stack: string;
   defaultOpen?: boolean;
   onFilePathClick?: (path: string, line?: number, column?: number) => void;
-  className?: string;
   title?: string;
 }
 
@@ -54,12 +54,14 @@ export function StackTrace({
   onFilePathClick,
   className,
   title,
+  ...rest
 }: StackTraceProps) {
+  const labels = useLabels();
   const { error, frames } = useMemo(() => parseStackTrace(stack), [stack]);
   const { copied, copy } = useCopy(stack);
 
   return (
-    <Trace className={className}>
+    <Trace className={className} {...rest}>
       <TraceCollapsible defaultOpen={defaultOpen}>
         <div className={styles.header}>
           <TraceCollapsibleTrigger className={styles.trigger}>
@@ -67,13 +69,13 @@ export function StackTrace({
               <TraceIcon>
                 <Icon name="alertCircle" size={16} />
               </TraceIcon>
-              <TraceTitle>{title ?? `Ошибка: ${error}`}</TraceTitle>
+              <TraceTitle>{title ?? labels.stackError(error)}</TraceTitle>
             </TraceLine>
           </TraceCollapsibleTrigger>
           <button
             type="button"
             className={styles.copy}
-            aria-label={copied ? 'Скопировано' : 'Скопировать стек'}
+            aria-label={copied ? labels.copied : labels.copyStack}
             onClick={copy}
           >
             <Icon name={copied ? 'check' : 'copy'} size={16} />
@@ -106,7 +108,7 @@ export function StackTrace({
         </TraceCollapsibleContent>
       </TraceCollapsible>
       <span aria-live="polite" className="tb-visually-hidden">
-        {copied ? 'Скопировано' : ''}
+        {copied ? labels.copied : ''}
       </span>
     </Trace>
   );

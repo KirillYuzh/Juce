@@ -1,4 +1,4 @@
-import { memo, useCallback, useId, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import styles from './Chat.module.css';
 import { MessageScroller } from './MessageScroller';
 import { Bubble, BubbleContent, Message, MessageContent, MessageReactions } from './Message';
@@ -7,13 +7,18 @@ import { Suggestions, Suggestion } from './Suggestion';
 import { Reasoning } from './Reasoning';
 import { Sources, type SourceItem } from './Sources';
 import { Markdown } from './Markdown';
-import { Avatar } from '../ui/Display';
+import { Avatar, Skeleton } from '../ui/Display';
+import { StateMessage } from '../ui/StateMessage';
+import { Heading, Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
+import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
-  content: string;
+  content?: string;
+  extra?: ReactNode;
   reasoning?: string;
   reasoningDuration?: number | null;
   reasoningStreaming?: boolean;
@@ -23,20 +28,29 @@ export interface ChatMessage {
   errorText?: string;
 }
 
-export interface ChatProps {
+type MessageActions = (message: ChatMessage) => ReactNode;
+
+export interface ChatProps extends React.HTMLAttributes<HTMLDivElement> {
   messages: ChatMessage[];
   onSend: (payload: PromptInputPayload) => void;
   onStop?: () => void;
   onRetry?: (id: string) => void;
   status?: PromptInputStatus;
-  suggestions?: string[];
+  suggestions?: readonly (string | ReactNode)[];
   title?: string;
+  titleLevel?: 2 | 3 | 4;
   subtitle?: string;
   placeholder?: string;
+  /** Заголовок пустого состояния. Без него и без `emptyState` пустое поле не показывается. */
   emptyTitle?: string;
   emptyText?: string;
+  /** Своё пустое состояние; перекрывает `emptyTitle`/`emptyText`. */
+  emptyState?: ReactNode;
+  messageActions?: MessageActions;
   className?: string;
   footnote?: string;
+  /** Полностью заменяет стандартную шапку с заголовком и подзаголовком. */
+  header?: ReactNode;
   headerLeading?: ReactNode;
   headerTrailing?: ReactNode;
   framed?: boolean;
@@ -46,7 +60,6 @@ export interface ChatProps {
   authorName?: string;
   authorInitials?: string;
   conversationKey?: string | number;
-  titleLevel?: 2 | 3 | 4;
 }
 
 export function Chat({
@@ -54,46 +67,80 @@ export function Chat({
   onSend,
   onStop,
   onRetry,
-  status = 'ready',
+  status,
   suggestions = [],
-  title = 'Джупсик',
-  subtitle = 'ИИ-ассистент по Java, Go и математике',
-  placeholder = 'Спросите про код, алгоритм или теорему…',
-  emptyTitle = 'Чем помочь?',
-  emptyText = 'Разберите код, объясните алгоритм или проверьте доказательство.',
+  title,
+  titleLevel = 2,
+  subtitle,
+  placeholder,
+  emptyTitle,
+  emptyText,
+  emptyState,
+  messageActions,
   className,
-  footnote = 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
+  footnote,
+  header,
   headerLeading,
   headerTrailing,
   framed = true,
   showAuthor = false,
   showReasoning = false,
   showSources = false,
-  authorName = 'Джупсик',
-  authorInitials = 'Дж',
+  authorName,
+  authorInitials,
   conversationKey,
-  titleLevel = 2,
+  ...rest
 }: ChatProps) {
-  const emptyKey = useId();
+  const labels = useLabels();
+  const emptyKey = useDomId();
   const scrollKey =
     conversationKey !== undefined ? String(conversationKey) : (messages[0]?.id ?? emptyKey);
   const anyStreaming = messages.some((message) => message.streaming);
+  const composerStatus = status ?? (anyStreaming ? 'streaming' : 'ready');
+  const suggestionLock = useRef(false);
+  useEffect(() => {
+    suggestionLock.current = false;
+  }, [composerStatus]);
+  const sendSuggestion = (text: string) => {
+    if (composerStatus !== 'ready' || suggestionLock.current) return;
+    suggestionLock.current = true;
+    onSend({ text, files: [] });
+  };
   const retry = useCallback((id: string) => onRetry?.(id), [onRetry]);
-  const Heading = `h${titleLevel}` as 'h2' | 'h3' | 'h4';
   const lastIndex = messages.length - 1;
+  const assistantLabel = authorName ?? labels.assistantMessage;
+  const hasHeader =
+    title !== undefined ||
+    subtitle !== undefined ||
+    headerLeading !== undefined ||
+    headerTrailing !== undefined;
 
   return (
-    <div className={cx(styles.chat, !framed && styles.plain, className)}>
-      <div className={styles.header}>
-        <div className={styles.headerMain}>
-          {headerLeading}
-          <div className={styles.headerText}>
-            <Heading className={styles.title}>{title}</Heading>
-            <span className={styles.subtitle}>{subtitle}</span>
+    <div className={cx(styles.chat, !framed && styles.plain, className)} {...rest}>
+      {header !== undefined ? (
+        header
+      ) : hasHeader ? (
+        <div className={styles.header}>
+          <div className={styles.headerMain}>
+            {headerLeading}
+            {(title !== undefined || subtitle !== undefined) && (
+              <div className={styles.headerText}>
+                {title !== undefined && (
+                  <Heading level={titleLevel} className={styles.title}>
+                    {title}
+                  </Heading>
+                )}
+                {subtitle !== undefined && (
+                  <Text as="span" size="s" tone="secondary">
+                    {subtitle}
+                  </Text>
+                )}
+              </div>
+            )}
           </div>
+          {headerTrailing}
         </div>
-        {headerTrailing}
-      </div>
+      ) : null}
 
       <div className={styles.body}>
         <MessageScroller.Provider autoScroll defaultScrollPosition="end" resetKey={scrollKey}>
@@ -101,10 +148,11 @@ export function Chat({
             <MessageScroller.Viewport className={styles.viewport}>
               <MessageScroller.Content className={styles.content} busy={anyStreaming}>
                 {messages.length === 0 ? (
-                  <div className={styles.empty}>
-                    <span className={styles.emptyTitle}>{emptyTitle}</span>
-                    <span className={styles.emptyText}>{emptyText}</span>
-                  </div>
+                  emptyState !== undefined ? (
+                    emptyState
+                  ) : emptyTitle !== undefined ? (
+                    <StateMessage title={emptyTitle} text={emptyText} />
+                  ) : null
                 ) : (
                   messages.map((message, index) => (
                     <MessageScroller.Item
@@ -112,7 +160,7 @@ export function Chat({
                       messageId={message.id}
                       scrollAnchor={message.role === 'user'}
                       role="article"
-                      aria-label={message.role === 'user' ? 'Ваше сообщение' : authorName}
+                      aria-label={message.role === 'user' ? labels.userMessage : assistantLabel}
                     >
                       {message.role === 'user' ? (
                         <UserMessage message={message} />
@@ -125,6 +173,7 @@ export function Chat({
                           onRetry={
                             onRetry && (message.error || index === lastIndex) ? retry : undefined
                           }
+                          messageActions={messageActions}
                           authorName={authorName}
                           authorInitials={authorInitials}
                         />
@@ -142,19 +191,32 @@ export function Chat({
       <div className={styles.composer}>
         {suggestions.length > 0 && (
           <Suggestions>
-            {suggestions.map((suggestion, index) => (
-              <Suggestion
-                key={`${index}-${suggestion}`}
-                onClick={() => onSend({ text: suggestion, files: [] })}
-                disabled={status !== 'ready'}
-              >
-                {suggestion}
-              </Suggestion>
-            ))}
+            {suggestions.map((suggestion, index) =>
+              typeof suggestion === 'string' ? (
+                <Suggestion
+                  key={`${index}-${suggestion}`}
+                  onClick={() => sendSuggestion(suggestion)}
+                  disabled={composerStatus !== 'ready'}
+                >
+                  {suggestion}
+                </Suggestion>
+              ) : (
+                <Fragment key={index}>{suggestion}</Fragment>
+              )
+            )}
           </Suggestions>
         )}
-        <PromptInput onSubmit={onSend} onStop={onStop} status={status} placeholder={placeholder} />
-        {footnote && <p className={styles.footnote}>{footnote}</p>}
+        <PromptInput
+          onSubmit={onSend}
+          onStop={onStop}
+          status={composerStatus}
+          placeholder={placeholder}
+        />
+        {footnote && (
+          <Text size="s" tone="muted" className={styles.footnote}>
+            {footnote}
+          </Text>
+        )}
       </div>
     </div>
   );
@@ -165,7 +227,9 @@ const UserMessage = memo(function UserMessage({ message }: { message: ChatMessag
     <Message align="end">
       <MessageContent>
         <Bubble align="end" variant="muted">
-          <BubbleContent>{message.content}</BubbleContent>
+          <BubbleContent>
+            {message.extra !== undefined ? message.extra : message.content}
+          </BubbleContent>
         </Bubble>
       </MessageContent>
     </Message>
@@ -178,6 +242,7 @@ const AssistantMessage = memo(function AssistantMessage({
   showReasoning,
   showSources,
   onRetry,
+  messageActions,
   authorName,
   authorInitials,
 }: {
@@ -186,16 +251,20 @@ const AssistantMessage = memo(function AssistantMessage({
   showReasoning: boolean;
   showSources: boolean;
   onRetry?: (id: string) => void;
-  authorName: string;
-  authorInitials: string;
+  messageActions?: MessageActions;
+  authorName?: string;
+  authorInitials?: string;
 }) {
+  const labels = useLabels();
+  const pending = message.streaming && message.extra === undefined && !message.content?.trim();
+
   return (
     <Message>
-      {showAuthor && (
-        <span className={styles.author}>
+      {showAuthor && authorName !== undefined && (
+        <Text as="span" size="s" weight="medium" tone="secondary" className={styles.author}>
           <Avatar initials={authorInitials} size="s" />
           {authorName}
-        </span>
+        </Text>
       )}
       <MessageContent>
         {showReasoning && message.reasoning !== undefined && (
@@ -205,24 +274,35 @@ const AssistantMessage = memo(function AssistantMessage({
             duration={message.reasoningDuration}
           />
         )}
-        {message.content.trim() && (
+        {message.extra !== undefined ? (
+          message.extra
+        ) : pending ? (
+          <div className={styles.pending} role="status" aria-label={labels.pendingAnswer}>
+            <Skeleton height={14} width="72%" radius="xxs" />
+            <Skeleton height={14} width="100%" radius="xxs" />
+            <Skeleton height={14} width="48%" radius="xxs" />
+          </div>
+        ) : message.content?.trim() ? (
           <Markdown streaming={message.streaming}>{message.content}</Markdown>
-        )}
+        ) : null}
         {message.error && (
-          <span role="alert" className={styles.subtitle}>
-            {message.errorText ?? 'Не удалось получить ответ. Попробуйте ещё раз.'}
-          </span>
+          <Text as="span" role="alert" size="xs" tone="error">
+            {message.errorText ?? labels.chatError}
+          </Text>
         )}
         {showSources && message.sources && message.sources.length > 0 && (
           <Sources sources={message.sources} />
         )}
-        {!message.streaming && (
-          <MessageReactions
-            content={message.content}
-            onRetry={onRetry ? () => onRetry(message.id) : undefined}
-            retryOnly={message.error}
-          />
-        )}
+        {!message.streaming &&
+          (messageActions ? (
+            messageActions(message)
+          ) : (
+            <MessageReactions
+              content={message.content ?? ''}
+              onRetry={onRetry ? () => onRetry(message.id) : undefined}
+              retryOnly={message.error}
+            />
+          ))}
       </MessageContent>
     </Message>
   );

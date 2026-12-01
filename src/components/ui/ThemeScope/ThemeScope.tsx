@@ -1,15 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
 import styles from './ThemeScope.module.css';
 import { cx } from '../../../lib/cx';
 import type { ThemeName } from '../../../styles/themes';
 
-export type ThemeScopeProps = {
+export interface ThemeScopeProps extends React.HTMLAttributes<HTMLElement> {
   theme?: ThemeName;
   as?: 'div' | 'section' | 'article' | 'main';
-  className?: string;
-  style?: CSSProperties;
-  children?: ReactNode;
-};
+}
 
 export function ThemeScope({
   theme = 'light',
@@ -17,9 +13,10 @@ export function ThemeScope({
   className,
   style,
   children,
+  ...rest
 }: ThemeScopeProps) {
   return (
-    <Tag className={cx(styles.scope, className)} data-theme={theme} style={style}>
+    <Tag className={cx(styles.scope, className)} data-theme={theme} style={style} {...rest}>
       {children}
     </Tag>
   );

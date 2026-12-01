@@ -6,8 +6,6 @@ import { Button } from '../ui/Button';
 
 const meta: Meta = {
   title: 'Chat/Message scroller',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

@@ -35,8 +35,6 @@
 
 .description {
   flex: none;
-  font-size: 12px;
-  color: var(--tb-text-muted);
 }
 
 .line[data-status='running'] .title {

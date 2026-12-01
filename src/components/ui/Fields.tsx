@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -10,15 +9,20 @@ import {
 import styles from './Fields.module.css';
 import { Chip } from './Display';
 import { Icon } from './Icon';
+import { Text } from './Typography';
 import { cx } from '../../lib/cx';
-import { radiusStyle, type RadiusValue } from '../../lib/radius';
+import { useDomId } from '../../lib/use-id';
+import { radiusStyle, useNestedRadius, type RadiusValue } from '../../lib/radius';
+import { useMergedRef } from '../../lib/use-merged-ref';
 import { useControllableState } from '../../lib/use-controllable-state';
-import { useDismiss } from '../../lib/use-dismiss';
+import { useDismiss, type DismissReason } from '../../lib/use-dismiss';
+import { useRovingFocus } from '../../lib/use-roving-focus';
+import { useLabels } from '../../lib/labels';
 
 interface FieldShellProps {
   label?: string;
   hint?: string;
-  error?: string;
+  error?: ReactNode;
   required?: boolean;
   requiredMark?: boolean;
   id: string;
@@ -26,6 +30,7 @@ interface FieldShellProps {
   className?: string;
   controlClassName?: string;
   controlStyle?: CSSProperties;
+  controlProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
 function FieldShell({
@@ -39,12 +44,18 @@ function FieldShell({
   className,
   controlClassName,
   controlStyle,
+  controlProps,
 }: FieldShellProps) {
+  const style =
+    controlStyle || controlProps?.style ? { ...controlStyle, ...controlProps?.style } : undefined;
+
   return (
     <div className={cx(styles.field, className)}>
       {label && (
-        <label className={styles.label} htmlFor={id}>
-          {label}
+        <label id={`${id}-label`} className={styles.label} htmlFor={id}>
+          <Text as="span" size="s" weight="medium" tone="secondary">
+            {label}
+          </Text>
           {required && requiredMark && (
             <span className={styles.requiredMark} aria-hidden="true">
               *
@@ -53,27 +64,33 @@ function FieldShell({
         </label>
       )}
       <div
-        className={cx(styles.control, controlClassName, error && styles.invalid)}
-        style={controlStyle}
+        {...controlProps}
+        className={cx(
+          styles.control,
+          controlClassName,
+          controlProps?.className,
+          error ? styles.invalid : undefined
+        )}
+        style={style}
       >
         {children}
       </div>
       {error ? (
-        <span id={`${id}-error`} className={styles.errorText} role="alert">
+        <Text as="span" id={`${id}-error`} role="alert" size="s" tone="error">
           {error}
-        </span>
+        </Text>
       ) : (
         hint && (
-          <span id={`${id}-hint`} className={styles.hint}>
+          <Text as="span" id={`${id}-hint`} size="s" tone="secondary">
             {hint}
-          </span>
+          </Text>
         )
       )}
     </div>
   );
 }
 
-function describedBy(id: string, hint?: string, error?: string) {
+function describedBy(id: string, hint?: string, error?: ReactNode) {
   if (error) return `${id}-error`;
   if (hint) return `${id}-hint`;
   return undefined;
@@ -96,7 +113,7 @@ function useTextField({
   placeholder,
   'aria-label': ariaLabel,
 }: TextFieldOptions) {
-  const generated = useId();
+  const generated = useDomId();
   const controlId = id ?? generated;
   const floating = !label && Boolean(placeholder);
 
@@ -171,6 +188,8 @@ export function Input({
     placeholder,
     'aria-label': ariaLabel,
   });
+  const [localRef, setRef] = useMergedRef(ref);
+  useNestedRadius(localRef, radius === undefined);
 
   return (
     <FieldShell
@@ -181,13 +200,19 @@ export function Input({
       requiredMark={requiredMark}
       id={controlId}
       className={fieldClassName}
-      controlClassName={styles[`control-${size}`]}
+      controlClassName={cx(styles[`control-${size}`], suffixSlot ? styles.hasSuffix : undefined)}
       controlStyle={radiusStyle(radius)}
     >
       <input
-        ref={ref}
+        ref={setRef}
         id={controlId}
-        className={cx(styles.input, styles[`size-${size}`], floating && styles.float, className)}
+        className={cx(
+          styles.input,
+          styles[`size-${size}`],
+          radius === 'pill' && styles.pill,
+          floating && styles.float,
+          className
+        )}
         style={radiusStyle(radius, style)}
         required={required}
         {...fieldProps}
@@ -198,7 +223,7 @@ export function Input({
           text={placeholder}
           required={required}
           requiredMark={requiredMark}
-          className={cx(styles.placeholderInput, size === 's' && styles.placeholderSmall)}
+          className={styles.placeholderInput}
         />
       )}
       {suffixSlot && <span className={styles.suffix}>{suffixSlot}</span>}
@@ -210,6 +235,7 @@ export interface TextareaProps extends React.ComponentPropsWithRef<'textarea'> {
   label?: string;
   hint?: string;
   error?: string;
+  size?: InputSize;
   requiredMark?: boolean;
   fieldClassName?: string;
 }
@@ -218,6 +244,7 @@ export function Textarea({
   label,
   hint,
   error,
+  size = 'l',
   requiredMark = true,
   fieldClassName,
   id,
@@ -236,6 +263,8 @@ export function Textarea({
     placeholder,
     'aria-label': ariaLabel,
   });
+  const [localRef, setRef] = useMergedRef(ref);
+  useNestedRadius(localRef, true);
 
   return (
     <FieldShell
@@ -246,12 +275,17 @@ export function Textarea({
       requiredMark={requiredMark}
       id={controlId}
       className={fieldClassName}
-      controlClassName={styles['control-textarea']}
+      controlClassName={styles[`control-${size}`]}
     >
       <textarea
-        ref={ref}
+        ref={setRef}
         id={controlId}
-        className={cx(styles.textarea, floating && styles.float, className)}
+        className={cx(
+          styles.textarea,
+          styles[`textarea-${size}`],
+          floating && styles.float,
+          className
+        )}
         required={required}
         {...fieldProps}
         {...rest}
@@ -283,6 +317,7 @@ export interface SelectProps extends Omit<
   required?: boolean;
   requiredMark?: boolean;
   options: SelectOption[];
+  size?: InputSize;
   fieldClassName?: string;
   value?: string;
   defaultValue?: string;
@@ -295,8 +330,10 @@ export function Select({
   error,
   requiredMark = true,
   options,
+  size = 'l',
   fieldClassName,
   id,
+  name,
   className,
   value,
   defaultValue,
@@ -305,14 +342,14 @@ export function Select({
   required,
   ...rest
 }: SelectProps) {
-  const generated = useId();
+  const labels = useLabels();
+  const generated = useDomId();
   const triggerId = id ?? generated;
   const listId = `${triggerId}-listbox`;
 
-  const [current, setCurrent] = useControllableState({
+  const [current, setCurrent] = useControllableState<string | undefined>({
     value,
-    defaultValue: defaultValue ?? options[0]?.value ?? '',
-    onChange,
+    defaultValue,
   });
   const selectedIndex = options.findIndex((option) => option.value === current);
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
@@ -323,6 +360,7 @@ export function Select({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const restoreFocus = useRef(false);
+  useNestedRadius(triggerRef, true);
 
   const openSelect = () => {
     if (disabled || !options.length) return;
@@ -334,28 +372,17 @@ export function Select({
     const option = options[index];
     if (!option) return;
     setCurrent(option.value);
+    onChange?.(option.value);
     restoreFocus.current = true;
     setOpen(false);
   };
 
-  const dismissWithFocus = useCallback(() => {
-    restoreFocus.current = true;
+  const dismiss = useCallback((reason: DismissReason) => {
+    restoreFocus.current = reason === 'escape';
     setOpen(false);
   }, []);
 
-  const dismissKeepingFocus = useCallback(() => setOpen(false), []);
-
-  useDismiss(wrapperRef, { onDismiss: dismissWithFocus, enabled: open, pointer: false });
-  useDismiss(wrapperRef, { onDismiss: dismissKeepingFocus, enabled: open, escape: false });
-
-  useEffect(() => {
-    if (value !== undefined) return;
-    if (!options.length) {
-      if (current !== '') setCurrent('');
-      return;
-    }
-    if (!options.some((option) => option.value === current)) setCurrent(options[0].value);
-  }, [options, value, current, setCurrent]);
+  useDismiss({ open, onDismiss: dismiss, ref: wrapperRef });
 
   useEffect(() => {
     if (!options.length) setOpen(false);
@@ -371,34 +398,29 @@ export function Select({
     triggerRef.current?.focus();
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    document.getElementById(`${triggerId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex, triggerId]);
+
+  const moveActive = useRovingFocus({
+    count: options.length,
+    index: activeIndex,
+    orientation: 'vertical',
+    onMove: setActiveIndex,
+  });
+
   const onListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
-    if (!options.length) return;
-    switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        setActiveIndex((index) => (index + 1) % options.length);
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        setActiveIndex((index) => (index - 1 + options.length) % options.length);
-        break;
-      case 'Home':
-        event.preventDefault();
-        setActiveIndex(0);
-        break;
-      case 'End':
-        event.preventDefault();
-        setActiveIndex(options.length - 1);
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        choose(activeIndex);
-        break;
-      case 'Tab':
-        setOpen(false);
-        break;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      choose(activeIndex);
+      return;
     }
+    if (event.key === 'Tab') {
+      setOpen(false);
+      return;
+    }
+    moveActive(event);
   };
 
   return (
@@ -410,8 +432,10 @@ export function Select({
       requiredMark={requiredMark}
       id={triggerId}
       className={fieldClassName}
+      controlClassName={styles[`control-${size}`]}
     >
       <div ref={wrapperRef} className={styles.selectWrap}>
+        {name && <input type="hidden" name={name} value={current ?? ''} />}
         <button
           {...rest}
           ref={triggerRef}
@@ -419,6 +443,7 @@ export function Select({
           type="button"
           disabled={disabled}
           className={cx(styles.selectTrigger, className)}
+          aria-label={label ? undefined : rest['aria-label']}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-required={required || undefined}
@@ -434,7 +459,7 @@ export function Select({
           }}
         >
           <span className={cx(styles.selectValue, !selected && styles.selectPlaceholder)}>
-            {selected?.label ?? 'Выберите'}
+            {selected?.label ?? labels.selectPlaceholder}
           </span>
           {!label && required && requiredMark && (
             <span className={styles.requiredMark} aria-hidden="true">
@@ -491,13 +516,16 @@ export interface ChipSelectOption {
   label: string;
 }
 
-export interface ChipSelectProps {
+export interface ChipSelectProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   options: ChipSelectOption[];
   value: string[];
   onChange: (value: string[]) => void;
   label?: string;
   hint?: string;
-  className?: string;
+  error?: ReactNode;
+  required?: boolean;
+  requiredMark?: boolean;
+  size?: InputSize;
   fieldClassName?: string;
   'aria-label'?: string;
 }
@@ -508,69 +536,87 @@ export function ChipSelect({
   onChange,
   label,
   hint,
+  error,
+  required,
+  requiredMark = true,
+  size = 'm',
   className,
   fieldClassName,
+  id,
   'aria-label': ariaLabel,
+  ...rest
 }: ChipSelectProps) {
-  const id = useId();
-  const labelId = `${id}-label`;
-  const hintId = `${id}-hint`;
+  const generated = useDomId();
+  const controlId = id ?? generated;
 
   const toggle = (option: string) => {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
   };
 
   return (
-    <div className={cx(styles.field, fieldClassName)}>
-      {label && (
-        <span id={labelId} className={styles.label}>
-          {label}
-        </span>
-      )}
-      <div
-        className={cx(styles.chipGroup, className)}
-        role="group"
-        aria-label={label ? undefined : ariaLabel}
-        aria-labelledby={label ? labelId : undefined}
-        aria-describedby={hint ? hintId : undefined}
-      >
-        {options.map((option) => (
-          <Chip
-            key={option.value}
-            variant="outline"
-            active={value.includes(option.value)}
-            onClick={() => toggle(option.value)}
-          >
-            {option.label}
-          </Chip>
-        ))}
-      </div>
-      {hint && (
-        <span id={hintId} className={styles.hint}>
-          {hint}
-        </span>
-      )}
-    </div>
+    <FieldShell
+      label={label}
+      hint={hint}
+      error={error}
+      required={required}
+      requiredMark={requiredMark}
+      id={controlId}
+      className={fieldClassName}
+      controlClassName={styles.chipGroup}
+      controlProps={{
+        ...rest,
+        id: controlId,
+        role: 'group',
+        className,
+        'aria-label': label ? undefined : ariaLabel,
+        'aria-labelledby': label ? `${controlId}-label` : undefined,
+        'aria-describedby': describedBy(controlId, hint, error),
+        'aria-invalid': error ? true : undefined,
+      }}
+    >
+      {options.map((option) => (
+        <Chip
+          key={option.value}
+          variant="outline"
+          size={size}
+          active={value.includes(option.value)}
+          onClick={() => toggle(option.value)}
+        >
+          {option.label}
+        </Chip>
+      ))}
+    </FieldShell>
   );
 }
 
-export interface ChoiceProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface ChoiceProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label: ReactNode;
+  size?: InputSize;
 }
 
-export function Checkbox({ label, className, ...rest }: ChoiceProps) {
+export interface CheckboxProps extends ChoiceProps {
+  indeterminate?: boolean;
+}
+
+export function Checkbox({ label, className, size = 'm', indeterminate, ...rest }: CheckboxProps) {
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = Boolean(indeterminate);
+  }, [indeterminate]);
+
   return (
-    <label className={cx(styles.choice, className)}>
-      <input type="checkbox" {...rest} />
+    <label className={cx(styles.choice, styles[`choice-${size}`], className)}>
+      <input ref={ref} type="checkbox" {...rest} />
       <span className={styles.box} aria-hidden="true" />
-      <span>{label}</span>
+      {label != null && <span>{label}</span>}
     </label>
   );
 }
 
-export function Radio({ label, className, ...rest }: ChoiceProps) {
+export function Radio({ label, className, size = 'm', ...rest }: ChoiceProps) {
   return (
-    <label className={cx(styles.choice, className)}>
+    <label className={cx(styles.choice, styles[`choice-${size}`], className)}>
       <input type="radio" {...rest} />
       <span className={styles.radioCircle} aria-hidden="true" />
       <span>{label}</span>
@@ -578,13 +624,14 @@ export function Radio({ label, className, ...rest }: ChoiceProps) {
   );
 }
 
-export interface SwitchProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: ReactNode;
+  size?: InputSize;
 }
 
-export function Switch({ label, className, ...rest }: SwitchProps) {
+export function Switch({ label, className, size = 'm', ...rest }: SwitchProps) {
   return (
-    <label className={cx(styles.switch, className)}>
+    <label className={cx(styles.switch, styles[`switch-${size}`], className)}>
       <input type="checkbox" role="switch" {...rest} />
       <span className={styles.switchTrack} aria-hidden="true" />
       {label && <span>{label}</span>}

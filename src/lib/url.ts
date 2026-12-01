@@ -1,5 +1,6 @@
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 const PROTOCOL_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
+const SCHEME_RELATIVE_PATTERN = /^[\\/]{2}/;
 
 function hasControlChar(value: string): boolean {
   return Array.from(value).some((char) => {
@@ -31,6 +32,6 @@ export function safeHref(url: string): string | undefined {
     }
   }
 
-  if (href.startsWith('//')) return undefined;
+  if (SCHEME_RELATIVE_PATTERN.test(href)) return undefined;
   return href;
 }

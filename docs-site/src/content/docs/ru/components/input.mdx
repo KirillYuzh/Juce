@@ -1,0 +1,48 @@
+---
+title: Поле ввода
+description: Однострочное поле и многострочный текст с подписью и ошибкой.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Поле ввода принимает текст с подписью, подсказкой и сообщением об ошибке.
+
+## Когда брать
+
+Для короткого текста берите `Input`, для длинного `Textarea`. Выбор из списка это `Select`.
+
+## Импорт
+
+```tsx
+import { Input, Textarea } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Input placeholder="Электронная почта" type="email" required />
+<Textarea label="Комментарий" placeholder="Что уже пробовали?" rows={3} />
+```
+
+## Состояния
+
+- `placeholder` работает как плавающая подпись, `label` ставит статичную подпись сверху.
+- `error` красит поле и выводит сообщение с `role="alert"`.
+- `hint` даёт пояснение под полем.
+- `size` принимает `l`, `m`, `s`: высоты 56/44/36, с плавающей подписью 56/52/44.
+- `required` добавляет звёздочку, `radius="pill"` делает боковой отступ равным радиусу.
+
+## Доступность
+
+- Доступное имя берётся из `label`, затем `aria-label`, затем `placeholder`.
+- Ошибка и подсказка связаны через `aria-describedby`, невалидное поле получает `aria-invalid`.
+
+## Плохие практики
+
+- Оставлять пустой `label` и надеяться на placeholder. Для короткой подписи задайте `aria-label`.
+- Красить поле литералом. Цвет приходит из ролей `--tb-*`.
+- Показывать ошибку только цветом. Текст ошибки передавайте в `error`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-forms--inputs">Поля</StoryLink>, <StoryLink id="primitives-forms--input-sizes">Размеры</StoryLink>, <StoryLink id="primitives-forms--with-labels">Подписи</StoryLink>.

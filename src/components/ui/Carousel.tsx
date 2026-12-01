@@ -9,13 +9,14 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactElement,
   type ReactNode,
 } from 'react';
 import styles from './Carousel.module.css';
 import { IconButton } from './Button';
 import { cx } from '../../lib/cx';
+import { clamp } from '../../lib/clamp';
+import { useLabels } from '../../lib/labels';
 
 export type CarouselOrientation = 'horizontal' | 'vertical';
 export type CarouselEvent = 'select';
@@ -44,6 +45,7 @@ interface CarouselContextValue {
   api: CarouselApi;
   atStart: boolean;
   atEnd: boolean;
+  slideRoleDescription: string;
 }
 
 const CarouselContext = createContext<CarouselContextValue | null>(null);
@@ -56,13 +58,13 @@ function useCarousel(component: string): CarouselContextValue {
 
 const ITEM_SELECTOR = '[data-carousel-item]';
 
-export interface CarouselProps {
+export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   orientation?: CarouselOrientation;
   opts?: CarouselOptions;
   setApi?: (api: CarouselApi) => void;
-  className?: string;
-  'aria-label'?: string;
+  roleDescription?: string;
+  slideRoleDescription?: string;
 }
 
 export function Carousel({
@@ -71,8 +73,12 @@ export function Carousel({
   opts,
   setApi,
   className,
-  'aria-label': ariaLabel = 'Карусель',
+  'aria-label': ariaLabel,
+  roleDescription,
+  slideRoleDescription,
+  ...rest
 }: CarouselProps) {
+  const labels = useLabels();
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const handlers = useRef(new Map<CarouselEvent, Set<() => void>>());
@@ -118,8 +124,10 @@ export function Carousel({
       const list = items();
       const viewport = viewportRef.current;
       if (!list.length || !viewport) return;
-      const target = Math.min(Math.max(index, 0), list.length - 1);
-      const start = itemStart(list[target]);
+      const target = clamp(index, 0, list.length - 1);
+      const item = list[target];
+      if (!item) return;
+      const start = itemStart(item);
       viewport.scrollTo(orientation === 'horizontal' ? { left: start } : { top: start });
     },
     [items, itemStart, orientation]
@@ -202,13 +210,24 @@ export function Carousel({
   }, [api]);
 
   return (
-    <CarouselContext.Provider value={{ orientation, viewportRef, trackRef, api, atStart, atEnd }}>
+    <CarouselContext.Provider
+      value={{
+        orientation,
+        viewportRef,
+        trackRef,
+        api,
+        atStart,
+        atEnd,
+        slideRoleDescription: slideRoleDescription ?? labels.slideRole,
+      }}
+    >
       <div
         className={cx(styles.root, className)}
         data-orientation={orientation}
         role="region"
-        aria-roledescription="carousel"
-        aria-label={ariaLabel}
+        aria-roledescription={roleDescription ?? labels.carouselRole}
+        aria-label={ariaLabel ?? labels.carousel}
+        {...rest}
       >
         {children}
       </div>
@@ -216,17 +235,24 @@ export function Carousel({
   );
 }
 
-export interface CarouselContentProps {
+export interface CarouselContentProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
-  className?: string;
 }
 
-export function CarouselContent({ children, className }: CarouselContentProps) {
+export function CarouselContent({
+  children,
+  className,
+  onKeyDown: onKeyDownProp,
+  ...rest
+}: CarouselContentProps) {
   const { orientation, viewportRef, trackRef, api } = useCarousel('CarouselContent');
   const slides = Children.toArray(children);
   const total = slides.length;
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDownProp?.(event);
+    if (event.defaultPrevented) return;
+    if (event.target !== event.currentTarget) return;
     const previous = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
     const next = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
     if (event.key === previous) {
@@ -252,6 +278,7 @@ export function CarouselContent({ children, className }: CarouselContentProps) {
       ref={viewportRef}
       className={cx(styles.viewport, className)}
       tabIndex={0}
+      {...rest}
       onKeyDown={onKeyDown}
     >
       <div ref={trackRef} className={styles.track}>
@@ -268,11 +295,9 @@ export function CarouselContent({ children, className }: CarouselContentProps) {
   );
 }
 
-export interface CarouselItemProps {
+export interface CarouselItemProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   basis?: string;
-  className?: string;
-  style?: CSSProperties;
   position?: number;
   total?: number;
 }
@@ -284,8 +309,11 @@ export function CarouselItem({
   style,
   position,
   total,
+  ...rest
 }: CarouselItemProps) {
-  const label = position !== undefined && total ? `${position + 1} из ${total}` : undefined;
+  const labels = useLabels();
+  const { slideRoleDescription } = useCarousel('CarouselItem');
+  const label = position !== undefined && total ? labels.slideOf(position + 1, total) : undefined;
 
   return (
     <div
@@ -293,8 +321,9 @@ export function CarouselItem({
       className={cx(styles.item, className)}
       style={{ flexBasis: basis, ...style }}
       role="group"
-      aria-roledescription="slide"
+      aria-roledescription={slideRoleDescription}
       aria-label={label}
+      {...rest}
     >
       {children}
     </div>
@@ -302,17 +331,17 @@ export function CarouselItem({
 }
 
 export function CarouselPrevious({
-  label = 'Предыдущий слайд',
+  label,
   className,
-}: {
-  label?: string;
-  className?: string;
-}) {
+  ...rest
+}: Omit<React.ComponentProps<typeof IconButton>, 'icon' | 'label'> & { label?: string }) {
+  const labels = useLabels();
   const { api, atStart, orientation } = useCarousel('CarouselPrevious');
   return (
     <IconButton
+      {...rest}
       icon="chevronLeft"
-      label={label}
+      label={label ?? labels.previousSlide}
       className={cx(styles.nav, styles.prev, className)}
       data-orientation={orientation}
       disabled={atStart}
@@ -322,17 +351,17 @@ export function CarouselPrevious({
 }
 
 export function CarouselNext({
-  label = 'Следующий слайд',
+  label,
   className,
-}: {
-  label?: string;
-  className?: string;
-}) {
+  ...rest
+}: Omit<React.ComponentProps<typeof IconButton>, 'icon' | 'label'> & { label?: string }) {
+  const labels = useLabels();
   const { api, atEnd, orientation } = useCarousel('CarouselNext');
   return (
     <IconButton
+      {...rest}
       icon="chevronRight"
-      label={label}
+      label={label ?? labels.nextSlide}
       className={cx(styles.nav, styles.next, className)}
       data-orientation={orientation}
       disabled={atEnd}
@@ -341,7 +370,8 @@ export function CarouselNext({
   );
 }
 
-export function CarouselDots({ className }: { className?: string }) {
+export function CarouselDots({ className, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
+  const labels = useLabels();
   const { api } = useCarousel('CarouselDots');
   const [state, setState] = useState({ index: 0, count: 0 });
 
@@ -357,13 +387,13 @@ export function CarouselDots({ className }: { className?: string }) {
   const active = Math.min(state.index, state.count - 1);
 
   return (
-    <div className={cx(styles.dots, className)}>
+    <div className={cx(styles.dots, className)} {...rest}>
       {Array.from({ length: state.count }, (_, dot) => (
         <button
           key={dot}
           type="button"
           className={cx(styles.dot, dot === active && styles.dotActive)}
-          aria-label={`Слайд ${dot + 1}`}
+          aria-label={labels.slide(dot + 1)}
           aria-current={dot === active}
           onClick={() => api.scrollTo(dot)}
         />

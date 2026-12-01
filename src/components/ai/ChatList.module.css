@@ -2,7 +2,7 @@
   --tb-radius-parent: var(--tb-radius-surface);
   --tb-radius-parent-padding: var(--tb-space-2);
   --tb-chat-title-line: 20px;
-  --tb-chat-preview-line: 18px;
+  --tb-chat-preview-line: 20px;
   --tb-chat-row-height: calc(
     var(--tb-space-3) * 2 + var(--tb-chat-title-line) + 2px + var(--tb-chat-preview-line) * 2
   );
@@ -31,6 +31,7 @@
 .search {
   flex: 1;
   min-width: 0;
+  --tb-radius: var(--tb-chat-radius);
 }
 
 .scroll {
@@ -64,7 +65,6 @@
   border-radius: var(--tb-chat-radius);
   background: transparent;
   color: var(--tb-text-primary);
-  font: 400 14px/20px var(--tb-font-text);
   text-align: left;
   cursor: pointer;
   transition:
@@ -133,9 +133,9 @@
 
 .title {
   overflow: hidden;
+  line-height: var(--tb-chat-title-line);
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: 500 14px/var(--tb-chat-title-line) var(--tb-font-text);
   transition: filter var(--tb-duration-fast) var(--tb-ease-out);
 }
 
@@ -143,10 +143,9 @@
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
+  line-height: var(--tb-chat-preview-line);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font: 400 12px/var(--tb-chat-preview-line) var(--tb-font-text);
-  color: var(--tb-text-secondary);
   transition: filter var(--tb-duration-fast) var(--tb-ease-out);
 }
 
@@ -167,8 +166,9 @@
 
 .actions {
   position: absolute;
-  top: var(--tb-space-2);
+  top: 50%;
   right: var(--tb-space-2);
+  transform: translateY(-50%);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--tb-duration-fast) var(--tb-ease-out);
@@ -211,7 +211,6 @@
   border-radius: var(--tb-radius-control);
   background: transparent;
   color: var(--tb-text-primary);
-  font: 400 14px/20px var(--tb-font-text);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--tb-duration-fast) var(--tb-ease-out);
@@ -236,14 +235,6 @@
   .menuItemDanger:hover {
     background: var(--tb-error-soft);
   }
-}
-
-.hint {
-  margin: 0;
-  padding: var(--tb-space-6) var(--tb-space-2);
-  text-align: center;
-  font: 400 13px/20px var(--tb-font-text);
-  color: var(--tb-text-secondary);
 }
 
 @media (hover: none) {

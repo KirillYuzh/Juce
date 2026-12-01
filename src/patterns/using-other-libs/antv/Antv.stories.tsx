@@ -4,9 +4,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Graph, type Cell, type EdgeMetadata, type Node, type NodeMetadata } from '@antv/x6';
 
 const meta: Meta = {
-  title: 'Patterns/Using other libs/antv',
+  title: 'Prebuilt/Using other libs/antv',
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
         component:
@@ -14,7 +13,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

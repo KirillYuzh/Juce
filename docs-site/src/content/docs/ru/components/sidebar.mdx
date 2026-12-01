@@ -1,0 +1,53 @@
+---
+title: Боковая панель
+description: Навигационная панель с группами, меню и мобильным режимом.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+Боковая панель держит навигацию приложения и сворачивается на узком экране.
+
+## Когда брать
+
+Для постоянной навигации по разделам приложения. Для временного меню действий берите `Dialog`.
+
+## Импорт
+
+```tsx
+import { Sidebar, SidebarMenu, SidebarMenuButton, SidebarProvider } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<SidebarProvider>
+  <Sidebar>
+    <SidebarMenu>
+      <SidebarMenuButton isActive>Обзор</SidebarMenuButton>
+    </SidebarMenu>
+  </Sidebar>
+</SidebarProvider>
+```
+
+## Состояния
+
+- `collapsible` задаёт режим: `offcanvas`, `icon`, `none`.
+- `variant` переключает вид: `sidebar`, `floating`, `inset`.
+- На ширине до 767 px панель открывается как модальный ящик.
+- `SidebarTrigger` открывает панель, Ctrl+B или Cmd+B работает внутри провайдера.
+
+## Доступность
+
+- Открытая мобильная панель это `<dialog>` с `aria-modal="true"` и заголовком для скринридера.
+- После закрытия фокус возвращается на `SidebarTrigger`.
+- `SidebarMenuButton` рендерит кнопку или ссылку и помечает активный пункт через `aria-current`.
+
+## Плохие практики
+
+- Рисовать свою панель на `div` со скроллом. Берите `Sidebar`, он держит мобильный режим и фокус.
+- Забывать `SidebarProvider`. Части панели работают только внутри провайдера.
+- Хранить ширину литералом. Есть `SIDEBAR_WIDTH` и CSS-переменные.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-sidebar--default">Боковая панель</StoryLink>.

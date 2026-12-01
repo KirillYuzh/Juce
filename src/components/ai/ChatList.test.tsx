@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ChatList, type ChatListItem } from './ChatList';
 
 const chats: ChatListItem[] = [
@@ -11,6 +11,10 @@ const chats: ChatListItem[] = [
 const items = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[data-chat-item]'));
 
 describe('ChatList', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
   it('shows every chat and marks the active one', () => {
     render(<ChatList chats={chats} activeId="b" />);
     expect(screen.getByText('Первый диалог')).toBeTruthy();
@@ -35,6 +39,53 @@ describe('ChatList', () => {
     expect(screen.queryByText('Первый диалог')).toBeNull();
   });
 
+  it('reports an empty search result', () => {
+    render(<ChatList chats={chats} />);
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'квант' },
+    });
+
+    expect(items()).toHaveLength(0);
+    expect(screen.getByRole('status').textContent).toContain('Ничего не найдено');
+  });
+
+  it('keeps one live region and announces the result count', () => {
+    render(<ChatList chats={chats} />);
+    const region = screen.getByRole('status');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent).toBe('');
+
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'матриц' },
+    });
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('Найдено 1');
+
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'квант' },
+    });
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('Ничего не найдено');
+
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), { target: { value: '' } });
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('');
+  });
+
+  it('shows the empty text when there are no chats', () => {
+    render(<ChatList chats={[]} />);
+
+    const regions = screen.getAllByRole('status');
+    expect(regions).toHaveLength(1);
+    expect(regions[0].textContent).toBe('Здесь будут диалоги с помощником');
+  });
+
+  it('keeps the live region mounted for a custom empty text', () => {
+    render(<ChatList chats={[]} emptyText="Пока пусто" />);
+
+    expect(screen.getByRole('status').textContent).toBe('Пока пусто');
+  });
+
   it('opens the actions menu and copies a chat', () => {
     const onCopy = vi.fn();
     render(<ChatList chats={chats} onCopy={onCopy} />);
@@ -53,6 +104,36 @@ describe('ChatList', () => {
     expect(onDownload).toHaveBeenCalledWith(chats[1]);
   });
 
+  it('revokes the download blob and removes the link even when the click throws', () => {
+    vi.useFakeTimers();
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chat');
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+      throw new Error('click failed');
+    });
+    const absorb = () => undefined;
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    window.addEventListener('error', absorb);
+    try {
+      render(<ChatList chats={chats} />);
+      fireEvent.click(screen.getByLabelText('Действия с чатом «Второй диалог»'));
+      expect(() =>
+        fireEvent.click(screen.getByRole('menuitem', { name: /Скачать/ }))
+      ).not.toThrow();
+
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(click).toHaveBeenCalledTimes(1);
+      expect(document.querySelector('a[download]')).toBeNull();
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:chat');
+    } finally {
+      window.removeEventListener('error', absorb);
+      consoleError.mockRestore();
+    }
+  });
+
   it('closes the actions menu on a pointer down outside', () => {
     render(<ChatList chats={chats} />);
     fireEvent.click(screen.getByLabelText('Действия с чатом «Второй диалог»'));
@@ -66,17 +147,35 @@ describe('ChatList', () => {
     fireEvent.click(trigger);
 
     const menu = screen.getByRole('menu');
-    const items = within(menu).getAllByRole('menuitem');
-    expect(document.activeElement).toBe(items[0]);
+    const menuItems = within(menu).getAllByRole('menuitem');
+    expect(document.activeElement).toBe(menuItems[0]);
 
     fireEvent.keyDown(menu, { key: 'End' });
-    expect(document.activeElement).toBe(items[items.length - 1]);
+    expect(document.activeElement).toBe(menuItems[menuItems.length - 1]);
     fireEvent.keyDown(menu, { key: 'Home' });
-    expect(document.activeElement).toBe(items[0]);
+    expect(document.activeElement).toBe(menuItems[0]);
 
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('moves focus with the arrow keys in the actions menu', () => {
+    render(<ChatList chats={chats} onDelete={() => {}} />);
+    fireEvent.click(screen.getByLabelText('Действия с чатом «Второй диалог»'));
+
+    const menuItems = within(screen.getByRole('menu')).getAllByRole('menuitem');
+    expect(document.activeElement).toBe(menuItems[0]);
+
+    fireEvent.keyDown(menuItems[0], { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(menuItems[1]);
+    fireEvent.keyDown(menuItems[1], { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(menuItems[2]);
+
+    fireEvent.keyDown(menuItems[2], { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(menuItems[0]);
+    fireEvent.keyDown(menuItems[0], { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(menuItems[2]);
   });
 
   it('moves focus with Home and End in the chat list', () => {
@@ -144,6 +243,68 @@ describe('ChatList', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('Второй диалог\n\nПро матрицы'));
   });
 
+  it('keeps focus inside the list after a row is deleted', () => {
+    function Deletable() {
+      const [list, setList] = useState(chats);
+      return (
+        <ChatList
+          chats={list}
+          onDelete={(id) => setList((current) => current.filter((chat) => chat.id !== id))}
+        />
+      );
+    }
+
+    render(<Deletable />);
+    fireEvent.click(screen.getByLabelText('Действия с чатом «Первый диалог»'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Удалить/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+
+    const remaining = items();
+    expect(remaining).toHaveLength(1);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(remaining[0]);
+  });
+
+  it('focuses the previous chat when the last row is deleted', () => {
+    function Deletable() {
+      const [list, setList] = useState(chats);
+      return (
+        <ChatList
+          chats={list}
+          onDelete={(id) => setList((current) => current.filter((chat) => chat.id !== id))}
+        />
+      );
+    }
+
+    render(<Deletable />);
+    fireEvent.click(screen.getByLabelText('Действия с чатом «Второй диалог»'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Удалить/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+
+    expect(items()).toHaveLength(1);
+    expect(document.activeElement).toBe(items()[0]);
+  });
+
+  it('returns focus to the search when the last chat is deleted', () => {
+    function Deletable() {
+      const [list, setList] = useState([chats[0]]);
+      return (
+        <ChatList
+          chats={list}
+          onDelete={(id) => setList((current) => current.filter((chat) => chat.id !== id))}
+        />
+      );
+    }
+
+    render(<Deletable />);
+    fireEvent.click(screen.getByLabelText('Действия с чатом «Первый диалог»'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Удалить/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+
+    expect(items()).toHaveLength(0);
+    expect(document.activeElement).toBe(screen.getByLabelText('Поиск по диалогам'));
+  });
+
   it('sanitizes the download file name', () => {
     vi.useFakeTimers();
     const downloads: string[] = [];
@@ -169,25 +330,57 @@ describe('ChatList', () => {
     vi.useRealTimers();
   });
 
-  it('keeps focus inside the list after a row is deleted', () => {
-    function Deletable() {
-      const [list, setList] = useState(chats);
+  it('removes characters that are invalid in Windows file names', () => {
+    vi.useFakeTimers();
+    const downloads: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloads.push(this.download);
+    });
+    const createObjectURL = vi.fn(() => 'blob:chat');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL }));
+
+    render(<ChatList chats={[{ id: 'w', title: 'Отчёт: что? <да>' }]} />);
+    fireEvent.click(screen.getByLabelText(/Действия с чатом/));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Скачать/ }));
+
+    expect(downloads).toEqual(['Отчёт что да.txt']);
+
+    click.mockRestore();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('does not refilter when the query and chats stay the same', () => {
+    let filterCalls = 0;
+    const counting = new Proxy(chats, {
+      get(target, prop, receiver) {
+        if (prop === 'filter') filterCalls += 1;
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+
+    function Harness() {
+      const [, setTick] = useState(0);
       return (
-        <ChatList
-          chats={list}
-          onDelete={(id) => setList((current) => current.filter((chat) => chat.id !== id))}
-        />
+        <>
+          <button type="button" onClick={() => setTick((tick) => tick + 1)}>
+            Обновить
+          </button>
+          <ChatList chats={counting} />
+        </>
       );
     }
 
-    render(<Deletable />);
-    fireEvent.click(screen.getByLabelText('Действия с чатом «Первый диалог»'));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Удалить/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText('Поиск по диалогам'), {
+      target: { value: 'диалог' },
+    });
+    expect(filterCalls).toBe(1);
 
-    const remaining = items();
-    expect(remaining).toHaveLength(1);
-    expect(document.activeElement).not.toBe(document.body);
-    expect(document.activeElement).toBe(remaining[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Обновить' }));
+    expect(filterCalls).toBe(1);
   });
 });

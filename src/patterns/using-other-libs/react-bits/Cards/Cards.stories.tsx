@@ -24,7 +24,7 @@ import SwipeRow, { type SwipeAction } from '../Micro/SwipeRow/SwipeRow';
 import styles from './Cards.module.css';
 
 const meta: Meta = {
-  title: 'Patterns/Using other libs/react-bits/Cards',
+  title: 'Prebuilt/Using other libs/react-bits/Cards',
   parameters: {
     layout: 'padded',
     docs: {
@@ -34,7 +34,6 @@ const meta: Meta = {
       },
     },
   },
-  tags: ['autodocs'],
 };
 
 export default meta;

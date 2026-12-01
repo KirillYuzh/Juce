@@ -4,8 +4,6 @@ import { Button, IconButton, TextLink } from './Button';
 const meta = {
   title: 'Primitives/Buttons',
   component: Button,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   args: { children: 'Начать разбор' },
   argTypes: {
     variant: {

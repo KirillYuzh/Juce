@@ -1,8 +1,14 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './PromptInput.module.css';
 import { Icon } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
+import { Text } from '../ui/Typography';
+import { FileField } from '../ui/FileUpload/FileField';
 import { cx } from '../../lib/cx';
+import { partitionFiles } from '../../lib/file-accept';
+import { formatBytes } from '../../lib/format-bytes';
+import { useDomId } from '../../lib/use-id';
+import { useLabels } from '../../lib/labels';
 
 export type PromptInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
@@ -11,7 +17,10 @@ export interface PromptInputPayload {
   files: File[];
 }
 
-export interface PromptInputProps {
+export interface PromptInputProps extends Omit<
+  React.FormHTMLAttributes<HTMLFormElement>,
+  'onSubmit'
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -25,31 +34,11 @@ export interface PromptInputProps {
   maxFileSize?: number;
   hint?: string;
   actions?: ReactNode;
-  className?: string;
   id?: string;
   'aria-label'?: string;
 }
 
 const MAX_TEXTAREA_HEIGHT = 200;
-
-function matchesAccept(file: File, accept?: string): boolean {
-  if (!accept) return true;
-  const type = file.type.toLowerCase();
-  const name = file.name.toLowerCase();
-  return accept.split(',').some((raw) => {
-    const token = raw.trim().toLowerCase();
-    if (!token) return false;
-    if (token.startsWith('.')) return name.endsWith(token);
-    if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
-    return type === token;
-  });
-}
-
-function formatSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} МБ`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} КБ`;
-  return `${bytes} Б`;
-}
 
 export function PromptInput({
   value,
@@ -58,26 +47,31 @@ export function PromptInput({
   onSubmit,
   onStop,
   status = 'ready',
-  placeholder = 'Спросите про код, алгоритм или теорему…',
+  placeholder,
   disabled = false,
   accept,
   multiple = true,
   maxFileSize,
-  hint = 'Enter — отправить, Shift+Enter — новая строка',
+  hint,
   actions,
   className,
   id,
-  'aria-label': ariaLabel = 'Сообщение ассистенту',
+  'aria-label': ariaLabel,
+  ...rest
 }: PromptInputProps) {
+  const labels = useLabels();
+  const resolvedPlaceholder = placeholder ?? labels.promptPlaceholder;
+  const resolvedHint = hint ?? labels.promptHint;
+  const resolvedLabel = ariaLabel ?? labels.promptLabel;
   const [inner, setInner] = useState(defaultValue);
   const [files, setFiles] = useState<File[]>([]);
   const [rejection, setRejection] = useState<string | null>(null);
   const controlled = value !== undefined;
   const text = controlled ? value : inner;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const generatedId = useId().replace(/:/g, '');
+  const submitLock = useRef(false);
+  const generatedId = useDomId();
   const inputId = id ?? `prompt-${generatedId}`;
   const hintId = `${inputId}-hint`;
 
@@ -94,31 +88,31 @@ export function PromptInput({
     if (element.style.height !== next) element.style.height = next;
   }, [text]);
 
+  useEffect(() => {
+    submitLock.current = false;
+  }, [text, status]);
+
   const blocked = status === 'streaming' || status === 'submitted';
   const canSend = text.trim().length > 0 && !blocked && !disabled;
 
   const submit = () => {
     const trimmed = text.trim();
-    if (!trimmed || disabled || blocked) return;
+    if (!trimmed || disabled || blocked || submitLock.current) return;
+    submitLock.current = true;
     onSubmit?.({ text: trimmed, files });
-    if (!controlled) setInner('');
+    update('');
     setFiles([]);
-    if (fileRef.current) fileRef.current.value = '';
   };
 
   const addFiles = (list: File[]) => {
-    const accepted: File[] = [];
+    const { accepted, oversized, mistyped } = partitionFiles(list, accept, maxFileSize);
+    const lastOversized = oversized.at(-1);
+    const lastMistyped = mistyped.at(-1);
     let rejected: string | null = null;
-    for (const file of list) {
-      if (maxFileSize !== undefined && file.size > maxFileSize) {
-        rejected = `Файл «${file.name}» больше ${formatSize(maxFileSize)}`;
-        continue;
-      }
-      if (!matchesAccept(file, accept)) {
-        rejected = `Файл «${file.name}» не подходит по типу`;
-        continue;
-      }
-      accepted.push(file);
+    if (lastOversized && maxFileSize !== undefined) {
+      rejected = labels.fileTooLarge(lastOversized.name, formatBytes(maxFileSize));
+    } else if (lastMistyped) {
+      rejected = labels.fileWrongType(lastMistyped.name);
     }
     setRejection(rejected);
     if (accepted.length > 0) setFiles((current) => [...current, ...accepted]);
@@ -128,22 +122,25 @@ export function PromptInput({
     <form
       ref={formRef}
       className={cx(styles.form, className)}
+      {...rest}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <fieldset className={styles.group}>
+      <fieldset className={styles.group} disabled={disabled}>
         {files.length > 0 && (
           <div className={styles.attachments}>
             {files.map((file, index) => (
               <span className={styles.attachment} key={`${file.name}-${index}`}>
                 <Icon name="file" size={14} />
-                <span className={styles.attachmentName}>{file.name}</span>
+                <Text as="span" size="xs" tone="secondary" className={styles.attachmentName}>
+                  {file.name}
+                </Text>
                 <button
                   type="button"
                   className={styles.remove}
-                  aria-label={`Убрать файл ${file.name}`}
+                  aria-label={labels.removeAttachment(file.name)}
                   onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
                 >
                   <Icon name="close" size={12} />
@@ -158,58 +155,55 @@ export function PromptInput({
           id={inputId}
           className={styles.textarea}
           value={text}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-          aria-describedby={hint ? hintId : undefined}
+          placeholder={resolvedPlaceholder}
+          aria-label={resolvedLabel}
+          aria-describedby={resolvedHint ? hintId : undefined}
           aria-keyshortcuts="Enter"
           disabled={disabled}
           rows={1}
           onChange={(event) => update(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              formRef.current?.requestSubmit();
-            }
+            if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            if (event.repeat) return;
+            formRef.current?.requestSubmit();
           }}
         />
 
         <div className={styles.toolbar}>
           <div className={styles.tools}>
             {actions}
-            <button
-              type="button"
-              className={styles.attachButton}
-              aria-label="Прикрепить файлы"
-              disabled={disabled}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Icon name="paperclip" size={20} />
-            </button>
-            <input
-              ref={fileRef}
-              className={styles.fileInput}
-              type="file"
+            <FileField
               accept={accept}
               multiple={multiple}
-              tabIndex={-1}
-              onChange={(event) => {
-                addFiles(Array.from(event.target.files ?? []));
-                event.target.value = '';
-              }}
-            />
+              disabled={disabled}
+              className={styles.attachButton}
+              inputClassName={styles.fileInput}
+              inputProps={{ 'aria-label': labels.attachFiles }}
+              onFiles={addFiles}
+            >
+              <Icon name="paperclip" size={20} />
+            </FileField>
           </div>
 
-          {(rejection || hint) && (
-            <span id={hintId} className={styles.status} role={rejection ? 'alert' : undefined}>
-              {rejection ?? hint}
-            </span>
+          {(rejection || resolvedHint) && (
+            <Text
+              as="span"
+              id={hintId}
+              size="xs"
+              tone="muted"
+              role={rejection ? 'alert' : undefined}
+              className={styles.status}
+            >
+              {rejection ?? resolvedHint}
+            </Text>
           )}
 
           {status === 'streaming' && onStop ? (
             <button
               type="button"
               className={cx(styles.send, styles.stop)}
-              aria-label="Остановить ответ"
+              aria-label={labels.stopResponse}
               onClick={onStop}
             >
               <Icon name="square" size={16} />
@@ -218,7 +212,7 @@ export function PromptInput({
             <button
               type="submit"
               className={styles.send}
-              aria-label="Отправить сообщение"
+              aria-label={labels.sendMessage}
               disabled={!canSend}
             >
               {status === 'submitted' ? <Spinner size={16} /> : <Icon name="arrowUp" size={20} />}

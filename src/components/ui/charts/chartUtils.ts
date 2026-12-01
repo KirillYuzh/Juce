@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { clamp } from '../../../lib/clamp';
 
 export type ChartCurve = 'smooth' | 'linear' | 'step';
 export type ChartRow = Record<string, string | number>;
@@ -12,10 +13,13 @@ export interface ChartSeries {
 
 export type Point = [number, number];
 
-const PALETTE = ['--tb-chart-1', '--tb-chart-2', '--tb-chart-3', '--tb-chart-4'];
+const PALETTE = ['--tb-chart-1', '--tb-chart-2', '--tb-chart-3', '--tb-chart-4'] as const;
+
+export const paletteColor = (index: number) =>
+  `var(${PALETTE[index % PALETTE.length] ?? PALETTE[0]})`;
 
 export const seriesColors = (series: ChartSeries[]) =>
-  series.map((item, index) => item.color ?? `var(${PALETTE[index % PALETTE.length]})`);
+  series.map((item, index) => item.color ?? paletteColor(index));
 
 export const toNumber = (value: string | number | undefined) => {
   const parsed = typeof value === 'number' ? value : Number(value);
@@ -46,30 +50,41 @@ export function signedTicks(minValue: number, maxValue: number, count: number) {
   return { min, max, step, values };
 }
 
+export function valueTicks(minValue: number, maxValue: number, count: number) {
+  if (minValue < 0) return signedTicks(minValue, maxValue, count);
+  return { min: 0, ...axisTicks(maxValue, count) };
+}
+
 export function linePath(points: Point[], curve: ChartCurve) {
-  if (points.length === 0) return '';
-  const [first, ...rest] = points;
+  const first = points[0];
+  if (first === undefined) return '';
   let path = `M${first[0]},${first[1]}`;
 
   if (curve === 'step') {
-    rest.forEach(([x, y], index) => {
-      const previous = points[index];
+    for (let index = 1; index < points.length; index += 1) {
+      const previous = points[index - 1];
+      const current = points[index];
+      if (previous === undefined || current === undefined) continue;
+      const [x, y] = current;
       path += `H${(previous[0] + x) / 2}V${y}H${x}`;
-    });
+    }
     return path;
   }
 
   if (curve === 'linear') {
-    rest.forEach(([x, y]) => {
-      path += `L${x},${y}`;
-    });
+    for (let index = 1; index < points.length; index += 1) {
+      const current = points[index];
+      if (current === undefined) continue;
+      path += `L${current[0]},${current[1]}`;
+    }
     return path;
   }
 
   for (let index = 1; index < points.length; index += 1) {
-    const p0 = points[index - 2] ?? points[index - 1];
     const p1 = points[index - 1];
     const p2 = points[index];
+    if (p1 === undefined || p2 === undefined) continue;
+    const p0 = points[index - 2] ?? p1;
     const p3 = points[index + 1] ?? p2;
     const c1x = p1[0] + (p2[0] - p0[0]) / 6;
     const c1y = p1[1] + (p2[1] - p0[1]) / 6;
@@ -92,24 +107,88 @@ export function arcPath(
     cx + radius * Math.cos(angle),
     cy + radius * Math.sin(angle),
   ];
-  const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+  const sweep = endAngle - startAngle;
+  const full = Math.abs(sweep) >= Math.PI * 2 - 1e-9;
+  const largeArc = full || sweep > Math.PI ? 1 : 0;
+  const arcs = (radius: number, outer: boolean, angles: number[]) =>
+    angles
+      .map((angle) => {
+        const [x, y] = point(angle, radius);
+        return `A${radius},${radius} 0 ${largeArc} ${outer ? 1 : 0} ${x},${y}`;
+      })
+      .join('');
   const [x1, y1] = point(startAngle, outerRadius);
-  const [x2, y2] = point(endAngle, outerRadius);
+  const outerArcs = arcs(outerRadius, true, full ? [startAngle + sweep / 2, endAngle] : [endAngle]);
   if (innerRadius <= 0) {
-    return `M${cx},${cy}L${x1},${y1}A${outerRadius},${outerRadius} 0 ${largeArc} 1 ${x2},${y2}Z`;
+    return `M${cx},${cy}L${x1},${y1}${outerArcs}Z`;
   }
   const [x3, y3] = point(endAngle, innerRadius);
-  const [x4, y4] = point(startAngle, innerRadius);
-  return (
-    `M${x1},${y1}` +
-    `A${outerRadius},${outerRadius} 0 ${largeArc} 1 ${x2},${y2}` +
-    `L${x3},${y3}` +
-    `A${innerRadius},${innerRadius} 0 ${largeArc} 0 ${x4},${y4}Z`
+  const innerArcs = arcs(
+    innerRadius,
+    false,
+    full ? [endAngle - sweep / 2, startAngle] : [startAngle]
   );
+  return `M${x1},${y1}${outerArcs}L${x3},${y3}${innerArcs}Z`;
 }
 
 export function labelStep(count: number, plotWidth: number, minGap = 64) {
-  return Math.max(1, Math.ceil(count / Math.max(2, Math.floor(plotWidth / minGap))));
+  return Math.max(1, Math.ceil(count / Math.max(1, Math.floor(plotWidth / minGap))));
+}
+
+const FALLBACK_FONT_SIZE = 12;
+const FALLBACK_CHAR_WIDTH = 7;
+const MIN_LABEL_GAP = 64;
+const LABEL_GAP_SIDE = 16;
+
+interface TextMeasurer {
+  font: string;
+  measureText(text: string): { width: number };
+}
+
+const labelWidthCache = new Map<string, number>();
+let measurer: TextMeasurer | null | undefined;
+
+function textMeasurer() {
+  if (measurer !== undefined) return measurer;
+  measurer =
+    typeof OffscreenCanvas === 'undefined' ? null : new OffscreenCanvas(1, 1).getContext('2d');
+  return measurer;
+}
+
+function fontSize(font: string) {
+  const parsed = Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1]);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : FALLBACK_FONT_SIZE;
+}
+
+function estimateLabelWidth(label: string, font: string) {
+  return label.length * FALLBACK_CHAR_WIDTH * (fontSize(font) / FALLBACK_FONT_SIZE);
+}
+
+export function measureLabelWidth(labels: readonly string[], font: string): number {
+  const context = textMeasurer();
+  if (context !== null) context.font = font;
+  let widest = 0;
+  for (const label of labels) {
+    const key = `${font}\u0000${label}`;
+    let width = labelWidthCache.get(key);
+    if (width === undefined) {
+      width =
+        context === null ? estimateLabelWidth(label, font) : context.measureText(label).width;
+      labelWidthCache.set(key, width);
+    }
+    if (width > widest) widest = width;
+  }
+  return widest;
+}
+
+export function xAxisMinGap(labels: readonly string[], element: Element | null, plotWidth: number) {
+  if (element === null || plotWidth <= 0) return MIN_LABEL_GAP;
+  const style = getComputedStyle(element);
+  const font = `${style.fontWeight || '400'} ${style.fontSize || `${FALLBACK_FONT_SIZE}px`} ${
+    style.fontFamily || 'sans-serif'
+  }`;
+  const widest = measureLabelWidth(labels, font);
+  return widest === 0 ? MIN_LABEL_GAP : Math.max(MIN_LABEL_GAP, widest + LABEL_GAP_SIDE);
 }
 
 export interface PlotPadding {
@@ -133,12 +212,12 @@ export function lineScale(count: number, plotWidth: number, left: number) {
 export function pointerIndex(position: number, plotWidth: number, left: number, count: number) {
   if (count === 0) return null;
   const ratio = count > 1 ? (position - left) / Math.max(plotWidth, 1) : 0.5;
-  return Math.min(Math.max(Math.round(ratio * (count - 1)), 0), count - 1);
+  return clamp(Math.round(ratio * (count - 1)), 0, count - 1);
 }
 
 export function bandIndex(position: number, band: number, count: number) {
   if (count === 0) return null;
-  return Math.min(Math.max(Math.floor(position / Math.max(band, 1)), 0), count - 1);
+  return clamp(Math.floor(position / Math.max(band, 1)), 0, count - 1);
 }
 
 export function valueExtent(groups: number[][]) {
@@ -160,7 +239,10 @@ export function usePlotWidth() {
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry === undefined) return;
+      setWidth(entry.contentRect.width);
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);

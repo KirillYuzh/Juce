@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Accordion, Tabs } from './Navigation';
+
+const navigationCss = readFileSync(
+  resolve(process.cwd(), 'src/components/ui/Navigation.module.css'),
+  'utf8'
+);
 
 const items = [
   { id: 'java', label: 'Java', content: 'Первый раздел' },
@@ -9,8 +16,14 @@ const items = [
 ];
 
 describe('Tabs', () => {
+  it('renders the underline variant on the tablist', () => {
+    render(<Tabs variant="underline" items={items} label="Разделы" />);
+
+    expect(screen.getByRole('tablist').getAttribute('data-variant')).toBe('underline');
+  });
+
   it('переключает табы стрелками и синхронизирует панель', () => {
-    render(<Tabs items={items} label="Разделы" />);
+    render(<Tabs items={items} defaultValue="java" label="Разделы" />);
     const [first, second, third] = screen.getAllByRole('tab');
 
     expect(first.getAttribute('tabindex')).toBe('0');
@@ -32,6 +45,64 @@ describe('Tabs', () => {
     expect(document.activeElement).toBe(third);
     fireEvent.keyDown(third, { key: 'Home' });
     expect(document.activeElement).toBe(first);
+  });
+
+  it('переводит фокус с последнего таба на первый', () => {
+    render(<Tabs items={items} defaultValue="java" label="Разделы" />);
+    const [first, second, third] = screen.getAllByRole('tab');
+
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(second);
+    fireEvent.keyDown(second, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(third);
+
+    fireEvent.keyDown(third, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(first);
+    expect(first.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('в uncontrolled-режиме без defaultValue показывает первую панель', () => {
+    const onChange = vi.fn();
+    render(<Tabs items={items} onChange={onChange} label="Разделы" />);
+
+    const [first] = screen.getAllByRole('tab');
+    expect(first?.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Первый раздел');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('не выбирает вкладку, если controlled value отсутствует в items', () => {
+    const onChange = vi.fn();
+    render(<Tabs items={items} value="ghost" onChange={onChange} label="Разделы" />);
+
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true);
+    expect(screen.queryByRole('tabpanel')).toBeNull();
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toHaveLength(1);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('выбирает первый таб стрелкой, когда активного таба нет', () => {
+    render(<Tabs items={items} defaultValue="ghost" label="Разделы" />);
+    const [first] = screen.getAllByRole('tab');
+
+    expect(first.getAttribute('aria-selected')).toBe('false');
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+
+    expect(first.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Первый раздел');
+  });
+
+  it('выбирает последний таб стрелкой назад, когда активного таба нет', () => {
+    render(<Tabs items={items} defaultValue="ghost" label="Разделы" />);
+    const [first, , third] = screen.getAllByRole('tab');
+
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowLeft' });
+
+    expect(third.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Третий раздел');
   });
 });
 
@@ -69,5 +140,27 @@ describe('Accordion', () => {
     screen.getAllByRole('button').forEach((trigger) => {
       expect(trigger.getAttribute('aria-expanded')).toBe('true');
     });
+  });
+
+  it('держит закрытую панель скрытой, а открытую — видимой', () => {
+    render(<Accordion items={accordionItems} defaultOpenId="a" />);
+
+    const openPanel = screen.getByText('Тело A').closest('[data-state]');
+    const closedPanel = screen.getByText('Тело B').closest('[data-state]');
+
+    expect(openPanel?.hasAttribute('hidden')).toBe(false);
+    expect(closedPanel?.hasAttribute('hidden')).toBe(true);
+  });
+});
+
+describe('Navigation: CSS', () => {
+  it('включает display сетки только у видимой панели', () => {
+    expect(navigationCss).toMatch(/\.accordionPanel:not\(\[hidden\]\)\s*\{[^}]*display:\s*grid/);
+  });
+
+  it('держит кольцо фокуса внутри прокручиваемых underline-табов', () => {
+    expect(navigationCss).toMatch(
+      /\.tabs\[data-variant='underline'\]\s+\.tab:focus-visible\s*\{[^}]*outline-offset:\s*-2px/
+    );
   });
 });

@@ -28,6 +28,20 @@ describe('useControllableState', () => {
     expect(result.current[0]).toBe('b');
   });
 
+  it('keeps the last controlled value when it goes uncontrolled', () => {
+    const { result, rerender } = renderHook(
+      ({ value }: { value: string | undefined }) =>
+        useControllableState({ value, defaultValue: 'a' }),
+      { initialProps: { value: 'a' as string | undefined } }
+    );
+
+    rerender({ value: 'b' });
+    expect(result.current[0]).toBe('b');
+
+    rerender({ value: undefined });
+    expect(result.current[0]).toBe('b');
+  });
+
   it('reports every change', () => {
     const onChange = vi.fn();
     const { result } = renderHook(() => useControllableState({ defaultValue: 0, onChange }));
@@ -57,6 +71,21 @@ describe('useControllableState', () => {
 
     expect(result.current[0]).toBe(5);
     expect(onChange).toHaveBeenCalledWith(10);
+  });
+
+  it('не переносит отвергнутое значение в следующий updater при контроле', () => {
+    const onChange = vi.fn();
+    const { result } = renderHook(() =>
+      useControllableState({ value: 1, defaultValue: 0, onChange })
+    );
+
+    act(() => {
+      result.current[1]((prev) => prev + 1);
+      result.current[1]((prev) => prev + 1);
+    });
+
+    expect(onChange.mock.calls).toEqual([[2], [2]]);
+    expect(result.current[0]).toBe(1);
   });
 
   it('keeps the setter identity stable when onChange changes', () => {

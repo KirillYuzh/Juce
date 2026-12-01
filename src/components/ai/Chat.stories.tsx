@@ -3,13 +3,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Chat, type ChatMessage } from './Chat';
 import { ChatLayout, ChatSidebarToggle } from './ChatLayout';
 import { ChatList, type ChatListItem } from './ChatList';
-import type { PromptInputPayload, PromptInputStatus } from './PromptInput';
+import type { PromptInputPayload } from './PromptInput';
 import { demoAssistantMessage, demoChatReplyDelay } from './chat-demo';
+import { A2uiResponse } from './a2ui-demo';
 
 const meta: Meta = {
   title: 'Chat/Conversation',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;
@@ -41,6 +40,15 @@ const emptySuggestions = [
   'Объясни ранг матрицы',
   'Что нового в Java 21',
 ];
+
+// Тексты шапки, пустого состояния и сноски задаёт приложение — у Chat нет своих.
+const chatCopy = {
+  subtitle: 'ИИ-ассистент по Java, Go и математике',
+  placeholder: 'Спросите про код, алгоритм или теорему…',
+  footnote: 'Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам.',
+  authorName: 'Джупсик',
+  authorInitials: 'Дж',
+};
 
 const chats: ChatListItem[] = [
   {
@@ -136,11 +144,13 @@ function WorkspaceDemo({
         }
       >
         <Chat
+          {...chatCopy}
           framed={false}
           headerLeading={side === 'left' ? toggle : undefined}
           headerTrailing={side === 'left' ? undefined : toggle}
           title={active?.title ?? 'Диалог'}
-          subtitle="ИИ-ассистент по Java, Go и математике"
+          emptyTitle="Чем помочь?"
+          emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
           conversationKey={activeId}
           messages={messages[activeId] ?? []}
           onSend={send}
@@ -151,21 +161,31 @@ function WorkspaceDemo({
   );
 }
 
-const workspaceSource = `<ChatLayout
+const workspaceSource = (side: 'left' | 'right') => `<ChatLayout
+  sidebarSide="${side}"
   sidebar={
     <ChatList
       chats={chats}
       activeId={activeId}
-      onSelect={setActiveId}
-      onCreate={createChat}
-      onDelete={deleteChat}
+      onSelect={handleSelect}
+      onCreate={handleCreate}
+      onDelete={handleDelete}
     />
   }
 >
   <Chat
-    messages={messages}
+    title={active?.title ?? 'Диалог'}
+    subtitle="ИИ-ассистент по Java, Go и математике"
+    placeholder="Спросите про код, алгоритм или теорему…"
+    footnote="Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам."
+    framed={false}
+    ${side === 'left' ? 'headerLeading' : 'headerTrailing'}={<ChatSidebarToggle />}
+    emptyTitle="Чем помочь?"
+    emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+    conversationKey={activeId}
+    messages={messages[activeId] ?? []}
     onSend={handleSend}
-    headerTrailing={<ChatSidebarToggle />}
+    suggestions={suggestions}
   />
 </ChatLayout>`;
 
@@ -176,6 +196,9 @@ function ChatDemo({
   showAuthor = false,
   showReasoning = false,
   showSources = false,
+  height = 680,
+  emptyTitle,
+  emptyText,
 }: {
   initial?: ChatMessage[];
   suggestions?: string[];
@@ -183,9 +206,12 @@ function ChatDemo({
   showAuthor?: boolean;
   showReasoning?: boolean;
   showSources?: boolean;
+  height?: number;
+  emptyTitle?: string;
+  emptyText?: string;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
-  const [status, setStatus] = useState<PromptInputStatus>('ready');
+  const busy = messages.some((message) => message.streaming);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -195,13 +221,22 @@ function ChatDemo({
   }, []);
 
   const send = ({ text }: PromptInputPayload) => {
-    if (status === 'streaming') return;
-    setMessages((current) => [...current, { id: `u-${Date.now()}`, role: 'user', content: text }]);
-    if (!withSimulation) return;
-    setStatus('streaming');
+    if (busy) return;
+    const userId = `u-${Date.now()}`;
+    if (!withSimulation) {
+      setMessages((current) => [...current, { id: userId, role: 'user', content: text }]);
+      return;
+    }
+    const replyId = `a-${Date.now()}`;
+    setMessages((current) => [
+      ...current,
+      { id: userId, role: 'user', content: text },
+      { id: replyId, role: 'assistant', content: '', streaming: true },
+    ]);
     timer.current = window.setTimeout(() => {
-      setMessages((current) => [...current, demoAssistantMessage(`a-${Date.now()}`)]);
-      setStatus('ready');
+      setMessages((current) =>
+        current.map((message) => (message.id === replyId ? demoAssistantMessage(replyId) : message))
+      );
       timer.current = null;
     }, demoChatReplyDelay);
   };
@@ -209,17 +244,18 @@ function ChatDemo({
   const stop = () => {
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
-    setStatus('ready');
+    setMessages((current) => current.filter((message) => !message.streaming));
   };
 
   return (
-    <div style={{ width: 620, height: 680 }}>
+    <div style={{ width: 620, height }}>
       <Chat
         messages={messages}
         onSend={send}
         onStop={stop}
-        status={status}
         suggestions={suggestions}
+        emptyTitle={emptyTitle}
+        emptyText={emptyText}
         showAuthor={showAuthor}
         showReasoning={showReasoning}
         showSources={showSources}
@@ -231,7 +267,6 @@ function ChatDemo({
 
 const conversationSource = `<Chat
   messages={messages}
-  status={status}
   onSend={handleSend}
   onStop={handleStop}
   onRetry={handleRetry}
@@ -239,7 +274,7 @@ const conversationSource = `<Chat
 
 export const Conversation: Story = {
   render: () => <WorkspaceDemo />,
-  parameters: { layout: 'fullscreen', docs: { source: { code: workspaceSource } } },
+  parameters: { layout: 'fullscreen', docs: { source: { code: workspaceSource('right') } } },
 };
 
 export const SidebarCollapsed: Story = {
@@ -253,13 +288,7 @@ export const SidebarLeft: Story = {
   render: () => <WorkspaceDemo side="left" />,
   parameters: {
     layout: 'fullscreen',
-    docs: {
-      source: {
-        code: `<ChatLayout sidebarSide="left" sidebar={<ChatList ... />}>
-  <Chat messages={messages} onSend={handleSend} headerLeading={<ChatSidebarToggle />} />
-</ChatLayout>`,
-      },
-    },
+    docs: { source: { code: workspaceSource('left') } },
   },
 };
 
@@ -270,14 +299,25 @@ export const SingleChat: Story = {
 };
 
 export const Empty: Story = {
-  render: () => <ChatDemo initial={[]} suggestions={emptySuggestions} />,
+  render: () => (
+    <ChatDemo
+      initial={[]}
+      suggestions={emptySuggestions}
+      emptyTitle="Чем помочь?"
+      emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
+    />
+  ),
   parameters: {
     docs: {
       source: {
         code: `<Chat
   messages={[]}
+  emptyTitle="Чем помочь?"
+  emptyText="Разберите код, объясните алгоритм или проверьте доказательство."
   suggestions={['Почему утекает горутина?', 'Объясни ранг матрицы', 'Что нового в Java 21']}
   onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
 />`,
       },
     },
@@ -286,10 +326,38 @@ export const Empty: Story = {
 
 export const WithoutSimulation: Story = {
   render: () => <ChatDemo initial={startMessages} withSimulation={false} />,
+  parameters: { docs: { source: { code: conversationSource } } },
+};
+
+export const PendingAnswer: Story = {
+  name: 'Pending answer',
+  render: () => (
+    <div style={{ height: 560, maxWidth: 720, margin: '0 auto' }}>
+      <Chat
+        {...chatCopy}
+        title="Утечка горутины"
+        messages={[
+          { id: 'u1', role: 'user', content: 'Почему горутина утекает?' },
+          { id: 'a1', role: 'assistant', streaming: true },
+        ]}
+        onSend={() => {}}
+      />
+    </div>
+  ),
   parameters: {
     docs: {
       source: {
-        code: `<Chat messages={messages} onSend={handleSend} />`,
+        code: `<Chat
+  title="Утечка горутины"
+  subtitle="ИИ-ассистент по Java, Go и математике"
+  placeholder="Спросите про код, алгоритм или теорему…"
+  footnote="Джупсик может ошибаться. Проверяйте код и выкладки по первоисточникам."
+  messages={[
+    { id: 'u1', role: 'user', content: 'Почему горутина утекает?' },
+    { id: 'a1', role: 'assistant', streaming: true },
+  ]}
+  onSend={handleSend}
+/>`,
       },
     },
   },
@@ -304,6 +372,8 @@ export const WithDetails: Story = {
         code: `<Chat
   messages={messages}
   onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
   showAuthor
   showReasoning
   showSources
@@ -334,7 +404,53 @@ export const MarkdownAnswer: Story = {
   parameters: {
     docs: {
       source: {
-        code: `<Chat messages={messages} onSend={handleSend} />`,
+        code: `<Chat
+  messages={markdownMessages}
+  onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
+/>`,
+      },
+    },
+  },
+};
+
+const a2uiMessages: ChatMessage[] = [
+  {
+    id: 'u1',
+    role: 'user',
+    content:
+      'После релиза 2.14 orders-api на Go отдаёт 500 на 3% запросов. Разбери инцидент и скажи, что чинить в первую очередь.',
+  },
+  {
+    id: 'a1',
+    role: 'assistant',
+    extra: <A2uiResponse />,
+  },
+];
+
+export const A2UI: Story = {
+  name: 'A2UI response',
+  render: () => <ChatDemo initial={a2uiMessages} withSimulation={false} height={1800} />,
+  parameters: {
+    docs: {
+      source: {
+        code: `const a2uiMessages: ChatMessage[] = [
+  {
+    id: 'u1',
+    role: 'user',
+    content:
+      'После релиза 2.14 orders-api на Go отдаёт 500 на 3% запросов. Разбери инцидент и скажи, что чинить в первую очередь.',
+  },
+  { id: 'a1', role: 'assistant', extra: <A2uiResponse /> },
+];
+
+<Chat
+  messages={a2uiMessages}
+  onSend={handleSend}
+  onStop={handleStop}
+  onRetry={handleRetry}
+/>`,
       },
     },
   },

@@ -13,8 +13,6 @@ import {
 const meta: Meta<typeof Carousel> = {
   title: 'Primitives/Carousel',
   component: Carousel,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
   decorators: [
     (Story) => (
       <div style={{ width: 520 }}>
@@ -112,7 +110,7 @@ export const Vertical: Story = {
   ),
 };
 
-function ApiDemo() {
+function CarouselApiExample() {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
 
@@ -148,5 +146,30 @@ function ApiDemo() {
 
 export const Api: Story = {
   name: 'setApi',
-  render: () => <ApiDemo />,
+  render: () => <CarouselApiExample />,
+  parameters: {
+    docs: {
+      source: {
+        code: `const [api, setApi] = useState<CarouselApi>();
+const [current, setCurrent] = useState(0);
+
+<Carousel
+  setApi={(next) => {
+    setApi(next);
+    setCurrent(next.selectedScrollSnap() + 1);
+    next.on('select', () => setCurrent(next.selectedScrollSnap() + 1));
+  }}
+>
+  <CarouselContent>
+    {slides.map((slide, index) => (
+      <CarouselItem key={slide}>{card(slide, index)}</CarouselItem>
+    ))}
+  </CarouselContent>
+</Carousel>
+<Button variant="ghost" onClick={() => api?.scrollPrev()}>Назад</Button>
+<Text size="s">Слайд {current} из {api?.scrollSnapList().length ?? 0}</Text>
+<Button variant="ghost" onClick={() => api?.scrollNext()}>Вперёд</Button>`,
+      },
+    },
+  },
 };

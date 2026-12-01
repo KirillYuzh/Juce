@@ -11,6 +11,7 @@ import {
 } from './Trace';
 import { Icon, type IconName } from '../ui/Icon';
 import { Spinner } from '../ui/Display';
+import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
 import { safeHref } from '../../lib/url';
 
@@ -32,16 +33,26 @@ export interface TaskStep {
   file?: string;
 }
 
-export interface TaskProps {
+export interface TaskProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  'title' | 'children'
+> {
   title: string;
   status?: Exclude<TaskStatus, 'pending'>;
   steps?: TaskStep[];
   defaultOpen?: boolean;
   children?: ReactNode;
-  className?: string;
 }
 
-export function Task({ title, status, steps = [], defaultOpen, children, className }: TaskProps) {
+export function Task({
+  title,
+  status,
+  steps = [],
+  defaultOpen,
+  children,
+  className,
+  ...rest
+}: TaskProps) {
   const running = status === 'running';
   const [open, setOpen] = useState(() => defaultOpen ?? running);
   const touched = useRef(false);
@@ -60,8 +71,8 @@ export function Task({ title, status, steps = [], defaultOpen, children, classNa
   };
 
   return (
-    <div className={styles.task}>
-      <Trace className={className}>
+    <div className={cx(styles.task, className)} {...rest}>
+      <Trace>
         <TraceCollapsible open={open} onOpenChange={change} keepMounted>
           <TraceCollapsibleTrigger>
             <TraceLine status={running ? 'running' : status === 'error' ? 'error' : undefined}>
@@ -84,14 +95,22 @@ export function Task({ title, status, steps = [], defaultOpen, children, classNa
   );
 }
 
-export function TaskItem({ step, className }: { step: TaskStep; className?: string }) {
+export function TaskItem({
+  step,
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLElement> & { step: TaskStep }) {
   const content = (
-    <TraceLine className={cx(step.status === 'pending' && styles.pending, className)}>
+    <TraceLine className={cx(step.status === 'pending' && styles.pending, className)} {...rest}>
       <TraceIcon>
         {step.icon ? <Icon name={step.icon} size={16} /> : statusIcon(step.status ?? 'done')}
       </TraceIcon>
       <TraceTitle className={styles.title}>{step.title}</TraceTitle>
-      {step.file && <span className={styles.file}>{step.file}</span>}
+      {step.file && (
+        <Text as="span" size="xs" tone="secondary" className={styles.file}>
+          {step.file}
+        </Text>
+      )}
     </TraceLine>
   );
 
@@ -107,6 +126,8 @@ export function TaskItem({ step, className }: { step: TaskStep; className?: stri
   return content;
 }
 
-export function TaskItemFile({ children }: { children: ReactNode }) {
-  return <span className={styles.file}>{children}</span>;
+export function TaskItemFile({ className, ...rest }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <Text as="span" size="xs" tone="secondary" className={cx(styles.file, className)} {...rest} />
+  );
 }

@@ -1,0 +1,53 @@
+---
+title: Tabs and accordion
+description: Switching sections and expandable panels.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Tabs` switches sections on one screen, `Accordion` opens panels one at a time.
+
+## When to use
+
+`Tabs` for equal sections, `Accordion` for a long list of questions or settings.
+
+## Import
+
+```tsx
+import { Accordion, Tabs } from 'juce-ui';
+```
+
+## Example
+
+```tsx
+<Tabs
+  items={[
+    { id: 'code', label: 'Code', content: <Code /> },
+    { id: 'docs', label: 'Docs', content: <Docs /> },
+  ]}
+  defaultValue="code"
+/>
+```
+
+## States
+
+- `variant` sets the tab look: `segmented` or `underline`.
+- `value` and `onChange` make the choice controlled. Without `value` or `defaultValue` the first tab is active.
+- `Accordion` with `multiple` allows several open panels.
+- `defaultOpenId` and `defaultOpenIds` set the panels open at start.
+
+## Accessibility
+
+- `Tabs` is `role="tablist"`, buttons have `role="tab"` and `aria-selected`.
+- Arrows move focus between tabs, the panel is linked through `aria-controls`.
+- `Accordion` is built on a button with `aria-expanded`.
+
+## Bad practices
+
+- Keep the active tab in two places. Choose `value` or `defaultValue`.
+- Build an accordion from `div` with a click. Use `Accordion`.
+- Hide sections without `content`. Without content there is no panel.
+
+## Storybook
+
+Examples in Storybook: <StoryLink id="primitives-navigation--segmented-tabs">Tabs</StoryLink>, <StoryLink id="primitives-navigation--accordion-example">Accordion</StoryLink>.

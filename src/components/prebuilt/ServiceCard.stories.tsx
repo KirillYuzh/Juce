@@ -4,8 +4,6 @@ import { ServiceCard } from './ServiceCard';
 const meta = {
   title: 'Prebuilt/Service card',
   component: ServiceCard,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 } satisfies Meta<typeof ServiceCard>;
 
 export default meta;

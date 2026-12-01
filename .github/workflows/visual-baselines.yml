@@ -1,0 +1,50 @@
+name: visual-baselines
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Только шоты, содержащие подстроку (пусто = все)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run build-storybook
+      - name: Serve Storybook
+        run: |
+          python3 -m http.server 6006 --directory storybook-static > /tmp/storybook-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf http://localhost:6006/iframe.html > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Storybook did not answer on http://localhost:6006/iframe.html" >&2
+          exit 1
+      - name: Generate baselines
+        run: |
+          if [ -n "${{ inputs.only }}" ]; then
+            npm run test:visual:update -- --only "${{ inputs.only }}"
+          else
+            npm run test:visual:update
+          fi
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-baseline
+          path: tests/visual/baseline
+          if-no-files-found: error

@@ -1,7 +1,9 @@
 import styles from './Footer.module.css';
 import type { ReactNode } from 'react';
 import { footerSections, type FooterSection } from '../../data/footer';
+import { Text } from '../ui/Typography';
 import { cx } from '../../lib/cx';
+import { linkProps } from '../../lib/link';
 
 export interface FooterProps {
   sections?: FooterSection[];
@@ -22,6 +24,8 @@ export function Footer({
   legal,
   copyright,
 }: FooterProps) {
+  const contact = email ? linkProps(`mailto:${email}`) : undefined;
+
   return (
     <footer className={cx(styles.footer, className)}>
       <div className="tb-container">
@@ -36,24 +40,30 @@ export function Footer({
                 section.columns.length === 1 && styles.section1
               )}
             >
-              <span className={styles.heading}>{section.heading}</span>
+              <Text as="span" size="xs" tone="muted" className={styles.heading}>
+                {section.heading}
+              </Text>
               <div className={styles.sectionColumns}>
                 {section.columns.map((column, columnIndex) => (
                   <div className={styles.column} key={`${section.heading}-${columnIndex}`}>
                     {column.map((group, groupIndex) => (
                       <div className={styles.group} key={`${group.title}-${groupIndex}`}>
-                        <span className={styles.groupTitle}>{group.title}</span>
+                        <Text as="span" size="m" weight="medium">
+                          {group.title}
+                        </Text>
                         {group.links.map((link, linkIndex) => {
                           const title = typeof link === 'string' ? link : link.title;
-                          const linkHref = typeof link === 'string' ? undefined : link.href;
-                          return (
-                            <a
-                              className={styles.link}
-                              key={`${linkHref ?? '#'}-${title}-${linkIndex}`}
-                              href={linkHref ?? '#'}
-                            >
+                          const href = typeof link === 'string' ? undefined : link.href;
+                          const anchor = href === undefined ? undefined : linkProps(href);
+                          const key = `${href ?? '#'}-${title}-${linkIndex}`;
+                          return anchor ? (
+                            <a className={styles.link} key={key} {...anchor}>
                               {title}
                             </a>
+                          ) : (
+                            <span className={styles.text} key={key}>
+                              {title}
+                            </span>
                           );
                         })}
                       </div>
@@ -68,19 +78,29 @@ export function Footer({
         <div className={styles.bottom}>
           {email ? (
             <div className={styles.phoneBlock}>
-              <a className={styles.phone} href={`mailto:${email}`}>
-                {email}
-              </a>
-              <span>Ответим в течение рабочего дня</span>
-              <span>Пн–Пт, 9:00–19:00</span>
+              {contact ? (
+                <a className={styles.phone} {...contact}>
+                  {email}
+                </a>
+              ) : (
+                <span className={styles.phone}>{email}</span>
+              )}
+              <Text as="span" size="s" tone="secondary">
+                Ответим в течение рабочего дня
+              </Text>
+              <Text as="span" size="s" tone="secondary">
+                Пн–Пт, 9:00–19:00
+              </Text>
             </div>
           ) : null}
           <div className={styles.legal}>
-            <p>
+            <Text size="xs" tone="muted">
               {legal ??
                 `${brand} помогает разбирать код и задачи, но не принимает решений за разработчика. Проверяйте примеры и выкладки перед публикацией.`}
-            </p>
-            <span className={styles.copyright}>{copyright ?? `© ${year}, ${brand}`}</span>
+            </Text>
+            <Text as="span" size="xs" tone="muted" className={styles.copyright}>
+              {copyright ?? `© ${year}, ${brand}`}
+            </Text>
           </div>
         </div>
       </div>

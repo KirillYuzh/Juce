@@ -15,6 +15,7 @@ import {
 } from 'react';
 import styles from './Resizable.module.css';
 import { cx } from '../../lib/cx';
+import { clamp } from '../../lib/clamp';
 
 export type ResizableOrientation = 'horizontal' | 'vertical';
 
@@ -47,8 +48,6 @@ function useResizable(component: string): ResizableContextValue {
   if (!context) throw new Error(`${component} must be used inside <ResizablePanelGroup>`);
   return context;
 }
-
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const KEYBOARD_STEP = 4;
 
@@ -111,8 +110,9 @@ function reconcileSizes(previous: SizeMap, panels: PanelElement[], ids: string[]
   }
   const next: SizeMap = {};
   ids.forEach((id, index) => {
-    if (id in previous) {
-      next[id] = previous[id];
+    const existing = previous[id];
+    if (existing !== undefined) {
+      next[id] = existing;
       return;
     }
     const panel = panels[index];
@@ -121,7 +121,7 @@ function reconcileSizes(previous: SizeMap, panels: PanelElement[], ids: string[]
         ? panel.props.defaultSize
         : 100 / Math.max(ids.length, 1);
   });
-  const total = ids.reduce((sum, id) => sum + next[id], 0);
+  const total = ids.reduce((sum, id) => sum + (next[id] ?? 0), 0);
   if (total <= 0) {
     const equal = 100 / Math.max(ids.length, 1);
     ids.forEach((id) => {
@@ -130,17 +130,15 @@ function reconcileSizes(previous: SizeMap, panels: PanelElement[], ids: string[]
     return next;
   }
   ids.forEach((id) => {
-    next[id] = (next[id] / total) * 100;
+    next[id] = ((next[id] ?? 0) / total) * 100;
   });
   return next;
 }
 
-export interface ResizablePanelGroupProps {
+export interface ResizablePanelGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   orientation?: ResizableOrientation;
   onLayoutChange?: (sizes: number[]) => void;
-  className?: string;
-  style?: CSSProperties;
 }
 
 export function ResizablePanelGroup({
@@ -149,6 +147,7 @@ export function ResizablePanelGroup({
   onLayoutChange,
   className,
   style,
+  ...rest
 }: ResizablePanelGroupProps) {
   const items = Children.toArray(children);
   const panels = items.filter(isPanel);
@@ -203,6 +202,7 @@ export function ResizablePanelGroup({
         className={cx(styles.group, className)}
         data-orientation={orientation}
         style={{ ...style, '--panel-count': panels.length } as CSSProperties}
+        {...rest}
       >
         {mapped}
       </div>
@@ -210,13 +210,11 @@ export function ResizablePanelGroup({
   );
 }
 
-export interface ResizablePanelProps {
+export interface ResizablePanelProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   defaultSize?: number;
   minSize?: number;
   maxSize?: number;
-  className?: string;
-  style?: CSSProperties;
   index?: number;
 }
 
@@ -227,6 +225,7 @@ function PanelImpl({
   className,
   style,
   index = 0,
+  ...rest
 }: ResizablePanelProps) {
   const { sizes, register } = useResizable('ResizablePanel');
   const size = sizes[index] ?? 100 / Math.max(sizes.length, 1);
@@ -238,6 +237,7 @@ function PanelImpl({
       style={{ flexBasis: `${size}%`, ...style }}
       data-min-size={minSize}
       data-max-size={maxSize}
+      {...rest}
     >
       {children}
     </div>
@@ -245,13 +245,19 @@ function PanelImpl({
 }
 export const ResizablePanel = Object.assign(PanelImpl, { isResizablePanel: true });
 
-export interface ResizableHandleProps {
+export interface ResizableHandleProps extends React.HTMLAttributes<HTMLDivElement> {
   withHandle?: boolean;
-  className?: string;
   index?: number;
 }
 
-function HandleImpl({ withHandle, className, index = 0 }: ResizableHandleProps) {
+function HandleImpl({
+  withHandle,
+  className,
+  index = 0,
+  onKeyDown: onKeyDownProp,
+  onPointerDown: onPointerDownProp,
+  ...rest
+}: ResizableHandleProps) {
   const { orientation, sizes, setSizes, limits, panelCount } = useResizable('ResizableHandle');
   const detach = useRef<(() => void) | null>(null);
   const valid = index + 1 < panelCount;
@@ -299,6 +305,8 @@ function HandleImpl({ withHandle, className, index = 0 }: ResizableHandleProps) 
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDownProp?.(event);
+    if (event.defaultPrevented) return;
     const back = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
     const forward = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
     const current = sizes[index] ?? 0;
@@ -321,7 +329,11 @@ function HandleImpl({ withHandle, className, index = 0 }: ResizableHandleProps) 
       aria-valuemin={Math.round(range.min)}
       aria-valuemax={Math.round(range.max)}
       tabIndex={0}
-      onPointerDown={onPointerDown}
+      {...rest}
+      onPointerDown={(event) => {
+        onPointerDownProp?.(event);
+        if (!event.defaultPrevented) onPointerDown(event);
+      }}
       onKeyDown={onKeyDown}
     >
       {withHandle && (

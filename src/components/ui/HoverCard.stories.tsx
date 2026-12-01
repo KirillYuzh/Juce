@@ -4,18 +4,19 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from './HoverCard';
 
 const meta: Meta = {
   title: 'Primitives/Hover card',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;
 type Story = StoryObj;
 
 const link: CSSProperties = {
+  padding: 0,
+  border: 0,
+  background: 'none',
   font: '500 15px/24px var(--tb-font-text)',
   color: 'var(--tb-text-link)',
   textDecoration: 'underline',
-  cursor: 'default',
+  cursor: 'pointer',
 };
 
 const card: CSSProperties = {
@@ -32,9 +33,9 @@ export const Default: Story = {
       Подробности — в{' '}
       <HoverCard delay={80}>
         <HoverCardTrigger>
-          <span style={link} tabIndex={0}>
+          <button type="button" style={link}>
             правилах
-          </span>
+          </button>
         </HoverCardTrigger>
         <HoverCardContent>
           <span style={card}>
@@ -55,9 +56,9 @@ export const AlwaysOpen: Story = {
     <div style={{ width: 320 }}>
       <HoverCard defaultOpen>
         <HoverCardTrigger>
-          <span style={link} tabIndex={0}>
+          <button type="button" style={link}>
             Наведите на меня
-          </span>
+          </button>
         </HoverCardTrigger>
         <HoverCardContent>
           <span style={card}>

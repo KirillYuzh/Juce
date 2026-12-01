@@ -1,0 +1,74 @@
+@import '../../../src/styles/index.css';
+
+/* Starlight читает свою палитру из --sl-color-*; переводим её на роли кита,
+   чтобы документация была тем же продуктом, а не отдельной темой. */
+:root,
+:root[data-theme] {
+  --sl-font: var(--tb-font-text);
+  --sl-font-mono: var(--tb-font-mono);
+
+  /* Starlight ждёт непрозрачную подложку акцента: у кита accent-soft прозрачный. */
+  --sl-color-accent-low: color-mix(in oklab, var(--tb-accent) 18%, var(--tb-bg));
+  --sl-color-accent: var(--tb-accent-text);
+  --sl-color-accent-high: var(--tb-accent);
+  --sl-color-text-invert: var(--tb-bg);
+  --sl-color-text-accent: var(--tb-text-link);
+
+  --sl-color-white: var(--tb-text-primary);
+  --sl-color-gray-1: var(--tb-text-primary);
+  --sl-color-gray-2: var(--tb-text-secondary);
+  --sl-color-gray-3: var(--tb-text-tertiary);
+  --sl-color-gray-4: var(--tb-text-muted);
+  --sl-color-gray-5: var(--tb-border-strong);
+  --sl-color-gray-6: var(--tb-border);
+  --sl-color-gray-7: var(--tb-bg-secondary);
+  --sl-color-black: var(--tb-bg);
+
+  --sl-color-bg: var(--tb-bg);
+  --sl-color-bg-nav: var(--tb-bg);
+  --sl-color-bg-sidebar: var(--tb-bg);
+  --sl-color-bg-inline-code: var(--tb-bg-tertiary);
+  --sl-color-text: var(--tb-text-primary);
+
+  --sl-color-hairline-light: var(--tb-border);
+  --sl-color-hairline: var(--tb-border);
+  --sl-color-hairline-shade: var(--tb-border);
+}
+
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.01em;
+}
+
+.sl-markdown-content table {
+  font-size: var(--tb-type-size-s);
+}
+
+/* Скелетоны страниц доков не должны перекрашивать компоненты кита. */
+.sl-markdown-content .not-content :is(h1, h2, h3, h4, p) {
+  margin: 0;
+}
+
+/* Переключатель темы берёт палитры кита, поэтому в шапке стоит наш select. */
+.docs-theme {
+  display: flex;
+  align-items: center;
+}
+
+.docs-theme__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.docs-theme select {
+  height: 2rem;
+  padding-inline: var(--tb-space-2);
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius-control);
+  background: var(--tb-surface);
+  color: var(--tb-text-primary);
+  font: 500 var(--tb-type-size-s) / 1 var(--tb-font-text);
+}

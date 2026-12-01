@@ -1,0 +1,54 @@
+---
+title: Темы и подписи
+description: Провайдер темы, вложенная тема, переключатель и словарь подписей.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`ThemeProvider`, `ThemeScope`, `ThemePicker`, `THEMES` и `LabelsProvider` задают тему и тексты интерфейса.
+
+## Когда брать
+
+`ThemeProvider` для темы приложения, `ThemeScope` для вложенного блока, `ThemePicker` для переключателя, `LabelsProvider` для словаря подписей.
+
+## Импорт
+
+```tsx
+import { LabelsProvider, THEMES, ThemePicker, ThemeProvider, ThemeScope } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<ThemeProvider defaultTheme="light" storageKey="juce-theme">
+  <LabelsProvider labels={{ sendMessage: 'Отправить' }}>
+    <ThemePicker label="Тема" />
+    <ThemeScope theme="dark">{preview}</ThemeScope>
+  </LabelsProvider>
+</ThemeProvider>
+```
+
+## Состояния
+
+- `ThemeProvider` принимает `theme`, `defaultTheme`, `onThemeChange` и `storageKey`.
+- Управляемый `theme` выключает запись в `localStorage`, тема ставится на `html` через `data-theme`.
+- `ThemeScope theme` задаёт тему поддереву и не трогает остальную страницу.
+- `ThemePicker variant` это `named` или `dots`, список берётся из `THEMES`.
+- `THEMES` перечисляет девять тем с полем `mode`.
+- `LabelsProvider labels` дополняет родительский словарь и `defaultLabels`.
+
+## Доступность
+
+- `ThemePicker` это группа с подписью, каждая тема имеет `aria-pressed` и имя.
+- `LabelsProvider` меняет доступные имена и статусы, строки должны оставаться понятными.
+- Переключатель темы не заменяет системную настройку для пользователя.
+
+## Плохие практики
+
+- Ветвить компонент по имени темы. Берите роли `--tb-*`.
+- Хранить тему в локальном состоянии экрана. Для этого есть `ThemeProvider`.
+- Дублировать подписи в каждом компоненте. Собирайте их в `LabelsProvider`.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="foundations-theme-provider--default">Провайдер темы</StoryLink>, <StoryLink id="foundations-theme-scopes--two-themes">Вложенные темы</StoryLink>, <StoryLink id="primitives-theme-picker--named">Переключатель</StoryLink>.

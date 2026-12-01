@@ -3,8 +3,6 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './Resizabl
 
 const meta: Meta = {
   title: 'Primitives/Resizable',
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
 };
 
 export default meta;

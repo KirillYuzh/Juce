@@ -49,6 +49,52 @@ describe('PromptInput', () => {
     expect(onSubmit).toHaveBeenCalledWith({ text: 'Вопрос', files: [] });
   });
 
+  it('ignores repeated Enter keydowns until the value changes', () => {
+    const onSubmit = vi.fn();
+    render(<PromptInput value="Вопрос" onSubmit={onSubmit} />);
+
+    pressEnter();
+    fireEvent.keyDown(screen.getByLabelText('Сообщение ассистенту'), {
+      key: 'Enter',
+      repeat: true,
+    });
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks a second submit until the value changes', () => {
+    const onSubmit = vi.fn();
+    render(<PromptInput value="Вопрос" onSubmit={onSubmit} />);
+
+    pressEnter();
+    pressEnter();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks the parent to clear the value in controlled mode', () => {
+    const onSubmit = vi.fn();
+    const onValueChange = vi.fn();
+    render(<PromptInput value="Вопрос" onValueChange={onValueChange} onSubmit={onSubmit} />);
+
+    pressEnter();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith('');
+  });
+
+  it('submits the same text again after the value changes', () => {
+    const onSubmit = vi.fn();
+    const { rerender } = render(<PromptInput value="Вопрос" onSubmit={onSubmit} />);
+
+    pressEnter();
+    rerender(<PromptInput value="" onSubmit={onSubmit} />);
+    rerender(<PromptInput value="Вопрос" onSubmit={onSubmit} />);
+    pressEnter();
+
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps stop active while the input is disabled', () => {
     const onStop = vi.fn();
     render(<PromptInput disabled status="streaming" onStop={onStop} />);
@@ -91,6 +137,37 @@ describe('PromptInput', () => {
 
     expect(screen.getByRole('alert').textContent).toBe('Файл «big.txt» больше 3 Б');
     expect(screen.queryByText('big.txt')).toBeNull();
+  });
+
+  it('re-attaches the same file after the attachment is removed', () => {
+    render(<PromptInput />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const resetValue = vi.fn();
+    Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: resetValue });
+    const file = new File(['ok'], 'note.txt', { type: 'text/plain' });
+
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(screen.getByText('note.txt')).toBeTruthy();
+    expect(resetValue).toHaveBeenCalledWith('');
+
+    fireEvent.click(screen.getByLabelText('Убрать файл note.txt'));
+    expect(screen.queryByText('note.txt')).toBeNull();
+
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(screen.getByText('note.txt')).toBeTruthy();
+    expect(resetValue).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders one attach control when files are attached', () => {
+    render(<PromptInput />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['ok'], 'note.txt', { type: 'text/plain' })] },
+    });
+
+    expect(screen.getByText('note.txt')).toBeTruthy();
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Прикрепить файлы')).toHaveLength(1);
   });
 
   it('rejects a file outside accept', () => {

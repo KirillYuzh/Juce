@@ -1,0 +1,53 @@
+---
+title: Табы и аккордеон
+description: Переключение разделов и раскрывающиеся панели.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`Tabs` переключает разделы на одном экране, `Accordion` раскрывает панели по одной.
+
+## Когда брать
+
+`Tabs` для равнозначных разделов, `Accordion` для длинного списка вопросов или настроек.
+
+## Импорт
+
+```tsx
+import { Accordion, Tabs } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<Tabs
+  items={[
+    { id: 'code', label: 'Код', content: <Code /> },
+    { id: 'docs', label: 'Документация', content: <Docs /> },
+  ]}
+  defaultValue="code"
+/>
+```
+
+## Состояния
+
+- `variant` задаёт вид табов: `segmented` или `underline`.
+- `value` и `onChange` делают выбор управляемым. Без `value` и `defaultValue` активен первый таб.
+- `Accordion` с `multiple` разрешает несколько открытых панелей.
+- `defaultOpenId` и `defaultOpenIds` задают открытые панели на старте.
+
+## Доступность
+
+- `Tabs` это `role="tablist"`, кнопки имеют `role="tab"` и `aria-selected`.
+- Стрелки двигают фокус между табами, панель связана через `aria-controls`.
+- `Accordion` строится на кнопке с `aria-expanded`.
+
+## Плохие практики
+
+- Держать активный таб в двух местах. Выберите `value` или `defaultValue`.
+- Собирать аккордеон на `div` с кликом. Берите `Accordion`.
+- Прятать разделы без `content`. Без контента панели не будет.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="primitives-navigation--segmented-tabs">Табы</StoryLink>, <StoryLink id="primitives-navigation--accordion-example">Аккордеон</StoryLink>.
