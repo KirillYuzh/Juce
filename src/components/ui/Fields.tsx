@@ -12,7 +12,8 @@ import { Icon } from './Icon';
 import { Text } from './Typography';
 import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
-import { radiusStyle, type RadiusValue } from '../../lib/radius';
+import { radiusStyle, useNestedRadius, type RadiusValue } from '../../lib/radius';
+import { useMergedRef } from '../../lib/use-merged-ref';
 import { useControllableState } from '../../lib/use-controllable-state';
 import { useDismiss, type DismissReason } from '../../lib/use-dismiss';
 import { useRovingFocus } from '../../lib/use-roving-focus';
@@ -187,6 +188,8 @@ export function Input({
     placeholder,
     'aria-label': ariaLabel,
   });
+  const [localRef, setRef] = useMergedRef(ref);
+  useNestedRadius(localRef, radius === undefined);
 
   return (
     <FieldShell
@@ -201,9 +204,15 @@ export function Input({
       controlStyle={radiusStyle(radius)}
     >
       <input
-        ref={ref}
+        ref={setRef}
         id={controlId}
-        className={cx(styles.input, styles[`size-${size}`], floating && styles.float, className)}
+        className={cx(
+          styles.input,
+          styles[`size-${size}`],
+          radius === 'pill' && styles.pill,
+          floating && styles.float,
+          className
+        )}
         style={radiusStyle(radius, style)}
         required={required}
         {...fieldProps}
@@ -226,6 +235,7 @@ export interface TextareaProps extends React.ComponentPropsWithRef<'textarea'> {
   label?: string;
   hint?: string;
   error?: string;
+  size?: InputSize;
   requiredMark?: boolean;
   fieldClassName?: string;
 }
@@ -234,6 +244,7 @@ export function Textarea({
   label,
   hint,
   error,
+  size = 'l',
   requiredMark = true,
   fieldClassName,
   id,
@@ -252,6 +263,8 @@ export function Textarea({
     placeholder,
     'aria-label': ariaLabel,
   });
+  const [localRef, setRef] = useMergedRef(ref);
+  useNestedRadius(localRef, true);
 
   return (
     <FieldShell
@@ -262,12 +275,17 @@ export function Textarea({
       requiredMark={requiredMark}
       id={controlId}
       className={fieldClassName}
-      controlClassName={styles['control-textarea']}
+      controlClassName={styles[`control-${size}`]}
     >
       <textarea
-        ref={ref}
+        ref={setRef}
         id={controlId}
-        className={cx(styles.textarea, floating && styles.float, className)}
+        className={cx(
+          styles.textarea,
+          styles[`textarea-${size}`],
+          floating && styles.float,
+          className
+        )}
         required={required}
         {...fieldProps}
         {...rest}
@@ -299,6 +317,7 @@ export interface SelectProps extends Omit<
   required?: boolean;
   requiredMark?: boolean;
   options: SelectOption[];
+  size?: InputSize;
   fieldClassName?: string;
   value?: string;
   defaultValue?: string;
@@ -311,6 +330,7 @@ export function Select({
   error,
   requiredMark = true,
   options,
+  size = 'l',
   fieldClassName,
   id,
   name,
@@ -340,6 +360,7 @@ export function Select({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const restoreFocus = useRef(false);
+  useNestedRadius(triggerRef, true);
 
   const openSelect = () => {
     if (disabled || !options.length) return;
@@ -411,6 +432,7 @@ export function Select({
       requiredMark={requiredMark}
       id={triggerId}
       className={fieldClassName}
+      controlClassName={styles[`control-${size}`]}
     >
       <div ref={wrapperRef} className={styles.selectWrap}>
         {name && <input type="hidden" name={name} value={current ?? ''} />}
@@ -493,7 +515,7 @@ export interface ChipSelectOption {
   label: string;
 }
 
-export interface ChipSelectProps {
+export interface ChipSelectProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   options: ChipSelectOption[];
   value: string[];
   onChange: (value: string[]) => void;
@@ -502,7 +524,7 @@ export interface ChipSelectProps {
   error?: ReactNode;
   required?: boolean;
   requiredMark?: boolean;
-  className?: string;
+  size?: InputSize;
   fieldClassName?: string;
   'aria-label'?: string;
 }
@@ -516,9 +538,11 @@ export function ChipSelect({
   error,
   required,
   requiredMark = true,
+  size = 'm',
   className,
   fieldClassName,
   'aria-label': ariaLabel,
+  ...rest
 }: ChipSelectProps) {
   const controlId = useDomId();
 
@@ -537,6 +561,7 @@ export function ChipSelect({
       className={fieldClassName}
       controlClassName={styles.chipGroup}
       controlProps={{
+        ...rest,
         role: 'group',
         className,
         'aria-label': label ? undefined : ariaLabel,
@@ -549,6 +574,7 @@ export function ChipSelect({
         <Chip
           key={option.value}
           variant="outline"
+          size={size}
           active={value.includes(option.value)}
           onClick={() => toggle(option.value)}
         >
@@ -559,15 +585,16 @@ export function ChipSelect({
   );
 }
 
-export interface ChoiceProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface ChoiceProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label: ReactNode;
+  size?: InputSize;
 }
 
 export interface CheckboxProps extends ChoiceProps {
   indeterminate?: boolean;
 }
 
-export function Checkbox({ label, className, indeterminate, ...rest }: CheckboxProps) {
+export function Checkbox({ label, className, size = 'm', indeterminate, ...rest }: CheckboxProps) {
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -575,7 +602,7 @@ export function Checkbox({ label, className, indeterminate, ...rest }: CheckboxP
   }, [indeterminate]);
 
   return (
-    <label className={cx(styles.choice, className)}>
+    <label className={cx(styles.choice, styles[`choice-${size}`], className)}>
       <input ref={ref} type="checkbox" {...rest} />
       <span className={styles.box} aria-hidden="true" />
       {label != null && <span>{label}</span>}
@@ -583,9 +610,9 @@ export function Checkbox({ label, className, indeterminate, ...rest }: CheckboxP
   );
 }
 
-export function Radio({ label, className, ...rest }: ChoiceProps) {
+export function Radio({ label, className, size = 'm', ...rest }: ChoiceProps) {
   return (
-    <label className={cx(styles.choice, className)}>
+    <label className={cx(styles.choice, styles[`choice-${size}`], className)}>
       <input type="radio" {...rest} />
       <span className={styles.radioCircle} aria-hidden="true" />
       <span>{label}</span>
@@ -593,13 +620,14 @@ export function Radio({ label, className, ...rest }: ChoiceProps) {
   );
 }
 
-export interface SwitchProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: ReactNode;
+  size?: InputSize;
 }
 
-export function Switch({ label, className, ...rest }: SwitchProps) {
+export function Switch({ label, className, size = 'm', ...rest }: SwitchProps) {
   return (
-    <label className={cx(styles.switch, className)}>
+    <label className={cx(styles.switch, styles[`switch-${size}`], className)}>
       <input type="checkbox" role="switch" {...rest} />
       <span className={styles.switchTrack} aria-hidden="true" />
       {label && <span>{label}</span>}

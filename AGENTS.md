@@ -31,9 +31,9 @@
 
 ## Радиусы
 
-Проп `radius` типизирован: `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. Число не принимается — только токен. Роли: `--tb-radius-control`, `--tb-radius-surface`, `--tb-radius-popover`, `--tb-radius-chip`, `--tb-radius-switch`, `--tb-radius-avatar`; шкала — `--tb-radius-xxs|xs|s|m|l|pill`.
+Проп `radius` типизирован: `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. Число не принимается — только токен. Роли: `--tb-radius-control`, `--tb-radius-surface`, `--tb-radius-popover`, `--tb-radius-chip`, `--tb-radius-switch`, `--tb-radius-avatar`; шкала — `--tb-radius-xxs|xs|s|m|l|pill`.
 
-`radius="inset"` = радиус родителя минус его padding, с клампом от нуля: `max(0px, calc(var(--tb-radius-parent, var(--tb-radius-fallback, var(--tb-radius-m))) - var(--tb-radius-parent-padding, 0px)))`. Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`, компонент — фолбэк `--tb-radius-fallback`. Хелпер — `radiusStyle` из `lib/radius`.
+Вложенный радиус считается сам по формуле из «Your Radius Nesting Guide»: `inner = outer − padding`. Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`; Button, Input, Textarea, Select и Card берут радиус родителя минус отступ. Если разница не положительна, остаётся собственный радиус компонента. Правило — `nestedRadius` и хук `useNestedRadius` из `lib/radius`, демо — `Prebuilt/Layout` → Nested radius. Явный `radius` отключает расчёт.
 
 ## Темы
 

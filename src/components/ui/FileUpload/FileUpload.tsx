@@ -9,11 +9,13 @@ import { partitionFiles } from '../../../lib/file-accept';
 import { formatBytes } from '../../../lib/format-bytes';
 import { useDomId } from '../../../lib/use-id';
 import { useLabels } from '../../../lib/labels';
+import type { InputSize } from '../Fields';
 
-export interface FileUploadProps {
+export interface FileUploadProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'size'> {
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
+  size?: InputSize;
   label?: ReactNode;
   formats?: ReactNode;
   hint?: ReactNode;
@@ -23,7 +25,6 @@ export interface FileUploadProps {
   value?: File[];
   onFiles: (files: File[]) => void;
   onRemove?: (file: File) => void;
-  className?: string;
 }
 
 const MIME_FORMATS: Record<string, string> = {
@@ -52,6 +53,7 @@ export function FileUpload({
   accept,
   multiple = false,
   disabled = false,
+  size = 'm',
   label,
   formats,
   hint,
@@ -61,6 +63,7 @@ export function FileUpload({
   onFiles,
   onRemove,
   className,
+  ...rest
 }: FileUploadProps) {
   const labels = useLabels();
   const generated = useDomId();
@@ -71,6 +74,8 @@ export function FileUpload({
   const formatsId = `${generated}-formats`;
   const hintId = `${generated}-hint`;
   const errorId = `${generated}-error`;
+  const labelSize = size;
+  const noteSize = size === 's' ? 'xs' : 's';
   const shownError = error ?? rejection;
   const isError = Boolean(shownError);
   const describedBy = [formatsId, hint ? hintId : null, shownError ? errorId : null]
@@ -101,7 +106,7 @@ export function FileUpload({
   };
 
   return (
-    <div className={cx(styles.root, className)}>
+    <div className={cx(styles.root, className)} {...rest}>
       <FileField
         accept={accept}
         multiple={multiple}
@@ -113,7 +118,7 @@ export function FileUpload({
           'aria-invalid': isError || undefined,
         }}
         onFiles={acceptFiles}
-        className={styles.zone}
+        className={cx(styles.zone, styles[`zone-${size}`])}
         data-dragging={dragging || undefined}
         data-disabled={disabled || undefined}
         data-invalid={isError || undefined}
@@ -134,17 +139,17 @@ export function FileUpload({
         }}
       >
         <span className={styles.zoneIcon}>
-          <Icon name="upload" size={28} />
+          <Icon name="upload" size={size === 'l' ? 32 : size === 's' ? 20 : 28} />
         </span>
-        <Text as="span" id={labelId} size="m" weight="medium">
+        <Text as="span" id={labelId} size={labelSize} weight="medium">
           {label ?? labels.uploadPrompt}
         </Text>
-        <Text as="span" id={formatsId} size="s" tone="muted">
+        <Text as="span" id={formatsId} size={noteSize} tone="muted">
           {formats ?? formatAccept(accept, labels.anyFiles)}
           {maxSize !== undefined ? ` · до ${formatBytes(maxSize)}` : null}
         </Text>
         {hint ? (
-          <Text as="span" id={hintId} size="s" tone="secondary">
+          <Text as="span" id={hintId} size={noteSize} tone="secondary">
             {hint}
           </Text>
         ) : null}

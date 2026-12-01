@@ -5,13 +5,12 @@ import { Text } from '../Typography';
 import { useTheme } from '../ThemeProvider';
 import { useLabels } from '../../../lib/labels';
 
-export interface ThemePickerProps {
+export interface ThemePickerProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'named' | 'dots';
   label?: ReactNode;
-  className?: string;
 }
 
-export function ThemePicker({ variant = 'named', label, className }: ThemePickerProps) {
+export function ThemePicker({ variant = 'named', label, className, ...rest }: ThemePickerProps) {
   const labels = useLabels();
   const { theme, setTheme, themes } = useTheme();
   const named = variant === 'named';
@@ -19,7 +18,7 @@ export function ThemePicker({ variant = 'named', label, className }: ThemePicker
   const groupLabel = typeof resolvedLabel === 'string' ? resolvedLabel : labels.theme;
 
   return (
-    <div className={cx(styles.root, !named && styles.dots, className)}>
+    <div className={cx(styles.root, !named && styles.dots, className)} {...rest}>
       {named ? (
         <Text as="span" size="s" weight="medium" tone="secondary">
           {resolvedLabel}

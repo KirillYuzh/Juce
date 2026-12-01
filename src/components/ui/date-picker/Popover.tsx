@@ -29,12 +29,10 @@ function usePopover(component: string): PopoverContextValue {
   return context;
 }
 
-export interface PopoverProps {
+export interface PopoverProps extends React.HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  className?: string;
-  children: ReactNode;
 }
 
 export function Popover({
@@ -43,6 +41,7 @@ export function Popover({
   onOpenChange,
   className,
   children,
+  ...rest
 }: PopoverProps) {
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const open = openProp ?? innerOpen;
@@ -102,7 +101,7 @@ export function Popover({
     <PopoverContext.Provider
       value={{ open, setOpen, wrapperRef, triggerRef, contentRef, contentId }}
     >
-      <div ref={wrapperRef} className={cx(styles.wrapper, className)}>
+      <div ref={wrapperRef} className={cx(styles.wrapper, className)} {...rest}>
         {children}
       </div>
     </PopoverContext.Provider>

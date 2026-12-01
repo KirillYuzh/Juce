@@ -29,7 +29,8 @@ import { Input, Textarea } from 'juce-ui';
 - `placeholder` works as a floating label, `label` puts a static caption on top.
 - `error` paints the field and prints a message with `role="alert"`.
 - `hint` adds a note under the field.
-- `size` takes `l`, `m`, `s`, `required` adds an asterisk.
+- `size` takes `l`, `m`, `s`: heights 56/44/36, with a floating label 56/52/44.
+- `required` adds an asterisk, `radius="pill"` makes the side padding equal to the radius.
 
 ## Accessibility
 
@@ -44,4 +45,4 @@ import { Input, Textarea } from 'juce-ui';
 
 ## Storybook
 
-Examples in Storybook: <StoryLink id="primitives-forms--inputs">Fields</StoryLink>, <StoryLink id="primitives-forms--with-labels">Labels</StoryLink>.
+Examples in Storybook: <StoryLink id="primitives-forms--inputs">Fields</StoryLink>, <StoryLink id="primitives-forms--input-sizes">Sizes</StoryLink>, <StoryLink id="primitives-forms--with-labels">Labels</StoryLink>.

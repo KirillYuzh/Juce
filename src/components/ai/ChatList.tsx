@@ -19,7 +19,10 @@ export interface ChatListItem {
   preview?: string;
 }
 
-export interface ChatListProps {
+export interface ChatListProps extends Omit<
+  React.HTMLAttributes<HTMLElement>,
+  'onSelect' | 'onCopy'
+> {
   chats: ChatListItem[];
   activeId?: string | null;
   onSelect?: (id: string) => void;
@@ -32,7 +35,6 @@ export interface ChatListProps {
   searchPlaceholder?: string;
   newChatLabel?: string;
   emptyText?: string;
-  className?: string;
   'aria-label'?: string;
 }
 
@@ -201,6 +203,7 @@ export function ChatList({
   emptyText,
   className,
   'aria-label': ariaLabel,
+  ...rest
 }: ChatListProps) {
   const labels = useLabels();
   const resolvedSearchPlaceholder = searchPlaceholder ?? labels.chatSearchPlaceholder;
@@ -332,6 +335,7 @@ export function ChatList({
       data-chat-list
       aria-label={ariaLabel ?? labels.chats}
       aria-busy={loading || undefined}
+      {...rest}
     >
       <div role="status" aria-live="polite" className="tb-visually-hidden">
         {liveText}
@@ -343,7 +347,6 @@ export function ChatList({
             <div ref={searchRef} className={styles.search}>
               <Input
                 size="s"
-                radius="inset"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
@@ -448,9 +451,17 @@ export function ChatList({
   );
 }
 
-export function ChatListItemSkeleton({ className }: { className?: string }) {
+export function ChatListItemSkeleton({
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cx(styles.skeleton, className)} data-chat-skeleton aria-hidden="true">
+    <span
+      className={cx(styles.skeleton, className)}
+      data-chat-skeleton
+      aria-hidden="true"
+      {...rest}
+    >
       <Skeleton className={styles.skeletonBlock} height="100%" />
     </span>
   );

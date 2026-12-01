@@ -14,14 +14,13 @@ export interface TimelineItem {
   tone?: TimelineTone;
 }
 
-export interface TimelineProps {
+export interface TimelineProps extends React.HTMLAttributes<HTMLOListElement> {
   items: TimelineItem[];
-  className?: string;
 }
 
-export function Timeline({ items, className }: TimelineProps) {
+export function Timeline({ items, className, ...rest }: TimelineProps) {
   return (
-    <ol className={cx(styles.timeline, className)} data-slot="timeline">
+    <ol className={cx(styles.timeline, className)} data-slot="timeline" {...rest}>
       {items.map((item, index) => (
         <li
           key={item.id ?? index}

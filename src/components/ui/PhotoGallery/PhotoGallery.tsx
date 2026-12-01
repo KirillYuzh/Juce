@@ -16,14 +16,19 @@ export interface PhotoGalleryItem {
   fallback?: ReactNode;
 }
 
-export interface PhotoGalleryProps {
+export interface PhotoGalleryProps extends React.HTMLAttributes<HTMLDivElement> {
   items: PhotoGalleryItem[];
   columns?: 2 | 3 | 4;
   gap?: Space;
-  className?: string;
 }
 
-export function PhotoGallery({ items, columns = 3, gap = '3', className }: PhotoGalleryProps) {
+export function PhotoGallery({
+  items,
+  columns = 3,
+  gap = '3',
+  className,
+  ...rest
+}: PhotoGalleryProps) {
   const labels = useLabels();
   const [active, setActive] = useState<number | null>(null);
   const open = active !== null;
@@ -49,7 +54,7 @@ export function PhotoGallery({ items, columns = 3, gap = '3', className }: Photo
   }, [open, items.length]);
 
   return (
-    <div className={cx(styles.gallery, className)} data-slot="photo-gallery">
+    <div className={cx(styles.gallery, className)} data-slot="photo-gallery" {...rest}>
       <Grid columns={columns} gap={gap}>
         {items.map((item, index) => (
           <button

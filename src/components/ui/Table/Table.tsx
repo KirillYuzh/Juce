@@ -41,7 +41,7 @@ export interface TableNodeColumn<Row> extends TableColumnBase<Row> {
 
 export type TableColumn<Row> = TableValueColumn<Row> | TableNodeColumn<Row>;
 
-export interface TableProps<Row> {
+export interface TableProps<Row> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'align'> {
   columns: readonly TableColumn<Row>[];
   rows: readonly Row[];
   rowKey: (row: Row) => string | number;
@@ -109,6 +109,7 @@ export function Table<Row>({
   onRowClick,
   rowLabel,
   className,
+  ...rest
 }: TableProps<Row>) {
   const labels = useLabels();
   const withSelection = Boolean(selectable && onSelectionChange);
@@ -261,7 +262,7 @@ export function Table<Row>({
   };
 
   return (
-    <div className={cx('tb-scroll-fade-x', styles.wrapper, className)}>
+    <div className={cx('tb-scroll-fade-x', styles.wrapper, className)} {...rest}>
       <table
         className={styles.table}
         data-density={density}

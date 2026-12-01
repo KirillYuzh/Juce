@@ -43,13 +43,15 @@ The scale and roles live in `src/styles/structure.css`; shape does not depend on
 
 Roles: `--tb-radius-control` (= `s`), `--tb-radius-surface` (= `l`), `--tb-radius-popover` (= `m`), `--tb-radius-chip` and `--tb-radius-switch` (= `pill`), `--tb-radius-avatar` (= `--tb-radius-circle`, 50%).
 
-The `radius` prop accepts only `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, never a number. `radius="inset"` is the parent radius minus its padding, clamped at zero:
+The `radius` prop accepts only `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, never a number.
+
+A component computes a nested radius itself. The parent sets `--tb-radius-parent` and `--tb-radius-parent-padding`; the child takes the parent radius minus the padding while the padding is below half the radius, otherwise it keeps its own radius. An explicit `radius` turns the computation off. `nestedRadius` from `lib/radius` does the math, and CSS writes it as:
 
 ```
-max(0px, calc(var(--tb-radius-parent, var(--tb-radius-fallback, var(--tb-radius-m))) - var(--tb-radius-parent-padding, 0px)))
+max(0px, calc(var(--tb-radius-parent) - var(--tb-radius-parent-padding)))
 ```
 
-The parent sets `--tb-radius-parent` and `--tb-radius-parent-padding`, the component supplies `--tb-radius-fallback`. `radiusStyle` from `lib/radius` does the arithmetic.
+Examples in Storybook: <StoryLink id="prebuilt-layout--nested-radius">Nested radius</StoryLink>.
 
 ## Typography
 

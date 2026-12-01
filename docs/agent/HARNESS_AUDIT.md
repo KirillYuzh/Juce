@@ -12,18 +12,17 @@
 - OpenSpec: `openspec/` (`config.yaml`, `specs/{components,examples,forms,motion,theming}`), гейт `spec:validate`.
 - Слои и правила импортов — `eslint.config.js`, плагин `eslint-plugin-boundaries`, правило `boundaries/dependencies` (default `disallow`):
 
-| Слой       | Каталог                   | Разрешено импортировать                                              |
-| ---------- | ------------------------- | -------------------------------------------------------------------- |
-| `lib`      | `src/lib`                 | `lib`                                                                |
-| `data`     | `src/data`                | `lib`, `data`                                                        |
-| `ui`       | `src/components/ui`       | `lib`, `ui`                                                          |
-| `ai`       | `src/components/ai`       | `lib`, `ui`, `ai`                                                    |
-| `prebuilt` | `src/components/prebuilt` | `lib`, `ui`, `prebuilt`                                              |
-| `blocks`   | `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks`                            |
-| `patterns` | `src/patterns`            | `lib`, `ui`, `prebuilt`                                              |
-| `pages`    | `src/pages`               | `lib`, `data`, `ui`, `prebuilt`, `ai`, `blocks`, `patterns`, `pages` |
+| Слой       | Каталог                   | Разрешено импортировать                   |
+| ---------- | ------------------------- | ----------------------------------------- |
+| `lib`      | `src/lib`                 | `lib`                                     |
+| `data`     | `src/data`                | `lib`, `data`                             |
+| `ui`       | `src/components/ui`       | `lib`, `ui`                               |
+| `ai`       | `src/components/ai`       | `lib`, `ui`, `ai`                         |
+| `prebuilt` | `src/components/prebuilt` | `lib`, `ui`, `prebuilt`, `ai`             |
+| `blocks`   | `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks` |
+| `patterns` | `src/patterns`            | `lib`, `ui`, `prebuilt`                   |
 
-Дополнительно (`eslint.config.js`): `@typescript-eslint/no-explicit-any: error`, `consistent-type-assertions: as`, `react-hooks/*: error`; в `src/components/**` и `src/pages/**` запрещён прямой импорт `@antv/*` и `@joint/*`; в тестах запрещены `skip`/`only`/`xit`/`fit` и аналоги.
+Дополнительно (`eslint.config.js`): `@typescript-eslint/no-explicit-any: error`, `consistent-type-assertions: as`, `react-hooks/*: error`; в `src/components/**` запрещён прямой импорт `@antv/*` и `@joint/*`; в тестах запрещены `skip`/`only`/`xit`/`fit` и аналоги.
 
 ## 2. Гейты и фактический результат
 

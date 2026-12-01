@@ -36,14 +36,13 @@ export function normalizeHex(input: string): string | null {
   return `#${full}`;
 }
 
-export interface ColorPickerProps {
+export interface ColorPickerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   value?: string;
   defaultValue?: string;
   onChange?: (hex: string) => void;
   colors?: readonly string[];
   label?: string;
   hint?: string;
-  className?: string;
   disabled?: boolean;
 }
 
@@ -56,6 +55,7 @@ export function ColorPicker({
   hint,
   className,
   disabled,
+  ...rest
 }: ColorPickerProps) {
   const labels = useLabels();
   const resolvedLabel = label ?? labels.color;
@@ -107,7 +107,7 @@ export function ColorPicker({
   };
 
   return (
-    <div className={cx(styles.root, className)}>
+    <div className={cx(styles.root, className)} {...rest}>
       {swatches.length > 0 ? (
         <div
           role="radiogroup"

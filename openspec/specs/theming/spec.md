@@ -157,17 +157,22 @@ The system SHALL add a theme as a single hand-written token block in `src/styles
 
 ### Requirement: Радиусы только токенами
 
-The system SHALL accept radius only through the typed `radius` prop and named tokens, and SHALL clamp `inset` at zero.
+The system SHALL accept radius only through the typed `radius` prop and named tokens, and SHALL compute a nested radius from the parent radius and padding.
 
 #### Scenario: Число в пропе
 
 - **WHEN** в `radius` передают число
-- **THEN** typecheck падает: тип — `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`
+- **THEN** typecheck падает: тип — `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`
 
-#### Scenario: Inset меньше нуля
+#### Scenario: Вложенный радиус
 
-- **WHEN** padding родителя больше его радиуса
-- **THEN** `inset` даёт `0`, а не отрицательное значение (`max(0px, calc(…))`)
+- **WHEN** компонент стоит внутри родителя с `--tb-radius-parent` и `--tb-radius-parent-padding`, и разница радиуса и отступа положительна
+- **THEN** радиус ребёнка равен радиусу родителя минус отступ (`inner = outer − padding`)
+
+#### Scenario: Большой отступ родителя
+
+- **WHEN** отступ родителя больше или равен его радиусу
+- **THEN** ребёнок оставляет свой радиус
 
 #### Scenario: Нестандартный радиус
 

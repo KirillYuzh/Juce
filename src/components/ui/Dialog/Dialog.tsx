@@ -50,23 +50,35 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   return <DialogContext.Provider value={value}>{children}</DialogContext.Provider>;
 }
 
-export function DialogTrigger({ children }: { children: ReactNode }) {
+export function DialogTrigger({
+  children,
+  className,
+  ...rest
+}: React.ComponentProps<typeof Button>) {
   const { open, setOpen } = useDialog('DialogTrigger');
 
   return (
-    <Button aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <Button
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={() => setOpen(!open)}
+      className={className}
+      {...rest}
+    >
       {children}
     </Button>
   );
 }
 
-export interface DialogContentProps {
+export interface DialogContentProps extends Omit<
+  React.HTMLAttributes<HTMLDialogElement>,
+  'children'
+> {
   children: ReactNode;
   size?: DialogSize;
   role?: DialogRole;
   /** Можно ли закрыть пользователем: Esc, клик мимо панели и кнопка «Закрыть». По умолчанию да. */
   closable?: boolean;
-  className?: string;
 }
 
 export function DialogContent({
@@ -75,6 +87,8 @@ export function DialogContent({
   role = 'dialog',
   closable = true,
   className,
+  onClick,
+  ...rest
 }: DialogContentProps) {
   const labels = useLabels();
   const { open, setOpen, titleId, descriptionId } = useDialog('DialogContent');
@@ -131,7 +145,9 @@ export function DialogContent({
       aria-modal="true"
       aria-labelledby={titleId ?? undefined}
       aria-describedby={descriptionId ?? undefined}
+      {...rest}
       onClick={(event) => {
+        onClick?.(event);
         if (event.target === event.currentTarget && closable) setOpen(false);
       }}
     >
@@ -152,15 +168,23 @@ export function DialogContent({
   );
 }
 
-export function DialogHeader({ children, className }: { children: ReactNode; className?: string }) {
+export function DialogHeader({
+  children,
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.header, className)} data-slot="dialog-header">
+    <div className={cx(styles.header, className)} data-slot="dialog-header" {...rest}>
       {children}
     </div>
   );
 }
 
-export function DialogTitle({ children, className }: { children: ReactNode; className?: string }) {
+export function DialogTitle({
+  children,
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLHeadingElement>) {
   const { setTitleId } = useDialog('DialogTitle');
   const id = useDomId();
 
@@ -170,7 +194,13 @@ export function DialogTitle({ children, className }: { children: ReactNode; clas
   }, [id, setTitleId]);
 
   return (
-    <Heading level={2} id={id} className={cx(styles.title, className)} data-slot="dialog-title">
+    <Heading
+      level={2}
+      id={id}
+      className={cx(styles.title, className)}
+      data-slot="dialog-title"
+      {...rest}
+    >
       {children}
     </Heading>
   );
@@ -179,10 +209,8 @@ export function DialogTitle({ children, className }: { children: ReactNode; clas
 export function DialogDescription({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLElement>) {
   const { setDescriptionId } = useDialog('DialogDescription');
   const id = useDomId();
 
@@ -192,27 +220,41 @@ export function DialogDescription({
   }, [id, setDescriptionId]);
 
   return (
-    <Text id={id} tone="secondary" className={className} data-slot="dialog-description">
+    <Text id={id} tone="secondary" className={className} data-slot="dialog-description" {...rest}>
       {children}
     </Text>
   );
 }
 
-export function DialogFooter({ children, className }: { children: ReactNode; className?: string }) {
+export function DialogFooter({
+  children,
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.footer, className)} data-slot="dialog-footer">
+    <div className={cx(styles.footer, className)} data-slot="dialog-footer" {...rest}>
       {children}
     </div>
   );
 }
 
-export function DialogClose({ children, className }: { children?: ReactNode; className?: string }) {
+export function DialogClose({
+  children,
+  className,
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const labels = useLabels();
   const { setOpen } = useDialog('DialogClose');
 
   if (children) {
     return (
-      <Button variant="secondary" size="m" className={className} onClick={() => setOpen(false)}>
+      <Button
+        variant="secondary"
+        size="m"
+        className={className}
+        onClick={() => setOpen(false)}
+        {...rest}
+      >
         {children}
       </Button>
     );
@@ -225,6 +267,7 @@ export function DialogClose({ children, className }: { children?: ReactNode; cla
       label={labels.close}
       variant="ghost"
       onClick={() => setOpen(false)}
+      {...rest}
     />
   );
 }

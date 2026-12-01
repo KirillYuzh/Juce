@@ -6,7 +6,11 @@ import { cx } from '../../lib/cx';
 import { useDomId } from '../../lib/use-id';
 import { useLabels } from '../../lib/labels';
 
-export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
+export interface TooltipProps extends React.HTMLAttributes<HTMLSpanElement> {
+  text: string;
+}
+
+export function Tooltip({ text, className, children, ...rest }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const id = useDomId();
   const trigger =
@@ -18,15 +22,27 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
 
   return (
     <span
-      className={styles.tooltipWrap}
-      onPointerEnter={() => setOpen(true)}
-      onPointerLeave={() => setOpen(false)}
-      onFocusCapture={() => setOpen(true)}
+      className={cx(styles.tooltipWrap, className)}
+      {...rest}
+      onPointerEnter={(event) => {
+        rest.onPointerEnter?.(event);
+        setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        rest.onPointerLeave?.(event);
+        setOpen(false);
+      }}
+      onFocusCapture={(event) => {
+        rest.onFocusCapture?.(event);
+        setOpen(true);
+      }}
       onBlurCapture={(event) => {
+        rest.onBlurCapture?.(event);
         const next = event.relatedTarget;
         if (!(next instanceof Node && event.currentTarget.contains(next))) setOpen(false);
       }}
       onKeyDown={(event) => {
+        rest.onKeyDown?.(event);
         if (event.key === 'Escape') setOpen(false);
       }}
     >
@@ -38,11 +54,10 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
   );
 }
 
-export interface CookieNoticeProps {
+export interface CookieNoticeProps extends React.HTMLAttributes<HTMLDivElement> {
   text?: ReactNode;
   actionLabel?: string;
   onAccept?: () => void;
-  className?: string;
 }
 
 export function CookieNotice({
@@ -58,6 +73,7 @@ export function CookieNotice({
   actionLabel = 'Хорошо',
   onAccept,
   className,
+  ...rest
 }: CookieNoticeProps) {
   const labels = useLabels();
   const [visible, setVisible] = useState(true);
@@ -68,6 +84,7 @@ export function CookieNotice({
       role="region"
       aria-live="polite"
       aria-label={labels.cookieUsage}
+      {...rest}
     >
       <Text as="span" size="s" className={styles.cookieText}>
         {text}

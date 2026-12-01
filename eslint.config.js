@@ -40,7 +40,6 @@ export default tseslint.config(
         { type: 'prebuilt', pattern: 'src/components/prebuilt' },
         { type: 'blocks', pattern: 'src/components/blocks' },
         { type: 'patterns', pattern: 'src/patterns' },
-        { type: 'pages', pattern: 'src/pages' },
       ],
       'import/resolver': {
         typescript: { project: './tsconfig.app.json' },
@@ -71,7 +70,7 @@ export default tseslint.config(
             },
             {
               from: { element: { type: 'prebuilt' } },
-              allow: { to: { element: { types: ['lib', 'ui', 'prebuilt'] } } },
+              allow: { to: { element: { types: ['lib', 'ui', 'prebuilt', 'ai'] } } },
             },
             {
               from: { element: { type: 'blocks' } },
@@ -81,23 +80,13 @@ export default tseslint.config(
               from: { element: { type: 'patterns' } },
               allow: { to: { element: { types: ['lib', 'ui', 'prebuilt'] } } },
             },
-            {
-              from: { element: { type: 'pages' } },
-              allow: {
-                to: {
-                  element: {
-                    types: ['lib', 'data', 'ui', 'prebuilt', 'ai', 'blocks', 'patterns', 'pages'],
-                  },
-                },
-              },
-            },
           ],
         },
       ],
     },
   },
   {
-    files: ['src/components/**/*.{ts,tsx}', 'src/pages/**/*.{ts,tsx}'],
+    files: ['src/components/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',

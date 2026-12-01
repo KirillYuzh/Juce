@@ -55,7 +55,7 @@ function firstEnabledDay(month: Date, min?: Date, max?: Date): Date | null {
   return null;
 }
 
-export interface CalendarProps {
+export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   mode?: CalendarMode;
   value?: Date | DateRange | null;
   onChange?: (value: Date | DateRange | null) => void;
@@ -65,7 +65,6 @@ export interface CalendarProps {
   min?: Date;
   max?: Date;
   autoFocus?: boolean;
-  className?: string;
 }
 
 export function Calendar({
@@ -79,6 +78,7 @@ export function Calendar({
   max,
   autoFocus = true,
   className,
+  ...rest
 }: CalendarProps) {
   const labels = useLabels();
   assertModeMatchesValue(mode, value);
@@ -200,7 +200,7 @@ export function Calendar({
   const todayKey = dateKey(new Date());
 
   return (
-    <div className={cx(styles.calendar, className)}>
+    <div className={cx(styles.calendar, className)} {...rest}>
       <div className={styles.header}>
         <button
           type="button"

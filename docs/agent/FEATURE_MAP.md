@@ -66,14 +66,14 @@
 - Точки входа: `radiusStyle`/`RadiusValue`, `LinkRenderer`/`LinkRendererProps` и `defaultLabels`/`LabelsProvider`/`useLabels` реэкспортируются в `src/index.ts`; остальное — внутренние импорты.
 - Тесты: почти у каждого модуля парный `*.test.ts` (`clamp.test.ts`, `radius.test.ts`, `date.test.ts`, `url.test.ts`, `focus.test.ts`, `use-id.test.ts`, `use-controllable-state.test.ts`, `use-dismiss.test.ts`, `use-roving-focus.test.ts`, `scroll-lock.test.ts`, `story-source.test.ts`). Отдельного `cx.test.ts` нет — `cx` проверяется через компоненты.
 
-## `pages` — демо-страницы (шаблоны)
+## `prebuilt/pages` — демонстрационные страницы
 
-- Назначение: шаблоны страниц для Storybook (`Templates/Pages`), в пакет не входят.
-- Каталог: `src/pages/`.
-- Файлы: `HomePage.tsx` (+ `HomePage.module.css`), `AssistantPage.tsx`, `Pages.stories.tsx` (сторис `Home`, `Assistant`, `Workspace`, `Platform`, граф в `Platform` на `Graph.module.css`).
-- Точки входа: только сторис `src/pages/Pages.stories.tsx`; в `src/index.ts` не экспортируются.
-- Основные типы: собственных публичных типов нет, страницы собирают `blocks`/`ui`/`ai`/`data`.
-- Тесты: `AssistantPage.test.tsx`.
+- Назначение: готовые экраны в документации `Primitives/Page` (`/docs/primitives-page--docs`), в пакет не входят.
+- Каталог: `src/components/prebuilt/pages/`.
+- Файлы: `repo/repo.data.ts`, `bank/bank.data.ts`, `profile/profile.data.ts`, `studio/studio.data.ts` (данные), `Page.stories.tsx` (композиции в `render`), `pages.module.css`. Отдельных компонентов-страниц нет: вкладка Code показывает реальные `List`, `Table`, `Card`, `Button`.
+- Точки входа: только сторис `src/components/prebuilt/pages/Page.stories.tsx`; в `src/index.ts` не экспортируются.
+- Слои: `prebuilt` может импортировать `lib`, `ui`, `ai` (`eslint.config.js`).
+- Тесты: отдельных нет — страницы проверяются гейтами и визуально.
 
 ## `prebuilt/layout` — композиция примитивов
 

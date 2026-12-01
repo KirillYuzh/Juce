@@ -41,11 +41,10 @@ export function parseStackTrace(stack: string) {
   return { error, frames };
 }
 
-export interface StackTraceProps {
+export interface StackTraceProps extends React.HTMLAttributes<HTMLDivElement> {
   stack: string;
   defaultOpen?: boolean;
   onFilePathClick?: (path: string, line?: number, column?: number) => void;
-  className?: string;
   title?: string;
 }
 
@@ -55,13 +54,14 @@ export function StackTrace({
   onFilePathClick,
   className,
   title,
+  ...rest
 }: StackTraceProps) {
   const labels = useLabels();
   const { error, frames } = useMemo(() => parseStackTrace(stack), [stack]);
   const { copied, copy } = useCopy(stack);
 
   return (
-    <Trace className={className}>
+    <Trace className={className} {...rest}>
       <TraceCollapsible defaultOpen={defaultOpen}>
         <div className={styles.header}>
           <TraceCollapsibleTrigger className={styles.trigger}>

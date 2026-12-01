@@ -24,10 +24,9 @@ export interface SourceItem {
   onOpen?: (source: SourceItem) => void;
 }
 
-export interface SourcesProps {
+export interface SourcesProps extends React.HTMLAttributes<HTMLDivElement> {
   sources: SourceItem[];
   defaultOpen?: boolean;
-  className?: string;
   linkComponent?: LinkRenderer;
 }
 
@@ -36,6 +35,7 @@ export function Sources({
   defaultOpen = false,
   className,
   linkComponent: Link,
+  ...rest
 }: SourcesProps) {
   const labels = useLabels();
   const unique = useMemo(() => {
@@ -48,7 +48,7 @@ export function Sources({
   }, [sources]);
 
   return (
-    <Trace className={className}>
+    <Trace className={className} {...rest}>
       <TraceCollapsible defaultOpen={defaultOpen}>
         <TraceCollapsibleTrigger>
           <TraceLine>

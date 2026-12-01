@@ -13,7 +13,7 @@ import {
 
 export type AreaFill = 'gradient' | 'none';
 
-export interface AreaChartProps {
+export interface AreaChartProps extends React.HTMLAttributes<HTMLDivElement> {
   data: ChartRow[];
   series: ChartSeries[];
   xKey: string;
@@ -98,6 +98,7 @@ export function AreaChart({
   valueFormat = (value) => String(Math.round(value)),
   className,
   'aria-label': ariaLabel,
+  ...rest
 }: AreaChartProps) {
   const gradientId = useDomId();
   const colors = seriesColors(series);
@@ -118,6 +119,7 @@ export function AreaChart({
       valueFormat={valueFormat}
       className={className}
       aria-label={ariaLabel}
+      {...rest}
       defs={
         fill === 'gradient' ? (
           <defs>

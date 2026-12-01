@@ -31,6 +31,7 @@
 .search {
   flex: 1;
   min-width: 0;
+  --tb-radius: var(--tb-chat-radius);
 }
 
 .scroll {

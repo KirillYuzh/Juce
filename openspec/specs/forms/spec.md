@@ -86,3 +86,27 @@ The system SHALL keep the `Select` value as `string | undefined`, SHALL treat an
 
 - **WHEN** список открыт и пользователь нажимает `Escape` или кликает снаружи
 - **THEN** список закрывается; после `Escape` фокус возвращается на триггер, а после клика снаружи остаётся там, куда его перенёс браузер
+
+### Requirement: Поля и выбор работают в трёх размерах
+
+The system SHALL accept `size` `'s' | 'm' | 'l'` on `Input`, `Textarea`, `Select`, `ChipSelect`, `Checkbox`, `Radio`, `Switch` and `FileUpload`, and SHALL keep the control readable at every size.
+
+#### Scenario: Поле и выбор
+
+- **WHEN** `Input`, `Textarea` или `Select` получает `size`
+- **THEN** высота без плавающей подписи 56/44/36 px, с плавающей 56/52/44 px, текст берётся из `--tb-type-size-*`
+
+#### Scenario: Чипы и переключатели
+
+- **WHEN** `ChipSelect`, `Checkbox`, `Radio`, `Switch` или `FileUpload` получает `size`
+- **THEN** чипы меняют высоту 48/40/32 px, переключатель масштабирует трек и кнопку, зона загрузки меняет отступ и иконку
+
+#### Scenario: Минимальная цель нажатия
+
+- **WHEN** `Checkbox` или `Radio` получает `size="s"`
+- **THEN** область нажатия остаётся не меньше 24 px, поэтому рамка не уменьшается ниже цели
+
+#### Scenario: Pill
+
+- **WHEN** `Input` получает `radius="pill"`
+- **THEN** боковой отступ равен половине высоты поля, то есть радиусу скругления

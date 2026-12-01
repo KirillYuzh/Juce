@@ -5,14 +5,13 @@ import { cx } from '../../../lib/cx';
 export type ImageRatio = 'auto' | 'square' | 'video' | 'photo';
 export type ImageStatus = 'loading' | 'loaded' | 'error';
 
-export interface ImageProps {
+export interface ImageProps extends React.HTMLAttributes<HTMLSpanElement> {
   src?: string;
   /** Decorative images use alt="" */
   alt: string;
   fallback?: ReactNode;
   placeholder?: ReactNode;
   ratio?: ImageRatio;
-  className?: string;
   imgClassName?: string;
   loading?: 'eager' | 'lazy';
   decoding?: 'async' | 'sync' | 'auto';
@@ -66,6 +65,7 @@ export function Image({
   sizes,
   onLoad,
   onError,
+  ...rest
 }: ImageProps) {
   const [status, setStatus] = useState<ImageStatus>('loading');
 
@@ -90,6 +90,7 @@ export function Image({
       data-state={state}
       role={namedAsImage ? 'img' : undefined}
       aria-label={namedAsImage ? alt : undefined}
+      {...rest}
     >
       {state === 'error' ? (
         fallback ? (

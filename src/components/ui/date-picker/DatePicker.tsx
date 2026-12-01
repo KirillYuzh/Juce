@@ -47,7 +47,7 @@ export const defaultRangePresets: DateRangePreset[] = [
   },
 ];
 
-interface DatePickerBaseProps {
+interface DatePickerBaseProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   placeholder?: string;
   presets?: DateRangePreset[];
   inline?: boolean;
@@ -55,7 +55,6 @@ interface DatePickerBaseProps {
   max?: Date;
   disabled?: boolean;
   id?: string;
-  className?: string;
   size?: 'm' | 'l';
   label?: string;
   'aria-label'?: string;
@@ -75,6 +74,9 @@ export type DatePickerProps =
 
 export function DatePicker(props: DatePickerProps) {
   const {
+    mode: requestedMode = 'single',
+    value: controlledValue,
+    onChange,
     placeholder,
     presets,
     inline,
@@ -86,16 +88,17 @@ export function DatePicker(props: DatePickerProps) {
     size = 'l',
     label,
     'aria-label': ariaLabel,
+    ...rest
   } = props;
   const labels = useLabels();
-  const binding =
-    props.mode === 'range'
-      ? { mode: 'range' as const, onSelect: props.onChange }
-      : { mode: 'single' as const, onSelect: props.onChange };
+  const binding = {
+    mode: requestedMode,
+    onSelect: onChange as ((value: Date | DateRange | null) => void) | undefined,
+  };
   const mode: CalendarMode = binding.mode;
 
   const [value, setValue] = useControllableState<Date | DateRange | null>({
-    value: props.value,
+    value: controlledValue,
     defaultValue: null,
   });
   const [open, setOpen] = useState(false);
@@ -173,6 +176,7 @@ export function DatePicker(props: DatePickerProps) {
         className={cx(styles.inline, className)}
         role="group"
         aria-label={mode === 'range' ? labels.periodSelection : labels.dateSelection}
+        {...rest}
       >
         {body}
       </div>
@@ -180,7 +184,7 @@ export function DatePicker(props: DatePickerProps) {
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen} className={className}>
+    <Popover open={open} onOpenChange={setOpen} className={className} {...rest}>
       <PopoverTrigger
         id={id}
         disabled={disabled}

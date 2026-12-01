@@ -46,13 +46,11 @@ export function useSidebar(): SidebarContextValue {
   return context;
 }
 
-export interface SidebarProviderProps {
+export interface SidebarProviderProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  className?: string;
-  style?: CSSProperties;
 }
 
 export function SidebarProvider({
@@ -62,6 +60,7 @@ export function SidebarProvider({
   onOpenChange,
   className,
   style,
+  ...rest
 }: SidebarProviderProps) {
   const [open, setOpen] = useControllableState({
     value: openProp,
@@ -149,6 +148,7 @@ export function SidebarProvider({
             ...style,
           } as CSSProperties
         }
+        {...rest}
       >
         {children}
       </div>
@@ -156,12 +156,11 @@ export function SidebarProvider({
   );
 }
 
-export interface SidebarProps {
+export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
   children: ReactNode;
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset';
   collapsible?: 'offcanvas' | 'icon' | 'none';
-  className?: string;
 }
 
 export function Sidebar({
@@ -170,6 +169,7 @@ export function Sidebar({
   variant = 'sidebar',
   collapsible = 'offcanvas',
   className,
+  ...rest
 }: SidebarProps) {
   const { state, openMobile, setOpenMobile, isMobile, sidebarId } = useSidebar();
   const titleId = useDomId();
@@ -225,6 +225,7 @@ export function Sidebar({
         data-mobile
         aria-modal="true"
         aria-labelledby={titleId}
+        {...rest}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
           const rect = event.currentTarget.getBoundingClientRect();
@@ -253,18 +254,24 @@ export function Sidebar({
       data-collapsible={collapsible}
       aria-labelledby={titleId}
       inert={closed || undefined}
+      {...rest}
     >
       {content}
     </aside>
   );
 }
 
-export function SidebarTrigger({ label, className }: { label?: string; className?: string }) {
+export function SidebarTrigger({
+  label,
+  className,
+  ...rest
+}: Omit<React.ComponentProps<typeof IconButton>, 'icon' | 'label'> & { label?: string }) {
   const labels = useLabels();
   const { toggleSidebar, state, isMobile, openMobile, triggerRef } = useSidebar();
   const expanded = isMobile ? openMobile : state === 'expanded';
   return (
     <IconButton
+      {...rest}
       ref={triggerRef}
       icon="menu"
       label={label ?? labels.toggleSidebar}
@@ -276,61 +283,71 @@ export function SidebarTrigger({ label, className }: { label?: string; className
   );
 }
 
-export function SidebarInset({ children, className }: { children: ReactNode; className?: string }) {
-  return <main className={cx(styles.inset, className)}>{children}</main>;
+export function SidebarInset({ children, className, ...rest }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <main className={cx(styles.inset, className)} {...rest}>
+      {children}
+    </main>
+  );
 }
 
 export function SidebarHeader({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.header, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.header, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
 export function SidebarFooter({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.footer, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.footer, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
 export function SidebarContent({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.content, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.content, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
-export function SidebarSeparator({ className }: { className?: string }) {
-  return <hr className={cx(styles.separator, className)} />;
+export function SidebarSeparator({ className, ...rest }: React.HTMLAttributes<HTMLHRElement>) {
+  return <hr className={cx(styles.separator, className)} {...rest} />;
 }
 
 export function SidebarGroup({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.group, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.group, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
 export function SidebarGroupLabel({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLElement>) {
   return (
     <Text
       as="div"
@@ -338,6 +355,7 @@ export function SidebarGroupLabel({
       weight="medium"
       tone="muted"
       className={cx(styles.groupLabel, className)}
+      {...rest}
     >
       {children}
     </Text>
@@ -359,25 +377,37 @@ export function SidebarGroupAction({
 export function SidebarGroupContent({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <div className={cx(styles.groupContent, className)}>{children}</div>;
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.groupContent, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
-export function SidebarMenu({ children, className }: { children?: ReactNode; className?: string }) {
-  return <ul className={cx(styles.menu, className)}>{children}</ul>;
+export function SidebarMenu({
+  children,
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLUListElement>) {
+  return (
+    <ul className={cx(styles.menu, className)} {...rest}>
+      {children}
+    </ul>
+  );
 }
 
 export function SidebarMenuItem({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <li className={cx(styles.menuItem, className)}>{children}</li>;
+  ...rest
+}: React.HTMLAttributes<HTMLLIElement>) {
+  return (
+    <li className={cx(styles.menuItem, className)} {...rest}>
+      {children}
+    </li>
+  );
 }
 
 export interface SidebarMenuButtonProps
@@ -470,10 +500,8 @@ export function SidebarMenuAction({
 export function SidebarMenuBadge({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLElement>) {
   return (
     <Text
       as="span"
@@ -481,6 +509,7 @@ export function SidebarMenuBadge({
       weight="medium"
       tone="secondary"
       className={cx(styles.menuBadge, className)}
+      {...rest}
     >
       {children}
     </Text>
@@ -490,21 +519,25 @@ export function SidebarMenuBadge({
 export function SidebarMenuSub({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <ul className={cx(styles.menuSub, className)}>{children}</ul>;
+  ...rest
+}: React.HTMLAttributes<HTMLUListElement>) {
+  return (
+    <ul className={cx(styles.menuSub, className)} {...rest}>
+      {children}
+    </ul>
+  );
 }
 
 export function SidebarMenuSubItem({
   children,
   className,
-}: {
-  children?: ReactNode;
-  className?: string;
-}) {
-  return <li className={cx(styles.menuSubItem, className)}>{children}</li>;
+  ...rest
+}: React.HTMLAttributes<HTMLLIElement>) {
+  return (
+    <li className={cx(styles.menuSubItem, className)} {...rest}>
+      {children}
+    </li>
+  );
 }
 
 export function SidebarMenuSubButton({
@@ -560,24 +593,27 @@ export function SidebarMenuSubButton({
   );
 }
 
-export function SidebarMenuSkeleton({ className }: { className?: string }) {
+export function SidebarMenuSkeleton({ className, ...rest }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cx(styles.skeleton, className)} aria-hidden="true">
+    <span className={cx(styles.skeleton, className)} aria-hidden="true" {...rest}>
       <Skeleton className={styles.skeletonIcon} width={20} height={20} radius="xxs" />
       <Skeleton className={styles.skeletonText} width="60%" height={14} radius="xs" />
     </span>
   );
 }
 
-export function SidebarMenuSubSkeleton({ className }: { className?: string }) {
+export function SidebarMenuSubSkeleton({
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cx(styles.subSkeleton, className)} aria-hidden="true">
+    <span className={cx(styles.subSkeleton, className)} aria-hidden="true" {...rest}>
       <Skeleton width="45%" height={12} radius="xxs" />
     </span>
   );
 }
 
-export function SidebarRail({ className }: { className?: string }) {
+export function SidebarRail({ className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const labels = useLabels();
   const { toggleSidebar, state, sidebarId } = useSidebar();
   const expanded = state === 'expanded';
@@ -589,6 +625,7 @@ export function SidebarRail({ className }: { className?: string }) {
       aria-expanded={expanded}
       aria-controls={sidebarId}
       onClick={toggleSidebar}
+      {...rest}
     />
   );
 }

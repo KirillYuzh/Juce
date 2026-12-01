@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import styles from './HoverCard.module.css';
 import { Text } from './Typography';
 import { cx } from '../../lib/cx';
@@ -23,18 +15,19 @@ interface HoverCardContextValue {
 
 const HoverCardContext = createContext<HoverCardContextValue | null>(null);
 
-export interface HoverCardProps {
+export interface HoverCardProps extends React.HTMLAttributes<HTMLSpanElement> {
   defaultOpen?: boolean;
   delay?: number;
   closeDelay?: number;
-  children: ReactNode;
 }
 
 export function HoverCard({
   defaultOpen = false,
   delay = 100,
   closeDelay = 120,
+  className,
   children,
+  ...rest
 }: HoverCardProps) {
   const [open, setOpen] = useState(defaultOpen);
   const reactId = useDomId();
@@ -91,7 +84,8 @@ export function HoverCard({
       }}
     >
       <span
-        className={styles.trigger}
+        className={cx(styles.trigger, className)}
+        {...rest}
         onMouseEnter={openWithDelay}
         onMouseLeave={scheduleClose}
         onFocus={openOnFocus}
@@ -118,10 +112,14 @@ function useContextCard(component: string) {
   return context;
 }
 
-export function HoverCardTrigger({ children }: { children: ReactNode }) {
+export function HoverCardTrigger({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
   const { triggerId, triggerRef } = useContextCard('HoverCardTrigger');
   return (
-    <span ref={triggerRef} id={triggerId}>
+    <span ref={triggerRef} id={triggerId} className={className} {...rest}>
       {children}
     </span>
   );
@@ -131,9 +129,8 @@ export function HoverCardContent({
   children,
   className,
   'aria-label': ariaLabel,
-}: {
-  children: ReactNode;
-  className?: string;
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement> & {
   'aria-label'?: string;
 }) {
   const { open, contentId, triggerId } = useContextCard('HoverCardContent');
@@ -147,6 +144,7 @@ export function HoverCardContent({
       role="dialog"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabel ? undefined : triggerId}
+      {...rest}
     >
       {children}
     </Text>

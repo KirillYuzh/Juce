@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/Collapsible';
 import type { CollapsibleProps } from '../ui/Collapsible';
 import styles from './Trace.module.css';
@@ -7,43 +7,54 @@ import { cx } from '../../lib/cx';
 
 export type TraceStatus = 'running' | 'error';
 
-export function Trace({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx(styles.trace, className)}>{children}</div>;
+export function Trace({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx(styles.trace, className)} {...rest}>
+      {children}
+    </div>
+  );
 }
 
 export function TraceLine({
   children,
   status,
   className,
-}: {
-  children: ReactNode;
-  status?: TraceStatus;
-  className?: string;
-}) {
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement> & { status?: TraceStatus }) {
   return (
-    <span className={cx(styles.line, className)} data-status={status}>
+    <span className={cx(styles.line, className)} data-status={status} {...rest}>
       {children}
     </span>
   );
 }
 
-export function TraceIcon({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx(styles.icon, className)}>{children}</span>;
+export function TraceIcon({ className, children, ...rest }: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cx(styles.icon, className)} {...rest}>
+      {children}
+    </span>
+  );
 }
 
-export function TraceTitle({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx(styles.title, className)}>{children}</span>;
+export function TraceTitle({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cx(styles.title, className)} {...rest}>
+      {children}
+    </span>
+  );
 }
 
 export function TraceDescription({
-  children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLElement>) {
   return (
-    <Text as="span" size="xs" tone="muted" className={cx(styles.description, className)}>
+    <Text as="span" size="xs" tone="muted" className={cx(styles.description, className)} {...rest}>
       {children}
     </Text>
   );

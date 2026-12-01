@@ -16,7 +16,7 @@ import StoryLink from '@docs/components/StoryLink.astro';
 1. Подключите стили: `import 'juce-ui/styles.css'` даёт токены, утилиты и стили компонентов.
 2. Поставьте `data-theme` на `<html>`. Для переключения из интерфейса есть `ThemeProvider`.
 3. Соберите экран из `Page`, `Card`, `Input` и `Button`.
-4. Сравните результат с историями `Templates/Pages` в Storybook.
+4. Сравните результат с историями `Primitives/Page` в Storybook.
 
 </Steps>
 
@@ -80,4 +80,4 @@ document.documentElement.dataset.theme = 'dark';
 
 Часть страницы оборачивают в `ThemeScope`: вложенный блок сбросит цвет родителя и возьмёт свой.
 
-Примеры в Storybook: <StoryLink id="templates-pages--home">Главная</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink>, <StoryLink id="foundations-tokens--colors">Цвета</StoryLink>.
+Примеры в Storybook: <StoryLink id="primitives-page--repo">Страница репозитория</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-forms--whole-form">Форма целиком</StoryLink>, <StoryLink id="foundations-tokens--colors">Цвета</StoryLink>.

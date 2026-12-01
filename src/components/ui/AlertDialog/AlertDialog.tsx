@@ -10,7 +10,10 @@ import {
 import { Button } from '../Button';
 import { useLabels } from '../../../lib/labels';
 
-export interface AlertDialogProps {
+export interface AlertDialogProps extends Omit<
+  React.HTMLAttributes<HTMLDialogElement>,
+  'title' | 'onChange' | 'role'
+> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
@@ -18,7 +21,6 @@ export interface AlertDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
-  className?: string;
 }
 
 export function AlertDialog({
@@ -30,11 +32,12 @@ export function AlertDialog({
   cancelLabel,
   onConfirm,
   className,
+  ...rest
 }: AlertDialogProps) {
   const labels = useLabels();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent role="alertdialog" closable={false} size="s" className={className}>
+      <DialogContent role="alertdialog" closable={false} size="s" className={className} {...rest}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

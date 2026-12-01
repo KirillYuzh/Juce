@@ -30,7 +30,7 @@ export interface ChatMessage {
 
 type MessageActions = (message: ChatMessage) => ReactNode;
 
-export interface ChatProps {
+export interface ChatProps extends React.HTMLAttributes<HTMLDivElement> {
   messages: ChatMessage[];
   onSend: (payload: PromptInputPayload) => void;
   onStop?: () => void;
@@ -89,6 +89,7 @@ export function Chat({
   authorName,
   authorInitials,
   conversationKey,
+  ...rest
 }: ChatProps) {
   const labels = useLabels();
   const emptyKey = useDomId();
@@ -106,7 +107,7 @@ export function Chat({
     headerTrailing !== undefined;
 
   return (
-    <div className={cx(styles.chat, !framed && styles.plain, className)}>
+    <div className={cx(styles.chat, !framed && styles.plain, className)} {...rest}>
       {header !== undefined ? (
         header
       ) : hasHeader ? (

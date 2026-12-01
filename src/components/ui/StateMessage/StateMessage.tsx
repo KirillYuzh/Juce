@@ -7,13 +7,12 @@ import { cx } from '../../../lib/cx';
 
 export type StateMessageTone = 'neutral' | 'error';
 
-export interface StateMessageProps {
+export interface StateMessageProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   tone?: StateMessageTone;
   icon?: ReactNode;
   title: ReactNode;
   text?: ReactNode;
   action?: ReactNode;
-  className?: string;
 }
 
 export function StateMessage({
@@ -23,6 +22,7 @@ export function StateMessage({
   text,
   action,
   className,
+  ...rest
 }: StateMessageProps) {
   return (
     <Stack
@@ -31,6 +31,7 @@ export function StateMessage({
       role={tone === 'error' ? 'alert' : 'status'}
       data-tone={tone}
       className={cx(styles.message, className)}
+      {...rest}
     >
       <span className={styles.icon}>
         {icon ?? <Icon name={tone === 'error' ? 'alertCircle' : 'info'} size={32} />}

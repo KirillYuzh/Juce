@@ -9,10 +9,9 @@ export type MarkdownComponents = Components;
 
 export type MarkdownLinkTarget = '_blank' | '_self';
 
-export interface MarkdownProps {
+export interface MarkdownProps extends React.HTMLAttributes<HTMLDivElement> {
   children: string;
   streaming?: boolean;
-  className?: string;
   linkComponent?: LinkRenderer;
   onLinkClick?: (href: string, event: MouseEvent<HTMLAnchorElement>) => void;
   linkTarget?: MarkdownLinkTarget;
@@ -71,6 +70,7 @@ export const Markdown = memo(function Markdown({
   onLinkClick,
   linkTarget = '_blank',
   components,
+  ...rest
 }: MarkdownProps) {
   const mergedComponents = useMemo(
     () => ({ ...buildComponents({ linkComponent, onLinkClick, linkTarget }), ...components }),
@@ -81,6 +81,7 @@ export const Markdown = memo(function Markdown({
     <div
       className={cx(styles.markdown, 'tb-motion-decorative', className)}
       data-streaming={streaming || undefined}
+      {...rest}
     >
       <ReactMarkdown remarkPlugins={remarkPlugins} components={mergedComponents}>
         {children}

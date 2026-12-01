@@ -13,7 +13,7 @@ import {
   type TooltipIndicator,
 } from './chartUtils';
 
-export interface PieChartProps {
+export interface PieChartProps extends React.HTMLAttributes<HTMLDivElement> {
   data: ChartRow[];
   nameKey: string;
   valueKey: string;
@@ -43,6 +43,7 @@ export function PieChart({
   valueFormat = (value) => String(Math.round(value)),
   className,
   'aria-label': ariaLabel,
+  ...rest
 }: PieChartProps) {
   const labels = useLabels();
   const [plotRef, width] = usePlotWidth();
@@ -83,7 +84,7 @@ export function PieChart({
   const hoveredSlice = hover === null ? undefined : slices[hover.index];
 
   return (
-    <div className={cx(styles.chart, className)}>
+    <div className={cx(styles.chart, className)} {...rest}>
       <div ref={plotRef} className={styles.plot} style={{ height }}>
         {width > 0 && (
           <svg

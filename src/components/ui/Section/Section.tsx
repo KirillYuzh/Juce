@@ -5,19 +5,31 @@ import { Heading, Text } from '../Typography';
 import { cx } from '../../../lib/cx';
 import { useDomId } from '../../../lib/use-id';
 
-export interface SectionProps {
+export interface SectionProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
-  className?: string;
 }
 
-export function Section({ title, description, actions, children, className }: SectionProps) {
+export function Section({
+  title,
+  description,
+  actions,
+  children,
+  className,
+  ...rest
+}: SectionProps) {
   const titleId = `section-${useDomId()}-title`;
 
   return (
-    <Stack as="section" gap="6" aria-labelledby={titleId} className={cx(styles.section, className)}>
+    <Stack
+      as="section"
+      gap="6"
+      aria-labelledby={titleId}
+      className={cx(styles.section, className)}
+      {...rest}
+    >
       <Stack gap="2">
         <Stack direction="row" gap="3" align="start" justify="between" wrap>
           <Heading level={2} id={titleId}>

@@ -18,7 +18,7 @@ export interface DetailCardMeta {
   value: ReactNode;
 }
 
-export interface DetailCardProps {
+export interface DetailCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   description?: ReactNode;
   tags?: ReactNode;
@@ -27,7 +27,6 @@ export interface DetailCardProps {
   mediaPosition?: CardMediaPosition;
   href?: string;
   children?: ReactNode;
-  className?: string;
 }
 
 export function DetailCard({
@@ -40,6 +39,7 @@ export function DetailCard({
   href,
   children,
   className,
+  ...rest
 }: DetailCardProps) {
   const link = href ? safeHref(href) : undefined;
   const cardLink = link
@@ -47,7 +47,7 @@ export function DetailCard({
     : { as: 'article' as const };
 
   return (
-    <Card {...cardLink} tone="secondary" className={className}>
+    <Card {...cardLink} tone="secondary" className={className} {...rest}>
       {media && <CardMedia position={mediaPosition}>{media}</CardMedia>}
       <CardBody>
         <CardHeader>

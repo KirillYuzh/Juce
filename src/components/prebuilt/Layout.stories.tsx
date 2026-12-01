@@ -1,6 +1,8 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { Stack } from '../ui/Layout';
 import { Input, Select, Textarea, Checkbox, Radio, Switch } from '../ui/Fields';
 import { Chip, Badge, Avatar, Divider } from '../ui/Display';
 import { Callout } from '../ui/Typography';
@@ -766,4 +768,62 @@ export const Notification: Story = {
   name: 'Notification',
   parameters: { docs: { source: { code: NOTIFICATION_SOURCE } } },
   render: () => <NotificationDemo />,
+};
+
+export const NestedRadius: Story = {
+  name: 'Nested radius',
+  render: () => (
+    <div
+      style={
+        {
+          '--tb-radius-parent': 'var(--tb-radius-l)',
+          '--tb-radius-parent-padding': 'var(--tb-space-2)',
+          width: 420,
+          padding: 'var(--tb-space-2)',
+          borderRadius: 'var(--tb-radius-l)',
+          background: 'var(--tb-bg-secondary)',
+        } as CSSProperties
+      }
+    >
+      <Card density="m" style={{ padding: 'var(--tb-space-4)' }}>
+        <Stack gap="4">
+          <Stack gap="1">
+            <span>Плагин сборки</span>
+            <span>Настройки наследуют радиус родителя на каждом уровне</span>
+          </Stack>
+          <div
+            style={
+              {
+                '--tb-radius-parent': 'var(--tb-radius-m)',
+                '--tb-radius-parent-padding': 'var(--tb-space-2)',
+                padding: 'var(--tb-space-2)',
+                borderRadius: 'var(--tb-radius-m)',
+                background: 'var(--tb-bg)',
+              } as CSSProperties
+            }
+          >
+            <Card density="m" style={{ padding: 'var(--tb-space-3)' }}>
+              <Stack gap="3">
+                <Stack direction="row" gap="3" align="center" wrap>
+                  <Input placeholder="Имя плагина" />
+                  <Button variant="secondary">Проверить</Button>
+                </Stack>
+                <Divider />
+                <Stack direction="row" gap="2" wrap>
+                  <Badge tone="success">Включён</Badge>
+                  <Badge tone="neutral">2 правила</Badge>
+                  <Badge tone="accent">JS</Badge>
+                </Stack>
+              </Stack>
+            </Card>
+          </div>
+          <Divider />
+          <Stack direction="row" gap="3" wrap>
+            <Button>Сохранить</Button>
+            <Button variant="ghost">Сбросить</Button>
+          </Stack>
+        </Stack>
+      </Card>
+    </div>
+  ),
 };

@@ -17,7 +17,10 @@ export interface PromptInputPayload {
   files: File[];
 }
 
-export interface PromptInputProps {
+export interface PromptInputProps extends Omit<
+  React.FormHTMLAttributes<HTMLFormElement>,
+  'onSubmit'
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -31,7 +34,6 @@ export interface PromptInputProps {
   maxFileSize?: number;
   hint?: string;
   actions?: ReactNode;
-  className?: string;
   id?: string;
   'aria-label'?: string;
 }
@@ -55,6 +57,7 @@ export function PromptInput({
   className,
   id,
   'aria-label': ariaLabel,
+  ...rest
 }: PromptInputProps) {
   const labels = useLabels();
   const resolvedPlaceholder = placeholder ?? labels.promptPlaceholder;
@@ -119,6 +122,7 @@ export function PromptInput({
     <form
       ref={formRef}
       className={cx(styles.form, className)}
+      {...rest}
       onSubmit={(event) => {
         event.preventDefault();
         submit();

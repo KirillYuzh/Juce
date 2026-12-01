@@ -29,7 +29,7 @@ export interface ChartTooltipRow {
   color: string;
 }
 
-export interface ChartTooltipProps {
+export interface ChartTooltipProps extends React.HTMLAttributes<HTMLDivElement> {
   left: number;
   top?: number;
   title?: string;
@@ -45,11 +45,15 @@ export function ChartTooltip({
   rows,
   indicator = 'dot',
   flip = false,
+  className,
+  style,
+  ...rest
 }: ChartTooltipProps) {
   return (
     <div
-      className={styles.tooltip}
-      style={{ left, top, transform: flip ? 'translateX(-100%)' : undefined }}
+      className={cx(styles.tooltip, className)}
+      style={{ ...style, left, top, transform: flip ? 'translateX(-100%)' : undefined }}
+      {...rest}
     >
       {title && <span className={styles.tooltipTitle}>{title}</span>}
       {rows.map((row, index) => (
@@ -68,13 +72,13 @@ export function ChartTooltip({
   );
 }
 
-export interface ChartLegendProps {
+export interface ChartLegendProps extends React.HTMLAttributes<HTMLUListElement> {
   items: Array<{ label: string; color: string }>;
 }
 
-export function ChartLegend({ items }: ChartLegendProps) {
+export function ChartLegend({ items, className, ...rest }: ChartLegendProps) {
   return (
-    <ul className={styles.legend}>
+    <ul className={cx(styles.legend, className)} {...rest}>
       {items.map((item, index) => (
         <li key={`${item.label}-${index}`} className={styles.legendItem}>
           <span className={styles.legendDot} style={{ background: item.color }} />
@@ -210,7 +214,11 @@ export function ChartXAxis({ items, x, y, every, anchor = 'edges' }: ChartXAxisP
   );
 }
 
-export interface ChartSurfaceProps {
+export interface ChartSurfaceProps
+  extends Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    'children' | 'onPointerMove' | 'onPointerLeave'
+  > {
   plotRef: Ref<HTMLDivElement>;
   width: number;
   height: number;
@@ -245,9 +253,10 @@ export function ChartSurface({
   onPointerLeave,
   overlay,
   children,
+  ...rest
 }: ChartSurfaceProps) {
   return (
-    <div className={cx(styles.chart, className)}>
+    <div className={cx(styles.chart, className)} {...rest}>
       <div ref={plotRef} className={styles.plot} style={{ height }}>
         {width > 0 && (
           <svg
@@ -310,7 +319,7 @@ export interface ChartLayerContext {
   colors: string[];
 }
 
-export interface ChartFrameProps {
+export interface ChartFrameProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   data: ChartRow[];
   series: ChartSeries[];
   xKey: string;
@@ -348,6 +357,7 @@ export function ChartFrame({
   'aria-label': ariaLabel,
   defs,
   layer,
+  ...rest
 }: ChartFrameProps) {
   const text = useLabels();
   const [plotRef, width] = usePlotWidth();
@@ -451,6 +461,7 @@ export function ChartFrame({
       valueFormat={valueFormat}
       legend={legend}
       className={className}
+      {...rest}
       onPointerMove={onPointerMove}
       onPointerLeave={() => setHovered(null)}
       overlay={

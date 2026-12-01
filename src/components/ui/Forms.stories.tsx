@@ -1,6 +1,7 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checkbox, ChipSelect, Input, Radio, Select, Switch, Textarea } from './Fields';
+import { FileUpload } from './FileUpload';
 
 const meta: Meta = {
   title: 'Primitives/Forms',
@@ -37,12 +38,78 @@ export const WithLabels: Story = {
 };
 
 export const InputSizes: Story = {
-  name: 'Input sizes',
+  name: 'Field sizes',
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 640 }}>
+      {(['l', 'm', 's'] as const).map((size) => (
+        <div key={size} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+          <Input size={size} placeholder={`Input ${size}`} required />
+          <Select
+            size={size}
+            aria-label={`Select ${size}`}
+            defaultValue="a"
+            options={[
+              { value: 'a', label: `Select ${size}` },
+              { value: 'b', label: 'Второй вариант' },
+            ]}
+          />
+          <Textarea size={size} rows={2} placeholder={`Textarea ${size}`} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const ChoiceSizes: Story = {
+  name: 'Choice sizes',
   render: () => (
     <div style={column}>
-      <Input size="l" placeholder="l — 56px" required />
-      <Input size="m" placeholder="m — 52px" />
-      <Input size="s" placeholder="s — 44px" />
+      {(['l', 'm', 's'] as const).map((size) => (
+        <div key={size} style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+          <Checkbox size={size} label={`Checkbox ${size}`} defaultChecked />
+          <Radio size={size} label={`Radio ${size}`} name={`radio-${size}`} defaultChecked />
+          <Switch size={size} label={`Switch ${size}`} defaultChecked />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const ChipSizes: Story = {
+  name: 'Chip sizes',
+  render: () => <ChipSizeDemo />,
+};
+
+function ChipSizeDemo() {
+  const [value, setValue] = useState(['java']);
+  const options = [
+    { value: 'java', label: 'Java' },
+    { value: 'go', label: 'Go' },
+    { value: 'sql', label: 'SQL' },
+  ];
+  return (
+    <div style={column}>
+      {(['l', 'm', 's'] as const).map((size) => (
+        <ChipSelect
+          key={size}
+          size={size}
+          options={options}
+          value={value}
+          onChange={setValue}
+          aria-label={`Навыки ${size}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+export const UploadSizes: Story = {
+  name: 'Upload sizes',
+  render: () => (
+    <div style={column}>
+      {(['l', 'm', 's'] as const).map((size) => (
+        <FileUpload key={size} size={size} label={`Загрузка ${size}`} onFiles={() => {}} />
+      ))}
     </div>
   ),
 };
@@ -75,26 +142,6 @@ export const Narrow: Story = {
     <div style={{ ...column, width: 180 }}>
       <Input placeholder="Длинный placeholder в узком поле" />
       <Input size="s" placeholder="Узкое поле с suffix" suffixSlot="₽" />
-    </div>
-  ),
-};
-
-export const InsetRadius: Story = {
-  name: 'Inset radius',
-  render: () => (
-    <div
-      style={
-        {
-          '--tb-radius-parent': 'var(--tb-radius-l)',
-          '--tb-radius-parent-padding': 'var(--tb-space-3)',
-          width: 400,
-          padding: 'var(--tb-space-3)',
-          borderRadius: 'var(--tb-radius-l)',
-          background: 'var(--tb-bg-secondary)',
-        } as CSSProperties
-      }
-    >
-      <Input size="s" radius="inset" placeholder="Радиус родителя минус его padding" />
     </div>
   ),
 };

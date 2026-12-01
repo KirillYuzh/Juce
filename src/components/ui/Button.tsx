@@ -4,6 +4,8 @@ import { Icon, type IconName } from './Icon';
 import { cx } from '../../lib/cx';
 import { safeHref } from '../../lib/url';
 import { withoutAnchorProps } from '../../lib/link';
+import { useNestedRadius } from '../../lib/radius';
+import { useMergedRef } from '../../lib/use-merged-ref';
 
 export type ButtonVariant =
   'primary' | 'secondary' | 'white' | 'outline' | 'neutral' | 'ghost' | 'dark' | 'danger';
@@ -42,6 +44,8 @@ export function Button({
     fullWidth && styles.fullWidth,
     className
   );
+  const [localRef, setRef] = useMergedRef<HTMLElement>(ref);
+  useNestedRadius(localRef, true);
   const content = (
     <>
       {loading && <span className={cx(styles.spinner, 'tb-motion-essential')} aria-hidden="true" />}
@@ -65,7 +69,13 @@ export function Button({
     const destination = safeHref(href);
     if (destination === undefined) {
       return (
-        <button {...rest} ref={ref} className={classes} type="button" disabled>
+        <button
+          {...rest}
+          ref={setRef as React.Ref<HTMLButtonElement>}
+          className={classes}
+          type="button"
+          disabled
+        >
           {content}
         </button>
       );
@@ -75,7 +85,7 @@ export function Button({
     return (
       <a
         {...anchorRest}
-        ref={ref as React.Ref<HTMLAnchorElement>}
+        ref={setRef as React.Ref<HTMLAnchorElement>}
         className={classes}
         href={destination}
         aria-disabled={unavailable || undefined}
@@ -94,7 +104,13 @@ export function Button({
   }
 
   return (
-    <button ref={ref} className={classes} type={type} disabled={unavailable} {...rest}>
+    <button
+      ref={setRef as React.Ref<HTMLButtonElement>}
+      className={classes}
+      type={type}
+      disabled={unavailable}
+      {...rest}
+    >
       {content}
     </button>
   );

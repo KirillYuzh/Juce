@@ -31,6 +31,7 @@ import { Checkbox, COLOR_PRESETS, ColorPicker, FileUpload, Radio, Switch } from 
 - `Checkbox` принимает `label` и `indeterminate`, остальное уходит в нативный `input`.
 - `Radio label` оборачивает `input`, группу задаёт нативное `name`.
 - `Switch` это чекбокс с `role="switch"` и подписью `label`.
+- `size` у `Checkbox`, `Radio`, `Switch` и `FileUpload` принимает `s`, `m`, `l`, по умолчанию `m`.
 - `FileUpload` берёт `accept`, `multiple`, `maxSize`, `value`, `onFiles` и `onRemove`, лишние файлы отбрасывает с текстом ошибки.
 - `Questionnaire items` описывает шаги, `QuestionnaireChoice`, `QuestionnaireInput` и кнопки собирают шаг, `onSubmit` отдаёт ответы.
 - `ColorPicker` берёт `value`, `defaultValue` и `onChange`, `colors` по умолчанию равен `COLOR_PRESETS`.

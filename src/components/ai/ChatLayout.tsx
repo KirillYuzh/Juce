@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
 import styles from './ChatLayout.module.css';
 import { IconButton } from '../ui/Button';
+import type { IconName } from '../ui/Icon';
 import { cx } from '../../lib/cx';
 import { useLabels } from '../../lib/labels';
 
@@ -20,7 +21,7 @@ export function useChatLayout() {
   return context;
 }
 
-export interface ChatLayoutProps {
+export interface ChatLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   sidebar: ReactNode;
   children: ReactNode;
   sidebarSide?: ChatSidebarSide;
@@ -28,7 +29,6 @@ export interface ChatLayoutProps {
   defaultSidebarOpen?: boolean;
   onSidebarOpenChange?: (open: boolean) => void;
   sidebarWidth?: number;
-  className?: string;
 }
 
 export function ChatLayout({
@@ -40,6 +40,7 @@ export function ChatLayout({
   onSidebarOpenChange,
   sidebarWidth = 240,
   className,
+  ...rest
 }: ChatLayoutProps) {
   const [innerOpen, setInnerOpen] = useState(defaultSidebarOpen);
   const open = sidebarOpen ?? innerOpen;
@@ -56,6 +57,7 @@ export function ChatLayout({
         data-open={open}
         data-side={sidebarSide}
         style={{ '--tb-chat-sidebar-width': `${sidebarWidth}px` } as CSSProperties}
+        {...rest}
       >
         <div className={styles.sidebar} data-chat-sidebar inert={!open}>
           {sidebar}
@@ -66,7 +68,15 @@ export function ChatLayout({
   );
 }
 
-export function ChatSidebarToggle({ className }: { className?: string }) {
+export function ChatSidebarToggle({
+  icon,
+  label,
+  className,
+  ...rest
+}: Omit<React.ComponentProps<typeof IconButton>, 'icon' | 'label'> & {
+  icon?: IconName;
+  label?: string;
+}) {
   const labels = useLabels();
   const { open, setOpen, side } = useChatLayout();
   const collapse = side === 'left' ? 'chevronLeft' : 'chevronRight';
@@ -74,8 +84,9 @@ export function ChatSidebarToggle({ className }: { className?: string }) {
 
   return (
     <IconButton
-      icon={open ? collapse : expand}
-      label={open ? labels.hideChatList : labels.showChatList}
+      {...rest}
+      icon={icon ?? (open ? collapse : expand)}
+      label={label ?? (open ? labels.hideChatList : labels.showChatList)}
       aria-expanded={open}
       variant="plain"
       size="xs"

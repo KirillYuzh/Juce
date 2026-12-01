@@ -17,13 +17,12 @@ export interface TabItem {
 
 export type TabsVariant = 'segmented' | 'underline';
 
-export interface TabsProps {
+export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   items: TabItem[];
   value?: string;
   defaultValue?: string;
   onChange?: (id: string) => void;
   variant?: TabsVariant;
-  className?: string;
   label?: string;
 }
 
@@ -35,6 +34,7 @@ export function Tabs({
   variant = 'segmented',
   className,
   label,
+  ...rest
 }: TabsProps) {
   const labels = useLabels();
   const baseId = useDomId();
@@ -73,6 +73,7 @@ export function Tabs({
         data-variant={variant}
         role="tablist"
         aria-label={label ?? labels.sections}
+        {...rest}
       >
         {items.map((item, index) => {
           const selected = index === currentIndex;
@@ -127,14 +128,13 @@ export interface AccordionItem {
   content: ReactNode;
 }
 
-export interface AccordionProps {
+export interface AccordionProps extends React.HTMLAttributes<HTMLDivElement> {
   items: AccordionItem[];
   openId?: string | null;
   onOpenChange?: (id: string | null) => void;
   multiple?: boolean;
   defaultOpenIds?: string[];
   defaultOpenId?: string;
-  className?: string;
 }
 
 export function Accordion({
@@ -145,6 +145,7 @@ export function Accordion({
   defaultOpenIds,
   defaultOpenId,
   className,
+  ...rest
 }: AccordionProps) {
   const controlledOpenIds = useMemo(
     () => (openId === undefined ? undefined : openId === null ? [] : [openId]),
@@ -167,7 +168,7 @@ export function Accordion({
   };
 
   return (
-    <div className={cx(styles.accordion, className)}>
+    <div className={cx(styles.accordion, className)} {...rest}>
       {items.map((item) => {
         const open = openIds.includes(item.id);
         return (

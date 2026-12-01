@@ -5,7 +5,7 @@
   gap: 8px;
   border: 0;
   cursor: pointer;
-  border-radius: var(--tb-radius-control);
+  border-radius: var(--tb-radius, var(--tb-radius-control));
   font: 500 15px/20px var(--tb-font-text);
   white-space: nowrap;
   transition:
@@ -28,7 +28,7 @@
 .size-s {
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--tb-radius-xs);
+  border-radius: var(--tb-radius, var(--tb-radius-xs));
   font-size: 13px;
   line-height: 16px;
 }

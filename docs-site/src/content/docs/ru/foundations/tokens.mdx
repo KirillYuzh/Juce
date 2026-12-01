@@ -47,13 +47,15 @@ import StoryLink from '@docs/components/StoryLink.astro';
 (равна `m`), `--tb-radius-chip` и `--tb-radius-switch` (равны `pill`), `--tb-radius-avatar`
 (равна `--tb-radius-circle`, 50%).
 
-Проп `radius` принимает только `'inset' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, число не принимается. `radius="inset"` это радиус родителя минус его padding, с клампом от нуля:
+Проп `radius` принимает только `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`, число не принимается.
+
+Вложенный радиус компонент считает сам. Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`, ребёнок берёт радиус родителя минус отступ, пока отступ меньше половины радиуса, иначе оставляет свой. Явный `radius` отключает расчёт. Разницу считает `nestedRadius` из `lib/radius`, в CSS она записана так:
 
 ```
-max(0px, calc(var(--tb-radius-parent, var(--tb-radius-fallback, var(--tb-radius-m))) - var(--tb-radius-parent-padding, 0px)))
+max(0px, calc(var(--tb-radius-parent) - var(--tb-radius-parent-padding)))
 ```
 
-Родитель задаёт `--tb-radius-parent` и `--tb-radius-parent-padding`, компонент задаёт `--tb-radius-fallback`. Арифметику считает `radiusStyle` из `lib/radius`.
+Примеры в Storybook: <StoryLink id="prebuilt-layout--nested-radius">Вложенный радиус</StoryLink>.
 
 ## Типографика
 

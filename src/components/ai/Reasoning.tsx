@@ -15,14 +15,13 @@ import { Spinner } from '../ui/Display';
 import { Text } from '../ui/Typography';
 import { useLabels } from '../../lib/labels';
 
-export interface ReasoningProps {
+export interface ReasoningProps extends React.HTMLAttributes<HTMLDivElement> {
   text: string;
   isStreaming?: boolean;
   duration?: number | null;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  className?: string;
 }
 
 export function Reasoning({
@@ -33,6 +32,7 @@ export function Reasoning({
   defaultOpen,
   onOpenChange,
   className,
+  ...rest
 }: ReasoningProps) {
   const labels = useLabels();
   const [innerOpen, setInnerOpen] = useState(() => defaultOpen ?? isStreaming);
@@ -73,11 +73,15 @@ export function Reasoning({
   );
 
   if (!text.trim()) {
-    return <Trace className={className}>{line}</Trace>;
+    return (
+      <Trace className={className} {...rest}>
+        {line}
+      </Trace>
+    );
   }
 
   return (
-    <Trace className={className}>
+    <Trace className={className} {...rest}>
       <TraceCollapsible open={current} onOpenChange={change}>
         <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
         <TraceCollapsibleContent>

@@ -18,7 +18,7 @@ import {
   type TooltipIndicator,
 } from './chartUtils';
 
-export interface BarChartProps {
+export interface BarChartProps extends React.HTMLAttributes<HTMLDivElement> {
   data: ChartRow[];
   series: ChartSeries[];
   xKey: string;
@@ -52,6 +52,7 @@ export function BarChart({
   valueFormat = (value) => String(Math.round(value)),
   className,
   'aria-label': ariaLabel,
+  ...rest
 }: BarChartProps) {
   const text = useLabels();
   const [plotRef, width] = usePlotWidth();
@@ -156,6 +157,7 @@ export function BarChart({
       valueFormat={valueFormat}
       legend={legend}
       className={className}
+      {...rest}
       onPointerMove={onPointerMove}
       onPointerLeave={() => setHover(null)}
       overlay={

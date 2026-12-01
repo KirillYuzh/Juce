@@ -10,18 +10,25 @@ export interface MediaPanelLink {
   icon?: IconName;
 }
 
-export interface MediaPanelProps {
+export interface MediaPanelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   text?: ReactNode;
   media?: ReactNode;
   mediaWidth?: string;
   links?: MediaPanelLink[];
-  className?: string;
 }
 
-export function MediaPanel({ title, text, media, mediaWidth, links, className }: MediaPanelProps) {
+export function MediaPanel({
+  title,
+  text,
+  media,
+  mediaWidth,
+  links,
+  className,
+  ...rest
+}: MediaPanelProps) {
   return (
-    <Card tone="secondary" density="l" mediaWidth={mediaWidth} className={className}>
+    <Card tone="secondary" density="l" mediaWidth={mediaWidth} className={className} {...rest}>
       <CardBody>
         <CardTitle as="h3">{title}</CardTitle>
         {text && <CardDescription>{text}</CardDescription>}

@@ -11,13 +11,12 @@ export interface PaginationLabels {
   page?: (page: number) => string;
 }
 
-export interface PaginationProps {
+export interface PaginationProps extends React.HTMLAttributes<HTMLElement> {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
   siblingCount?: 1;
   labels?: PaginationLabels;
-  className?: string;
 }
 
 type PageEntry = number | 'start-gap' | 'end-gap';
@@ -49,6 +48,7 @@ export function Pagination({
   siblingCount = 1,
   labels: labelOverrides,
   className,
+  ...rest
 }: PaginationProps) {
   const labels = useLabels();
   const total = Math.max(1, Math.floor(pageCount));
@@ -68,7 +68,7 @@ export function Pagination({
     labelOverrides?.page?.(value) ?? labels.paginationPage(value);
 
   return (
-    <nav aria-label={labels.pagination} className={cx(styles.pagination, className)}>
+    <nav aria-label={labels.pagination} className={cx(styles.pagination, className)} {...rest}>
       <ul className={styles.list}>
         <li className={styles.item}>
           <IconButton

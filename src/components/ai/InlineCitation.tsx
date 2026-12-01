@@ -22,26 +22,30 @@ const sourceHost = (source: CitationSource) => source.host ?? hostOf(source.url)
 export function InlineCitation({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <span className={cx(styles.citation, className)}>{children}</span>;
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cx(styles.citation, className)} {...rest}>
+      {children}
+    </span>
+  );
 }
 
 export function InlineCitationText({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <span className={cx(styles.text, className)}>{children}</span>;
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cx(styles.text, className)} {...rest}>
+      {children}
+    </span>
+  );
 }
 
-export function InlineCitationCard({ children }: { children: ReactNode }) {
+export function InlineCitationCard({ children, ...rest }: React.ComponentProps<typeof HoverCard>) {
   return (
-    <HoverCard delay={80} closeDelay={120}>
+    <HoverCard delay={80} closeDelay={120} {...rest}>
       {children}
     </HoverCard>
   );
@@ -50,7 +54,9 @@ export function InlineCitationCard({ children }: { children: ReactNode }) {
 export function InlineCitationCardTrigger({
   sources,
   label,
-}: {
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement> & {
   sources: CitationSource[];
   label?: string;
 }) {
@@ -58,7 +64,7 @@ export function InlineCitationCardTrigger({
   if (!first) return null;
   const extra = sources.length - 1;
   return (
-    <HoverCardTrigger>
+    <HoverCardTrigger className={className} {...rest}>
       <button type="button" className={styles.cardTrigger}>
         <Text as="span" size="xs" weight="medium" tone="link">
           {label ?? sourceHost(first)}
@@ -73,15 +79,19 @@ export function InlineCitationCardTrigger({
   );
 }
 
-export function InlineCitationCardBody({ children }: { children: ReactNode }) {
+export function InlineCitationCardBody({
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <HoverCardContent>
+    <HoverCardContent {...rest}>
       <span className={styles.cardBody}>{children}</span>
     </HoverCardContent>
   );
 }
 
-export interface InlineCitationSourceProps extends CitationSource {
+export interface InlineCitationSourceProps
+  extends CitationSource, React.HTMLAttributes<HTMLSpanElement> {
   linkComponent?: LinkRenderer;
 }
 
@@ -94,6 +104,8 @@ export function InlineCitationSource({
   href,
   onOpen,
   linkComponent: Link,
+  className,
+  ...rest
 }: InlineCitationSourceProps) {
   const labels = useLabels();
   const source: CitationSource = { url, title, host, description, icon, href, onOpen };
@@ -112,7 +124,7 @@ export function InlineCitationSource({
   );
 
   return (
-    <span className={styles.source}>
+    <span className={cx(styles.source, className)} {...rest}>
       {onOpen ? (
         <button type="button" className={styles.sourceLink} onClick={() => onOpen(source)}>
           {content}
@@ -140,6 +152,14 @@ export function InlineCitationSource({
   );
 }
 
-export function InlineCitationQuote({ children }: { children: ReactNode }) {
-  return <span className={styles.quote}>{children}</span>;
+export function InlineCitationQuote({
+  children,
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span className={cx(styles.quote, className)} {...rest}>
+      {children}
+    </span>
+  );
 }
