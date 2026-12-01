@@ -13,7 +13,7 @@ const CHROME =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const BOOLEAN_FLAGS = new Set(['update', 'themes', 'no-launch', 'help']);
-const DEFAULT_TIMEOUT = 20_000;
+const DEFAULT_TIMEOUT = 30_000;
 const TOKENS = [
   '--tb-bg',
   '--tb-surface',
@@ -64,15 +64,15 @@ function shotList(themes) {
       theme: 'light',
     },
     {
-      name: 'workspace',
-      story: 'templates-pages--workspace',
+      name: 'page-repo',
+      story: 'primitives-page--repo',
       width: 1440,
       height: 900,
       theme: 'light',
     },
     {
-      name: 'platform',
-      story: 'templates-pages--platform',
+      name: 'page-bank',
+      story: 'primitives-page--bank',
       width: 1440,
       height: 900,
       theme: 'light',
@@ -128,6 +128,15 @@ async function launchChrome(port) {
   }
 
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'juce-visual-'));
+
+  const busy = await fetch(`http://127.0.0.1:${port}/json/version`)
+    .then((response) => response.ok)
+    .catch(() => false);
+  if (busy) {
+    throw new Error(
+      `CDP на порту ${port} уже занят другим Chrome. Закройте его или передайте --port <другой>.`
+    );
+  }
   const child = spawn(
     CHROME,
     [
@@ -478,8 +487,7 @@ try {
 
   const selected = flags.only ? shots.filter((shot) => shot.name.includes(flags.only)) : shots;
   if (!probeOnly && flags.only && selected.length === 0) {
-    console.error(`--only ${flags.only}: ни один шот не совпал.`);
-    process.exit(1);
+    throw new Error(`--only ${flags.only}: ни один шот не совпал.`);
   }
 
   let failures = 0;
@@ -494,13 +502,13 @@ try {
 
   if (failures > 0) {
     console.error(`\n${failures} проверок упало.`);
-    process.exit(1);
+    process.exitCode = 1;
+  } else {
+    console.log('\nВсе проверки прошли.');
   }
-  console.log('\nВсе проверки прошли.');
-  process.exit(0);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
+  process.exitCode = 1;
 } finally {
   if (chrome) {
     chrome.child.kill();
