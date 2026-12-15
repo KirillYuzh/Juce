@@ -73,14 +73,14 @@ function shotList(themes) {
     },
     {
       name: 'page-repo',
-      story: 'primitives-page--repo',
+      story: 'blocks-page--repo',
       width: 1440,
       height: 900,
       theme: 'light',
     },
     {
       name: 'page-bank',
-      story: 'primitives-page--bank',
+      story: 'blocks-page--bank',
       width: 1440,
       height: 900,
       theme: 'light',
