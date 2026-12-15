@@ -14,7 +14,7 @@ export interface EntityProfileWork {
   id: string;
   title: string;
   image: string;
-  meta: string;
+  likes: number;
 }
 
 export interface EntityProfileIdentifier {
@@ -98,13 +98,13 @@ export const entityProfileData: EntityProfileData = {
       id: 'publication-1',
       title: 'Нейросетевые методы прогнозирования успеваемости студентов',
       image: BACKGROUND,
-      meta: '18 цитирований',
+      likes: 18,
     },
     {
       id: 'publication-2',
       title: 'Организация обратной связи в дистанционном обучении',
       image: BACKGROUND,
-      meta: '7 цитирований',
+      likes: 7,
     },
   ],
   projects: [
@@ -112,13 +112,13 @@ export const entityProfileData: EntityProfileData = {
       id: 'project-1',
       title: 'Цифровые среды университета',
       image: BACKGROUND,
-      meta: 'В работе',
+      likes: 24,
     },
     {
       id: 'project-2',
       title: 'ML-практикум',
       image: BACKGROUND,
-      meta: 'Завершён',
+      likes: 11,
     },
   ],
   events: [
@@ -126,13 +126,13 @@ export const entityProfileData: EntityProfileData = {
       id: 'event-1',
       title: 'Нейро-практикум 2025',
       image: BACKGROUND,
-      meta: '12 марта 2025',
+      likes: 31,
     },
     {
       id: 'event-2',
       title: 'День открытых данных',
       image: BACKGROUND,
-      meta: '5 июня 2025',
+      likes: 12,
     },
   ],
 };

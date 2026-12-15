@@ -32,19 +32,19 @@ export function SectionHeading({
     <div
       data-slot="section-heading"
       className={cn(
-        'flex flex-col gap-3',
+        'flex flex-col gap-1',
         align === 'left' ? 'items-start text-left' : 'items-center text-center',
         className
       )}
     >
-      {icon && <span className="mb-3 inline-flex -rotate-6 text-[2rem] leading-none">{icon}</span>}
-      <Tag className={cn(TEXT_CLASS, SIZE_CLASS[size], 'text-foreground')}>{title}</Tag>
+      {icon && <span className="mb-2 inline-flex -rotate-6 text-[2rem] leading-none">{icon}</span>}
+      <Tag className={cn(SIZE_CLASS[size], TEXT_CLASS, 'text-foreground')}>{title}</Tag>
       {subtitle && (
         <p
           className={cn(
-            TEXT_CLASS,
             SIZE_CLASS[size],
-            'bg-linear-to-b from-gray-400 to-gray-250 bg-clip-text text-transparent'
+            TEXT_CLASS,
+            'bg-linear-to-b from-gray-500 to-dark-soft bg-clip-text text-transparent'
           )}
         >
           {subtitle}

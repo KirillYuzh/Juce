@@ -2,17 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ToastProvider, useToast } from './toast-provider';
 import { Button } from './button';
 
-const TOAST_SOURCE = `const { toast } = useToast();
-
-toast({
-  tone: 'success',
-  title: 'Экспорт завершён',
-  description: 'Файл лежит в разделе «Загрузки»',
-  action: {
-    label: 'Открыть',
-    onClick: () => window.open('https://example.com/downloads', '_blank', 'noopener'),
-  },
-});`;
 
 const meta: Meta = {
   title: 'Primitives/Toast',
@@ -97,5 +86,4 @@ export const Toasts: Story = {
       <ToastExamples />
     </ToastProvider>
   ),
-  parameters: { docs: { source: { code: TOAST_SOURCE } } },
 };

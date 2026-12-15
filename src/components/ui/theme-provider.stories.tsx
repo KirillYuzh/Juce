@@ -86,13 +86,4 @@ function Demo() {
 
 export const Default: Story = {
   render: () => <Demo />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<ThemeProvider defaultTheme="light">
-  <ThemePicker />
-</ThemeProvider>`,
-      },
-    },
-  },
 };

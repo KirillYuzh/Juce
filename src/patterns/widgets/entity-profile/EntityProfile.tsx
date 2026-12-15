@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/button';
 import { Divider } from '../../../components/ui/divider';
 import { Grid } from '../../../components/ui/grid';
 import { Heading } from '../../../components/ui/heading';
+import { Icon } from '../../../components/ui/icon';
 import { Image } from '../../../components/ui/image';
 import { MediaCard } from '../../../components/blocks/media-card';
 import { Stack } from '../../../components/ui/stack';
@@ -21,14 +22,13 @@ import {
 import {
   entityProfileData,
   type EntityProfileAchievement,
+  type EntityProfileData,
   type EntityProfileWork,
 } from './entity-profile.data';
 
-const WORK_SECTIONS = [
-  { id: 'publications', title: 'Публикации', items: entityProfileData.publications },
-  { id: 'projects', title: 'Проекты', items: entityProfileData.projects },
-  { id: 'events', title: 'Мероприятия', items: entityProfileData.events },
-] as const;
+export interface EntityProfileProps {
+  data?: EntityProfileData;
+}
 
 const RULE_CLASS = 'bg-transparent bg-linear-to-r from-transparent via-border to-transparent';
 
@@ -40,9 +40,15 @@ function SectionTitle({ title }: { title: string }) {
   );
 }
 
-function MediaGrid({ items }: { items: readonly EntityProfileWork[] }) {
+function MediaGrid({
+  items,
+  data,
+}: {
+  items: readonly EntityProfileWork[];
+  data: EntityProfileData;
+}) {
   return (
-    <Grid columns={3} gap="4" className="max-[720px]:grid-cols-1">
+    <Grid columns={2} gap="4" className="max-[720px]:grid-cols-1">
       {items.map((item) => (
         <MediaCard
           key={item.id}
@@ -50,11 +56,16 @@ function MediaGrid({ items }: { items: readonly EntityProfileWork[] }) {
           alt=""
           title={item.title}
           author={{
-            name: entityProfileData.name,
-            src: entityProfileData.avatar,
-            initials: entityProfileData.initials,
+            name: data.name,
+            src: data.avatar,
+            initials: data.initials,
           }}
-          footer={item.meta}
+          footer={
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Icon name="star" size={14} />
+              {item.likes}
+            </span>
+          }
         />
       ))}
     </Grid>
@@ -172,8 +183,7 @@ function AchievementsShelf({ achievements }: { achievements: EntityProfileAchiev
   );
 }
 
-export function EntityProfile() {
-  const data = entityProfileData;
+export function EntityProfile({ data = entityProfileData }: EntityProfileProps) {
   const [subscribed, setSubscribed] = useState(false);
   const [activeTab, setActiveTab] = useState(data.tabs[0]?.id ?? 'works');
 
@@ -182,7 +192,12 @@ export function EntityProfile() {
     .sort((left, right) => right.diamonds - left.diamonds);
   const rail = earned.slice(0, 4);
 
-  const section = WORK_SECTIONS.find((entry) => entry.id === activeTab);
+  const workSections = [
+    { id: 'publications', title: 'Публикации', items: data.publications },
+    { id: 'projects', title: 'Проекты', items: data.projects },
+    { id: 'events', title: 'Мероприятия', items: data.events },
+  ] as const;
+  const section = workSections.find((entry) => entry.id === activeTab);
 
   const content =
     activeTab === 'achievements' ? (
@@ -190,14 +205,14 @@ export function EntityProfile() {
     ) : section ? (
       <section className="flex min-w-0 flex-col gap-4">
         <SectionTitle title={section.title} />
-        <MediaGrid items={section.items} />
+        <MediaGrid items={section.items} data={data} />
       </section>
     ) : (
       <div className="flex min-w-0 flex-col gap-8">
-        {WORK_SECTIONS.map((entry) => (
+        {workSections.map((entry) => (
           <section key={entry.id} className="flex min-w-0 flex-col gap-4">
             <SectionTitle title={entry.title} />
-            <MediaGrid items={entry.items} />
+            <MediaGrid items={entry.items} data={data} />
           </section>
         ))}
       </div>

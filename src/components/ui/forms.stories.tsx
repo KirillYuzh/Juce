@@ -221,19 +221,6 @@ function ChipSelectDemo() {
 export const MultipleChoice: Story = {
   name: 'Multiple choice',
   render: () => <ChipSelectDemo />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<ChipSelect
-  label="Направления"
-  options={directions}
-  value={value}
-  onChange={setValue}
-  hint="Можно выбрать несколько"
-/>`,
-      },
-    },
-  },
 };
 
 export const Checkboxes: Story = {

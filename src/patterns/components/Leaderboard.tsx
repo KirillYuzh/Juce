@@ -138,14 +138,22 @@ export function Leaderboard({ rows }: LeaderboardProps) {
               </span>
             </td>
             <td className={CELL_NUM_CLASS}>
-              <Text as="span" weight="semibold" className="me-2 tabular-nums">
-                {row.score}
-              </Text>
               {row.delta !== undefined && (
-                <Text as="span" size="xs" tone="secondary">
+                <Text
+                  as="span"
+                  size="xs"
+                  className={cn(
+                    'me-2 tabular-nums',
+                    row.delta > 0 && 'text-success',
+                    row.delta < 0 && 'text-error'
+                  )}
+                >
                   {row.delta > 0 ? `+${row.delta}` : row.delta}
                 </Text>
               )}
+              <Text as="span" weight="semibold" className="tabular-nums">
+                {row.score}
+              </Text>
             </td>
             {hasSecondary && (
               <td className={CELL_NUM_CLASS}>

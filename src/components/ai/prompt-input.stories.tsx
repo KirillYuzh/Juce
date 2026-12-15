@@ -43,17 +43,6 @@ function Demo({ initialStatus = 'ready' as PromptInputStatus }) {
 
 export const Default: Story = {
   render: () => <Demo />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<PromptInput
-  status={status}
-  onSubmit={handleSubmit}
-  onStop={handleStop}
-/>`,
-      },
-    },
-  },
 };
 
 export const WithActions: Story = {

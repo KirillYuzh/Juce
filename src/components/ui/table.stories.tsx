@@ -122,25 +122,4 @@ type Story = StoryObj;
 
 export const Default: Story = {
   render: () => <TableDemo />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<Table
-  caption="Участники"
-  columns={columns}
-  rows={users}
-  rowKey={(row) => row.id}
-  rowLabel={(row) => row.name}
-  sort={sort}
-  onSortChange={setSort}
-  filters={filters}
-  onFiltersChange={setFilters}
-  selectable
-  selectedKeys={selected}
-  onSelectionChange={setSelected}
-  onRowClick={(row) => setLastClick(row.name)}
-/>`,
-      },
-    },
-  },
 };

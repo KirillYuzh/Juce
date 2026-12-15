@@ -34,19 +34,4 @@ function AlertDialogExample() {
 
 export const Default: Story = {
   render: () => <AlertDialogExample />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<AlertDialog
-  open={open}
-  onOpenChange={setOpen}
-  title="Удалить чат «Утечка горутины»?"
-  description="История переписки удалится без возможности восстановления."
-  cancelLabel="Оставить"
-  confirmLabel="Удалить"
-  onConfirm={handleConfirm}
-/>`,
-      },
-    },
-  },
 };

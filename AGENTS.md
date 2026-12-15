@@ -6,14 +6,14 @@
 
 Импорты между слоями контролирует `boundaries/dependencies` из `eslint.config.js`.
 
-| Слой                    | Может импортировать                       |
-| ----------------------- | ----------------------------------------- |
-| `src/lib`               | `lib`                                     |
-| `src/data`              | `lib`, `data`                             |
-| `src/components/ui`     | `lib`, `ui`                               |
-| `src/components/ai`     | `lib`, `ui`, `ai`                         |
+| Слой                    | Может импортировать           |
+| ----------------------- | ----------------------------- |
+| `src/lib`               | `lib`                         |
+| `src/data`              | `lib`, `data`                 |
+| `src/components/ui`     | `lib`, `ui`                   |
+| `src/components/ai`     | `lib`, `ui`, `ai`             |
 | `src/components/blocks` | `lib`, `data`, `ui`, `blocks` |
-| `src/patterns` | `lib`, `ui`, `blocks` |
+| `src/patterns`          | `lib`, `ui`, `blocks`         |
 
 `src/*.tsx`, `*.stories.tsx` и `*.test.*` не ограничены.
 
@@ -89,7 +89,7 @@ npm run test:bombadil          # property-based UI-тест чата в Storyboo
 
 Фоны — вендорные `HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`, компоненты — `TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor` в сторис `src/patterns/using-other-libs/react-bits`: библиотеки вызываются напрямую, без обёрток, а цвета темы передаются цветовыми пропсами, вычисленными через `getComputedStyle` (canvas не понимает `var()`) и приведёнными к hex — часть библиотек парсит их через `fillStyle` и молча игнорирует `oklch`; хук — `lib/use-theme-tokens.ts`; поверх фона и под контентом лежит скрим из `--tb-bg`, иначе текст нечитаем; без скрима показан только `SideRays`, где лучи уходят от текста. Фон можно ставить и на место медиа в карточках (`CardMedia`, `MediaPanel`, `DetailCard`, `mediaPosition="back"`). `AeroShards` рисует через WebGPU (`vgpu`, devDependency): без WebGPU `onError` убирает фон и сцену держит подложка. Новый фон или компонент добавляется так же — вендорный исходник в отдельной папке, прямой вызов в сторис. Компоненты react-bits применяются к нашим компонентам, а не заменяют их: `PixelCard` в `media` у `DetailCard`, `ProfileCard` поверх нашей карточки, `SwipeRow` с нашим контентом, `TargetCursor` над нашими кнопками, `ElectricLogo` с нашим логотипом. Вендорный CSS в папках библиотек (`backgrounds`, `Animations`, `Components`, `Micro`, `TextAnimations`) — исходники библиотек, поэтому правила кита про hover, токены движения и ветвление по теме к нему не применяются. Графы X6, JointJS и React Flow — примеры в `src/patterns/using-other-libs/{antv,jointjs,reactflow}`: библиотеки вызываются напрямую, без обёрток, а SVG-атрибуты не понимают `var()`, поэтому цвета, шрифты и радиусы читает `getComputedStyle` от контейнера, и граф пересоздаётся при смене `data-theme`. Литеральные цвета в атрибутах графа — та же ошибка, что в CSS.
 
-Вкладка code в Storybook показывает только компоненты: `storySource` (`lib/story-source.ts`) срезает `render`, layout-обёртки и `style`. Сложный демо-компонент описывают через `docs.source.code`.
+Вкладка code в Storybook показывает полный исходник истории: плагин `.storybook/story-sources.ts` собирает импорты, данные, хелперы и разметку примера. `storySource` (`lib/story-source.ts`) остаётся запасным вариантом, а сложный демо-компонент по-прежнему описывают через `docs.source.code`.
 
 UI-правка без скриншота не готова: приложи PNG из `npm run drive -- screenshot artifacts/<фича>.png`.
 

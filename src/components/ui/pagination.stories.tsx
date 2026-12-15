@@ -18,9 +18,4 @@ function PaginationExample() {
 
 export const Default: Story = {
   render: () => <PaginationExample />,
-  parameters: {
-    docs: {
-      source: { code: '<Pagination page={page} pageCount={12} onPageChange={setPage} />' },
-    },
-  },
 };

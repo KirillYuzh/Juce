@@ -1,4 +1,5 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
+import { storySources } from 'virtual:story-sources';
 import { storySource } from '../src/lib/story-source';
 import { THEMES } from '../src/styles/themes';
 import '../src/styles/index.css';
@@ -7,6 +8,11 @@ import '../src/patterns/styles/tokens.css';
 import './preview.css';
 
 type ThemeGlobals = { theme?: string };
+
+interface SourceContext {
+  title?: string;
+  id?: string;
+}
 
 const themeItems: { value: string; title: string }[] = THEMES.map(({ value, title }) => ({
   value,
@@ -18,6 +24,16 @@ const withTheme: Decorator = (Story, context) => {
   document.documentElement.dataset.theme = globals.theme ?? 'light';
   return <Story />;
 };
+
+function fullStorySource(source: string, context: SourceContext): string {
+  const slug = context.id?.split('--').pop();
+  const title = context.title;
+  if (slug && title) {
+    const code = storySources[title]?.[slug];
+    if (code) return code;
+  }
+  return storySource(source);
+}
 
 const preview: Preview = {
   tags: ['autodocs'],
@@ -41,7 +57,7 @@ const preview: Preview = {
     },
     docs: {
       source: {
-        transform: storySource,
+        transform: fullStorySource,
       },
     },
     controls: {

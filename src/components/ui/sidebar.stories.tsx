@@ -153,45 +153,6 @@ function Demo() {
 
 export const Default: Story = {
   render: () => <Demo />,
-  parameters: {
-    docs: {
-      source: {
-        code: `<SidebarProvider>
-  <Sidebar>
-    <SidebarHeader>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton icon={<Icon name="globe" size={20} />}>Джус</SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarHeader>
-
-    <SidebarContent>
-      <SidebarGroup>
-        <SidebarGroupLabel>Рабочее пространство</SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton icon={<Icon name="doc" size={20} />} isActive>
-                Обзор
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
-    </SidebarContent>
-
-    <SidebarFooter>…</SidebarFooter>
-    <SidebarRail />
-  </Sidebar>
-
-  <SidebarInset>
-    <SidebarTrigger />
-  </SidebarInset>
-</SidebarProvider>`,
-      },
-    },
-  },
 };
 
 export const IconCollapsible: Story = {

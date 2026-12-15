@@ -13,33 +13,6 @@ const items = Array.from({ length: 30 }, (_, index) => `Строка ${index + 1
 
 const steps = ['Исследую источник 1', 'Исследую источник 2', 'Сверяю документацию'];
 
-const shimmerSource = `const steps = ['Исследую источник 1', 'Исследую источник 2', 'Сверяю документацию'];
-
-function ModelDrivenShimmer() {
-  const [step, setStep] = useState(0);
-
-  return (
-    <>
-      <Shimmer value={steps[step]} />
-      <button type="button" onClick={() => setStep((current) => (current + 1) % steps.length)}>
-        Следующий шаг
-      </button>
-    </>
-  );
-}
-
-<Shimmer>Генерирую ответ…</Shimmer>
-
-<Shimmer reverse>Думаю над задачей…</Shimmer>
-
-<Shimmer duration="1s" angle="45deg">Быстрый вариант</Shimmer>
-
-<Shimmer active={false}>Без эффекта</Shimmer>
-
-<Shimmer values={steps} interval={2000} />
-
-<ModelDrivenShimmer />`;
-
 function ModelDrivenShimmer() {
   const [step, setStep] = useState(0);
 
@@ -126,5 +99,4 @@ export const ShimmerStory: Story = {
       <ModelDrivenShimmer />
     </div>
   ),
-  parameters: { docs: { source: { code: shimmerSource } } },
 };

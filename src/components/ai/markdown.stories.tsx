@@ -101,12 +101,4 @@ export const Inline: Story = {
       <Markdown components={{ a: CustomAnchor }}>{inlineText}</Markdown>
     </div>
   ),
-  parameters: {
-    docs: {
-      source: {
-        code: `<Markdown linkComponent={RouterLink}>{text}</Markdown>
-<Markdown components={{ a: CustomAnchor }}>{text}</Markdown>`,
-      },
-    },
-  },
 };

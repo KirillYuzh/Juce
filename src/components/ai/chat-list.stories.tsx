@@ -47,51 +47,17 @@ export const Default: Story = {
     onCreate: () => undefined,
     onDelete: () => undefined,
   },
-  parameters: {
-    docs: {
-      source: {
-        code: `<ChatList
-  chats={chats}
-  activeId={activeId}
-  onSelect={setActiveId}
-  onCreate={createChat}
-  onDelete={deleteChat}
-/>`,
-      },
-    },
-  },
 };
 
 export const Empty: Story = {
   args: { chats: [], onCreate: () => undefined },
-  parameters: {
-    docs: {
-      source: {
-        code: `<ChatList chats={[]} onCreate={createChat} />`,
-      },
-    },
-  },
 };
 
 export const Loading: Story = {
   name: 'Skeleton',
   args: { chats: [], loading: true, onCreate: () => undefined },
-  parameters: {
-    docs: {
-      source: {
-        code: `<ChatList chats={[]} loading onCreate={createChat} />`,
-      },
-    },
-  },
 };
 
 export const WithoutSearch: Story = {
   args: { chats, activeId: 'c1', searchable: false, onDelete: () => undefined },
-  parameters: {
-    docs: {
-      source: {
-        code: `<ChatList chats={chats} activeId={activeId} searchable={false} onDelete={deleteChat} />`,
-      },
-    },
-  },
 };
