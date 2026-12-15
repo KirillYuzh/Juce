@@ -317,7 +317,6 @@ if (checkManifest) {
   const manifest = manifestNames();
 
   for (const [name, location] of exported) {
-    if (!/^[A-Z]/.test(name)) continue;
     if (!manifest.names.has(name)) {
       report(
         location.file,

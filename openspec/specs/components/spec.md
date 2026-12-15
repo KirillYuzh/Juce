@@ -4,7 +4,7 @@
 
 Контракт библиотеки компонентов: сколько компонентов одного назначения допустимо, как собираются новые, как примеры попадают в Storybook и откуда берутся стили, темы, движение и доступность.
 
-Библиотека растёт не числом компонентов, а числом надёжных примитивов: одна карточка вместо набора похожих, один способ собрать компонент, одна история на компонент. Повторяющийся вид живёт в базовом компоненте или токене, а не в копии CSS-модуля. Опора — открытый код shadcn/ui (карточка как набор составных частей со слотом `data-slot`, вариативность через `variant`/`size`, примитивы доступности без обёрток) и react-bits (компонент как самостоятельный исходник, настройка пропсами и CSS-переменными, сторонний пример без адаптера). Оба проекта подтверждают три правила: вариативность — пропсами, композиция — слотами, примеры — прямым вызовом библиотеки.
+Библиотека растёт не числом компонентов, а числом надёжных примитивов: одна карточка вместо набора похожих, один способ собрать компонент, одна история на компонент. Повторяющийся вид живёт в базовом компоненте или токене, а не в копии Tailwind-классов. Опора — открытый код shadcn/ui (карточка как набор составных частей со слотом `data-slot`, вариативность через `variant`/`size`, примитивы доступности без обёрток) и react-bits (компонент как самостоятельный исходник, настройка пропсами и CSS-переменными, сторонний пример без адаптера). Оба проекта подтверждают три правила: вариативность — пропсами, композиция — слотами, примеры — прямым вызовом библиотеки.
 
 Границы поведения задают существующие контракты: цвет и темы — `theming`, поля — `forms`, движение — `motion`. Этот документ не переписывает их, а фиксирует, что компонент им подчиняется.
 
@@ -94,7 +94,7 @@ The system SHALL expose all ready-made and example stories in a single `Prebuilt
 
 ### Requirement: Единственный способ создать компонент
 
-New components SHALL be assembled only from existing primitives and `--tb-*` tokens. The system SHALL NOT add a parallel implementation of an existing primitive, a second wrapper over a primitive or third-party library, or a second styling system.
+New components SHALL be assembled only from existing primitives and Tailwind classes mapped to `--tb-*` roles in `src/styles/tailwind.css`. CSS-модули не добавляются. The system SHALL NOT add a parallel implementation of an existing primitive, a second wrapper over a primitive or third-party library, or a second styling system.
 
 #### Scenario: Похожий элемент
 
@@ -109,7 +109,7 @@ New components SHALL be assembled only from existing primitives and `--tb-*` tok
 #### Scenario: Стили с нуля
 
 - **WHEN** новому компоненту нужны цвет, радиус или движение
-- **THEN** он берёт роли `--tb-*` и структурные токены, а не литералы и не собственную шкалу
+- **THEN** он берёт класс роли из `src/styles/tailwind.css` (`bg-surface`, `rounded-control`, `duration-fast`), а не литерал, палитровый класс или собственную шкалу
 
 #### Scenario: Новый примитив
 
@@ -142,16 +142,16 @@ The system SHALL show every component in Storybook exactly once, with one story 
 
 ### Requirement: Наследование вместо дублирования стилей
 
-The system SHALL keep shared styles and behaviour in base components, SHALL let smaller components inherit them, and SHALL NOT duplicate the same surface, typography or radius rules in a new `*.module.css`.
+The system SHALL keep shared styles and behaviour in base components, SHALL let smaller components inherit them, and SHALL NOT duplicate the same surface, typography or radius rules in another component's Tailwind classes.
 
 #### Scenario: Общий вид
 
 - **WHEN** два компонента используют одинаковую поверхность, типографику или радиус
-- **THEN** правило живёт в базовом компоненте или токене, а не копируется во второй модуль
+- **THEN** правило живёт в базовом компоненте или токене, а не копируется в соседний компонент
 
-#### Scenario: Новый модуль стилей
+#### Scenario: Новый набор классов
 
-- **WHEN** новый `*.module.css` повторяет правила существующего компонента
+- **WHEN** Tailwind-классы нового компонента повторяют поверхность, типографику или радиус существующего
 - **THEN** это нарушение контракта: компонент наследует базу или берёт токен
 
 #### Scenario: Мелкий компонент
@@ -166,12 +166,12 @@ The system SHALL keep shared styles and behaviour in base components, SHALL let 
 
 ### Requirement: Доступность и темы по существующим контрактам
 
-Components SHALL follow the existing `theming`, `forms` and `motion` contracts: colours only through `--tb-*` roles, theme only through `data-theme`, radius and motion only through tokens, and accessible name plus keyboard behaviour non-optional.
+Components SHALL follow the existing `theming`, `forms` and `motion` contracts: colours, radius and motion only through Tailwind classes mapped to `--tb-*` roles in `src/styles/tailwind.css`, theme only through `data-theme`, and accessible name plus keyboard behaviour non-optional.
 
 #### Scenario: Смена темы
 
 - **WHEN** у контейнера меняется `data-theme`
-- **THEN** компонент перекрашивается через роли `--tb-*` без ветвления по имени темы
+- **THEN** компонент перекрашивается через классы ролей из `src/styles/tailwind.css` без ветвления по имени темы
 
 #### Scenario: Интерактивный компонент
 
@@ -181,7 +181,7 @@ Components SHALL follow the existing `theming`, `forms` and `motion` contracts: 
 #### Scenario: Движение
 
 - **WHEN** компонент анимируется
-- **THEN** длительности и кривые берутся из `--tb-duration-*` и `--tb-ease-*`, а `prefers-reduced-motion` обрабатывается единственной защитой в `src/styles`
+- **THEN** длительности и кривые берутся из классов `duration-*` и `ease-*` (роли `--tb-duration-*` и `--tb-ease-*` в `src/styles/tailwind.css`), а `prefers-reduced-motion` обрабатывается единственной защитой в `src/styles`
 
 #### Scenario: Поле ввода
 
@@ -191,12 +191,12 @@ Components SHALL follow the existing `theming`, `forms` and `motion` contracts: 
 #### Scenario: Поверхность поля
 
 - **WHEN** отрисовано поле ввода, выбора или отметки
-- **THEN** его фон — `--tb-surface`, граница — `--tb-border` или `--tb-border-control`, hover — `--tb-bg-secondary`, а фокус — кольцо `--tb-primary`, как у карточки
+- **THEN** его фон — `bg-surface`, граница — `border-border` или `inset-ring-border-control`, hover — `bg-muted`, а фокус — `inset-ring-primary` или `focus-outline`, как у карточки
 
 #### Scenario: Литеральный цвет
 
-- **WHEN** в компоненте появляется литеральный цвет или палитровая переменная
-- **THEN** `npm run lint:css` падает по контракту `theming`
+- **WHEN** в Tailwind-классе компонента появляется литеральный цвет или палитровый класс (`bg-[#fff]`, `text-red-500`, `var(--ink)`)
+- **THEN** `npm run lint:rules` падает (правило `no-tailwind-literal`) по контракту `theming`
 
 ### Requirement: Один примитив изображения
 
@@ -251,7 +251,7 @@ The system SHALL express text through `Text`, `Heading`, `Quote`, `Callout`, `Or
 #### Scenario: Шкала заголовков
 
 - **WHEN** сравниваются соседние уровни `Heading`
-- **THEN** шкала строго убывает с шагом не меньше 2px, `h1` не меньше 32px, `h6` не меньше 16px; начертание уточняет иерархию, а компонентный класс вроде `CardTitle` перекрывает уровень без гонки порядка CSS-модулей
+- **THEN** шкала строго убывает с шагом не меньше 2px, `h1` не меньше 32px, `h6` не меньше 16px; начертание уточняет иерархию, а компонентный класс вроде `CardTitle` перекрывает уровень без гонки порядка классов
 
 #### Scenario: Списки и код
 

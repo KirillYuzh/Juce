@@ -14,11 +14,19 @@ const NAMES = JSON.stringify(THEMES.map((theme) => theme.value));
  * ставит `data-theme` на `<html>` из localStorage либо из `defaultTheme`.
  * Значения попадают в строку только через `JSON.stringify`.
  */
-export function themeInitScript(options: ThemeInitScriptOptions = {}): string {
-  const storageKey = JSON.stringify(options.storageKey ?? '');
-  const defaultTheme: ThemeName = options.defaultTheme ?? 'light';
+function scriptString(value: string): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
 
-  return `(function(){var names=${NAMES};var key=${storageKey};var fallback=${JSON.stringify(
-    defaultTheme
-  )};var theme=null;try{if(key)theme=localStorage.getItem(key);}catch(error){theme=null;}if(typeof theme!=='string'||names.indexOf(theme)===-1){theme=fallback;}document.documentElement.dataset.theme=theme;})();`;
+export function themeInitScript(options: ThemeInitScriptOptions = {}): string {
+  const storageKey = scriptString(options.storageKey ?? '');
+  const requested = options.defaultTheme;
+  const defaultTheme: ThemeName =
+    requested && THEMES.some((theme) => theme.value === requested) ? requested : 'light';
+  const fallback = scriptString(defaultTheme);
+
+  return `(function(){var names=${NAMES};var key=${storageKey};var fallback=${fallback};var theme=null;try{if(key)theme=localStorage.getItem(key);}catch(error){theme=null;}if(typeof theme!=='string'||names.indexOf(theme)===-1){theme=fallback;}document.documentElement.dataset.theme=theme;})();`;
 }

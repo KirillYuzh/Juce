@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChatMessage } from './Chat';
+import type { ChatMessage } from './chat';
 import { planRetry } from './chat-retry';
 
 const messages: ChatMessage[] = [

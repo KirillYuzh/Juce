@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Calendar } from './Calendar';
+import { Calendar } from './calendar';
 
 const invalidDate = new Date('не дата');
 

@@ -14,6 +14,7 @@ import {
   startOfWeek,
   weekdayIndex,
 } from './date';
+import { defaultLabels } from './labels';
 
 const anyDay = fc.date({
   min: new Date(2000, 0, 1),
@@ -33,7 +34,7 @@ describe('addDays', () => {
     fc.assert(
       fc.property(anyDay, fc.integer({ min: -365, max: 365 }), (date, amount) => {
         expect(isSameDay(addDays(addDays(date, amount), -amount), date)).toBe(true);
-      }),
+      })
     );
   });
 });
@@ -46,7 +47,7 @@ describe('startOfWeek', () => {
         expect(weekdayIndex(start)).toBe(0);
         expect(isBefore(start, date) || isSameDay(start, date)).toBe(true);
         expect(isBefore(date, addDays(start, 7))).toBe(true);
-      }),
+      })
     );
   });
 });
@@ -103,6 +104,20 @@ describe('invalid dates', () => {
   it('keeps weekdayIndex finite so the month grid cannot throw', () => {
     expect(Number.isNaN(weekdayIndex(invalid))).toBe(false);
     expect(() => getMonthWeeks(invalid)).not.toThrow();
+  });
+
+  it('uses labels for month, weekday and range text', () => {
+    const labels = {
+      ...defaultLabels,
+      monthsNominative: ['January', ...defaultLabels.monthsNominative.slice(1)],
+      monthsGenitive: ['January', ...defaultLabels.monthsGenitive.slice(1)],
+      weekdaysFull: ['Monday', ...defaultLabels.weekdaysFull.slice(1)],
+      dateFrom: 'from',
+    };
+    const date = new Date(2024, 0, 1);
+
+    expect(formatDate(date, labels)).toBe('1 January 2024');
+    expect(formatDateRange({ from: date, to: null }, labels)).toBe('from 1 January 2024');
   });
 
   it('does not leak NaN into keys and labels', () => {

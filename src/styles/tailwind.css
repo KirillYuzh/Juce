@@ -1,0 +1,312 @@
+/*
+ * Tailwind v4 theme mapped onto Juce roles (`--tb-*`). Defaults are cleared so
+ * only project tokens generate utilities: `bg-surface`, `text-muted-foreground`,
+ * `rounded-control`, `text-m`, `duration-fast`.
+ */
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css' source(none);
+
+@source '..';
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
+  --color-background: var(--tb-bg);
+  --color-surface: var(--tb-surface);
+  --color-muted: var(--tb-bg-secondary);
+  --color-subtle: var(--tb-bg-tertiary);
+  --color-hover: var(--tb-bg-hover);
+  --color-field: var(--tb-field);
+  --color-field-hover: var(--tb-field-hover);
+  --color-option-hover: var(--tb-option-hover);
+  --color-option-selected: var(--tb-option-selected);
+
+  --color-foreground: var(--tb-text-primary);
+  --color-muted-foreground: var(--tb-text-secondary);
+  --color-subtle-foreground: var(--tb-text-tertiary);
+  --color-faint-foreground: var(--tb-text-muted);
+  --color-inverse: var(--tb-text-inverse);
+  --color-inverse-secondary: var(--tb-text-inverse-secondary);
+  --color-inverse-tertiary: var(--tb-text-inverse-tertiary);
+  --color-inverse-link: var(--tb-text-inverse-link);
+  --color-link: var(--tb-text-link);
+  --color-link-hover: var(--tb-text-link-hover);
+
+  --color-primary: var(--tb-primary);
+  --color-primary-hover: var(--tb-primary-hover);
+  --color-primary-active: var(--tb-primary-active);
+  --color-primary-foreground: var(--tb-on-primary);
+  --color-secondary: var(--tb-secondary);
+  --color-secondary-hover: var(--tb-secondary-hover);
+  --color-secondary-soft: var(--tb-secondary-soft);
+  --color-accent: var(--tb-accent);
+  --color-accent-hover: var(--tb-accent-hover);
+  --color-accent-soft: var(--tb-accent-soft);
+  --color-accent-foreground: var(--tb-on-accent);
+  --color-accent-text: var(--tb-accent-text);
+  --color-accent-text-hover: var(--tb-accent-text-hover);
+  --color-accent-on-inverse: var(--tb-accent-on-inverse);
+
+  --color-success: var(--tb-success);
+  --color-success-text: var(--tb-success-text);
+  --color-success-soft: var(--tb-success-soft);
+  --color-error: var(--tb-error);
+  --color-error-text: var(--tb-error-text);
+  --color-error-soft: var(--tb-error-soft);
+  --color-error-foreground: var(--tb-on-error);
+  --color-warning: var(--tb-warning);
+  --color-warning-text: var(--tb-warning-text);
+
+  --color-border: var(--tb-border);
+  --color-border-strong: var(--tb-border-strong);
+  --color-border-control: var(--tb-border-control);
+  --color-border-inverse: var(--tb-border-inverse);
+  --color-border-on-primary: var(--tb-border-on-primary);
+  --color-overlay: var(--tb-overlay);
+  --color-ring: var(--tb-text-link);
+
+  --color-white: var(--tb-white);
+  --color-black: var(--tb-black);
+  --color-dark: var(--tb-dark);
+  --color-dark-soft: var(--tb-dark-soft);
+  --color-gray-100: var(--tb-gray-100);
+  --color-gray-150: var(--tb-gray-150);
+  --color-gray-200: var(--tb-gray-200);
+  --color-gray-250: var(--tb-gray-250);
+  --color-gray-300: var(--tb-gray-300);
+  --color-gray-400: var(--tb-gray-400);
+  --color-gray-500: var(--tb-gray-500);
+  --color-gray-600: var(--tb-gray-600);
+
+  --color-gold: var(--tb-gold);
+  --color-gold-soft: var(--tb-gold-soft);
+  --color-silver: var(--tb-silver);
+  --color-silver-soft: var(--tb-silver-soft);
+  --color-bronze: var(--tb-bronze);
+  --color-bronze-soft: var(--tb-bronze-soft);
+
+  --color-chart-1: var(--tb-chart-1);
+  --color-chart-2: var(--tb-chart-2);
+  --color-chart-3: var(--tb-chart-3);
+  --color-chart-4: var(--tb-chart-4);
+  --color-skeleton: var(--tb-skeleton);
+  --color-skeleton-highlight: var(--tb-skeleton-highlight);
+  --color-syntax-property: var(--tb-syntax-property);
+
+  --spacing: var(--tb-space-1);
+  --container-content: var(--tb-container);
+
+  --font-*: initial;
+  --font-text: var(--tb-font-text);
+  --font-heading: var(--tb-font-heading);
+  --font-quote: var(--tb-font-quote);
+  --font-mono: var(--tb-font-mono);
+
+  --text-*: initial;
+  --text-xs: var(--tb-type-size-xs);
+  --text-xs--line-height: var(--tb-type-line-xs);
+  --text-s: var(--tb-type-size-s);
+  --text-s--line-height: var(--tb-type-line-s);
+  --text-m: var(--tb-type-size-m);
+  --text-m--line-height: var(--tb-type-line-m);
+  --text-l: var(--tb-type-size-l);
+  --text-l--line-height: var(--tb-type-line-l);
+  --text-xl: var(--tb-type-size-xl);
+  --text-xl--line-height: var(--tb-type-line-xl);
+  --text-h1: 36px;
+  --text-h1--line-height: 42px;
+  --text-h2: 30px;
+  --text-h2--line-height: 36px;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h4: 20px;
+  --text-h4--line-height: 28px;
+  --text-h5: 18px;
+  --text-h5--line-height: 26px;
+  --text-h6: 16px;
+  --text-h6--line-height: 24px;
+
+  --tracking-*: initial;
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.01em;
+
+  --radius-*: initial;
+  --radius-xxs: var(--tb-radius-xxs);
+  --radius-xs: var(--tb-radius-xs);
+  --radius-s: var(--tb-radius-s);
+  --radius-m: var(--tb-radius-m);
+  --radius-l: var(--tb-radius-l);
+  --radius-pill: var(--tb-radius-pill);
+  --radius-circle: var(--tb-radius-circle);
+  --radius-control: var(--tb-radius-control);
+  --radius-surface: var(--tb-radius-surface);
+  --radius-popover: var(--tb-radius-popover);
+  --radius-chip: var(--tb-radius-chip);
+  --radius-switch: var(--tb-radius-switch);
+  --radius-avatar: var(--tb-radius-avatar);
+
+  --shadow-*: initial;
+  --shadow-popover: var(--tb-shadow-popover);
+  --shadow-modal: var(--tb-shadow-modal);
+  --shadow-control: var(--tb-shadow-control);
+  --shadow-card: var(--tb-shadow-card);
+  --shadow-float: var(--tb-shadow-float);
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --ease-*: initial;
+  --ease-standard: var(--tb-ease-standard);
+  --ease-out: var(--tb-ease-out);
+
+  --animate-*: initial;
+  --animate-spin: tb-spin var(--tb-duration-spin) linear infinite;
+  --animate-shimmer: tb-shimmer var(--tb-duration-shimmer) var(--tb-ease-standard) infinite;
+  --animate-popover-in: tb-popover-in var(--tb-duration-fast) var(--tb-ease-standard);
+  --animate-toast-in: tb-toast-in var(--tb-duration-base) var(--tb-ease-out);
+  --animate-chart-draw: tb-chart-draw var(--tb-duration-slow) var(--tb-ease-out) both;
+  --animate-chart-fade: tb-chart-fade var(--tb-duration-slow) var(--tb-ease-out) both;
+  --animate-chart-grow-y: tb-chart-grow-y var(--tb-duration-slow) var(--tb-ease-out) both;
+  --animate-chart-grow-x: tb-chart-grow-x var(--tb-duration-slow) var(--tb-ease-out) both;
+  --animate-chart-slice: tb-chart-slice var(--tb-duration-slow) var(--tb-ease-out) both;
+  --animate-shimmer-swap-out: tb-shimmer-swap-out var(--tb-duration-slow) var(--tb-ease-standard)
+    both;
+  --animate-blink: tb-blink var(--tb-duration-blink) steps(2) infinite;
+
+  --default-transition-duration: var(--tb-duration-base);
+  --default-transition-timing-function: var(--tb-ease-standard);
+  --default-font-family: var(--tb-font-text);
+  --default-mono-font-family: var(--tb-font-mono);
+
+  @keyframes tb-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes tb-shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+
+  @keyframes tb-popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tb-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tb-chart-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes tb-chart-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes tb-chart-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes tb-chart-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes tb-chart-slice {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes tb-shimmer-swap-out {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-0.2em);
+    }
+  }
+
+  @keyframes tb-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@utility duration-fast {
+  transition-duration: var(--tb-duration-fast);
+}
+
+@utility duration-base {
+  transition-duration: var(--tb-duration-base);
+}
+
+@utility duration-slow {
+  transition-duration: var(--tb-duration-slow);
+}
+
+@utility focus-outline {
+  outline: var(--tb-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Nested radius: `radius` prop and `useNestedRadius` set `--tb-radius`. */
+@utility rounded-tb-xxs {
+  border-radius: var(--tb-radius, var(--tb-radius-xxs));
+}
+
+@utility rounded-tb-control {
+  border-radius: var(--tb-radius, var(--tb-radius-control));
+}
+
+@utility rounded-tb-surface {
+  border-radius: var(--tb-radius, var(--tb-radius-surface));
+}

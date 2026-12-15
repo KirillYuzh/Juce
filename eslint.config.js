@@ -37,7 +37,6 @@ export default tseslint.config(
         { type: 'data', pattern: 'src/data' },
         { type: 'ui', pattern: 'src/components/ui' },
         { type: 'ai', pattern: 'src/components/ai' },
-        { type: 'prebuilt', pattern: 'src/components/prebuilt' },
         { type: 'blocks', pattern: 'src/components/blocks' },
         { type: 'patterns', pattern: 'src/patterns' },
       ],
@@ -69,16 +68,12 @@ export default tseslint.config(
               allow: { to: { element: { types: ['lib', 'ui', 'ai'] } } },
             },
             {
-              from: { element: { type: 'prebuilt' } },
-              allow: { to: { element: { types: ['lib', 'ui', 'prebuilt', 'ai'] } } },
-            },
-            {
               from: { element: { type: 'blocks' } },
-              allow: { to: { element: { types: ['lib', 'data', 'ui', 'prebuilt', 'blocks'] } } },
+              allow: { to: { element: { types: ['lib', 'data', 'ui', 'blocks'] } } },
             },
             {
               from: { element: { type: 'patterns' } },
-              allow: { to: { element: { types: ['lib', 'ui', 'prebuilt'] } } },
+              allow: { to: { element: { types: ['lib', 'ui', 'blocks'] } } },
             },
           ],
         },
@@ -93,7 +88,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@antv/*', '@joint/*'],
+              group: ['@antv/*', '@joint/*', '@xyflow/*', 'motion', 'motion/*', 'ogl', 'vgpu', 'culori'],
               message:
                 'Сторонняя библиотека живёт только в src/patterns/using-other-libs: там её и показываем, без обёртки в компонентах кита.',
             },

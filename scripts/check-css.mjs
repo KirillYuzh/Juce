@@ -16,6 +16,7 @@ const VENDOR_CSS = [
   'src/patterns/using-other-libs/react-bits/TextAnimations/',
   'src/patterns/using-other-libs/react-bits/backgrounds/',
   'src/patterns/using-other-libs/react-bits/HoloMosaic.css',
+  'src/patterns/styles/tokens.css',
 ];
 const HOVER_QUERY = /\(\s*hover\s*:\s*hover\s*\)/;
 const HOVER_NEGATED = /\b(not|or)\b/i;

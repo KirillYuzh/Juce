@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '../../../components/ui/button';
 
 import { useThemeTokens } from '../../../lib/use-theme-tokens';
 import ElectricLogo from './Animations/ElectricLogo/ElectricLogo';
@@ -10,7 +10,7 @@ import TechText from './TextAnimations/TechText/TechText';
 import styles from './ReactBitsAnimations.module.css';
 
 const meta: Meta = {
-  title: 'Prebuilt/Using other libs/react-bits/Text and motion',
+  title: 'Blocks/Using other libs/react-bits/Text and motion',
   parameters: {
     docs: {
       description: {

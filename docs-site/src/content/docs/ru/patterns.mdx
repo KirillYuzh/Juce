@@ -7,18 +7,18 @@ import StoryLink from '@docs/components/StoryLink.astro';
 
 `src/patterns` показывает, как собрать экран из кита и как подключить чужую библиотеку. В пакет эта папка не входит: сборка типов начинается с `src/index.ts`.
 
-Раздел из двух частей: `Prebuilt/Layout` и `Prebuilt/Using other libs`. Одиночный компонент живёт в своей истории Storybook.
+Раздел из двух частей: `Blocks/Layout` и `Blocks/Using other libs`. Одиночный компонент живёт в своей истории Storybook.
 
 ## Layout
 
-`Prebuilt/Layout` собирает экраны из полей, кнопок, карточек, таблиц и навигации и показывает, как элементы ведут себя рядом.
+`Blocks/Layout` собирает экраны из полей, кнопок, карточек, таблиц и навигации и показывает, как элементы ведут себя рядом.
 
 - Форма: сетка полей с подписями, обязательными полями и действиями, контракт `placeholder`/`label` в контексте.
 - Настройки: секции с переключателями, выборами и сохранением.
 - Фильтры поиска: панель условий рядом с результатами.
 - Пустое состояние: иконка, заголовок, текст и действия «Сбросить фильтры»/«Новая задача» там, где данных нет.
 
-Примеры в Storybook: <StoryLink id="prebuilt-layout--form">Форма</StoryLink>, <StoryLink id="prebuilt-layout--settings">Настройки</StoryLink>, <StoryLink id="prebuilt-layout--empty-state">Пустое состояние</StoryLink>.
+Примеры в Storybook: <StoryLink id="blocks-layout--form">Форма</StoryLink>, <StoryLink id="blocks-layout--settings">Настройки</StoryLink>, <StoryLink id="blocks-layout--empty-state">Пустое состояние</StoryLink>.
 
 ## Сторонние библиотеки
 
@@ -33,7 +33,7 @@ import StoryLink from '@docs/components/StoryLink.astro';
 - `AeroShards` рисует через WebGPU (`vgpu`, devDependency). Без WebGPU `onError` убирает фон, сцену держит подложка `--tb-bg`.
 - Компоненты react-bits ставят на наши: `PixelCard` в `media` у `DetailCard`, `ProfileCard` поверх нашей карточки, `SwipeRow` с нашим контентом.
 
-Примеры в Storybook: <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Галерея фонов</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--side-rays-background">SideRays</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-cards--profile-card-over-card">ProfileCard</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--specular-button-component">SpecularButton</StoryLink>, <StoryLink id="prebuilt-using-other-libs-react-bits-text-and-motion--target-cursor-animation">TargetCursor</StoryLink>.
+Примеры в Storybook: <StoryLink id="blocks-using-other-libs-react-bits-cards-backgrounds--gallery">Галерея фонов</StoryLink>, <StoryLink id="blocks-using-other-libs-react-bits-cards-backgrounds--side-rays-background">SideRays</StoryLink>, <StoryLink id="blocks-using-other-libs-react-bits-cards--profile-card-over-card">ProfileCard</StoryLink>, <StoryLink id="blocks-using-other-libs-react-bits-text-and-motion--specular-button-component">SpecularButton</StoryLink>, <StoryLink id="blocks-using-other-libs-react-bits-text-and-motion--target-cursor-animation">TargetCursor</StoryLink>.
 
 ### Графы
 
@@ -43,11 +43,11 @@ AntV X6, JointJS и React Flow подключены примерами в `src/p
 - Тему контейнера задаёт `data-theme`. При смене темы граф пересоздаётся с новыми значениями.
 - Литеральный цвет в атрибутах графа не переживёт смену темы.
 
-Примеры в Storybook: <StoryLink id="prebuilt-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink>, <StoryLink id="prebuilt-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink>, <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>.
+Примеры в Storybook: <StoryLink id="blocks-using-other-libs-antv--flowchart">Блок-схема X6</StoryLink>, <StoryLink id="blocks-using-other-libs-jointjs--org-chart">Org chart JointJS</StoryLink>, <StoryLink id="blocks-using-other-libs-reactflow--architecture">Архитектура React Flow</StoryLink>.
 
 ## Лицензии и границы
 
-react-bits под MIT + Commons Clause, поэтому его код живёт только в примерах. В API кита он не входит. Правообладатель, лицензия и полный текст в `THIRD-PARTY-NOTICES.md`.
+react-bits под MIT + Commons Clause, поэтому его код живёт только в примерах. В API кита он не входит. Правообладатель, лицензия и полный текст лежат в `LICENSES/ReactBits-MIT-Commons-Clause.txt`.
 
 `no-restricted-imports` валит `@antv/*` и `@joint/*` вне `src/patterns/using-other-libs`. В продукте библиотеку подключают примером в паттернах.
 

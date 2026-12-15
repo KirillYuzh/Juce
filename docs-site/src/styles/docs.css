@@ -1,4 +1,10 @@
-@import '../../../src/styles/index.css';
+@import '../../../src/styles/fonts.css';
+@import '../../../src/styles/structure.css';
+@import '../../../src/styles/tokens.css';
+@import '../../../src/styles/themes-presets.css';
+@import '../../../src/styles/motion.css';
+@import '../../../src/styles/global.css';
+@import '../../../src/styles/utilities.css';
 
 /* Starlight читает свою палитру из --sl-color-*; переводим её на роли кита,
    чтобы документация была тем же продуктом, а не отдельной темой. */

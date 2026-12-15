@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { cx } from '../../../../lib/cx';
+import { cn } from '../../../../lib/cn';
 import { useThemeTokens } from '../../../../lib/use-theme-tokens';
-import { Button, TextLink } from '../../../../components/ui/Button';
-import { Badge } from '../../../../components/ui/Display';
+import { Button } from '../../../../components/ui/button';
+import { TextLink } from '../../../../components/ui/text-link';
+import { Badge } from '../../../../components/ui/badge';
 import {
   Card,
   CardBody,
@@ -12,8 +13,8 @@ import {
   CardHeader,
   CardMedia,
   CardTitle,
-} from '../../../../components/ui/Card';
-import { DetailCard, MediaPanel } from '../../../../components/prebuilt';
+} from '../../../../components/ui/card';
+import { DetailCard, MediaPanel } from '../../../../components/blocks';
 import HoloMosaic from '../HoloMosaic';
 import GhostFibers from '../backgrounds/GhostFibers/GhostFibers';
 import NeonGlyphs from '../backgrounds/NeonGlyphs/NeonGlyphs';
@@ -24,7 +25,7 @@ import SwipeRow, { type SwipeAction } from '../Micro/SwipeRow/SwipeRow';
 import styles from './Cards.module.css';
 
 const meta: Meta = {
-  title: 'Prebuilt/Using other libs/react-bits/Cards',
+  title: 'Blocks/Using other libs/react-bits/Cards',
   parameters: {
     layout: 'padded',
     docs: {
@@ -45,10 +46,11 @@ const actions: SwipeAction[] = [
 ];
 
 const CARD_IMPORTS = `import { useState } from 'react';
-import { cx } from '../../../../lib/cx';
+import { cn } from '../../../../lib/cn';
 import { useThemeTokens } from '../../../../lib/use-theme-tokens';
-import { Button, TextLink } from '../../../../components/ui/Button';
-import { Badge } from '../../../../components/ui/Display';
+import { Button } from '../../../../components/ui/button';
+import { TextLink } from '../../../../components/ui/text-link';
+import { Badge } from '../../../../components/ui/badge';
 import {
   Card,
   CardBody,
@@ -57,8 +59,8 @@ import {
   CardHeader,
   CardMedia,
   CardTitle,
-} from '../../../../components/ui/Card';
-import { DetailCard, MediaPanel } from '../../../../components/prebuilt';
+} from '../../../../components/ui/card';
+import { DetailCard, MediaPanel } from '../../../../components/blocks';
 import HoloMosaic from '../HoloMosaic';
 import GhostFibers from '../backgrounds/GhostFibers/GhostFibers';
 import NeonGlyphs from '../backgrounds/NeonGlyphs/NeonGlyphs';
@@ -89,7 +91,7 @@ export function Demo() {
 
   return (
     <div ref={setHost} className={styles.cardFrame}>
-      <section className={cx(styles.panel, styles.${panel})}>
+      <section className={cn(styles.panel, styles.${panel})}>
         <span className={styles.caption}>${caption}</span>
         ${card}
       </section>
@@ -269,7 +271,7 @@ const PixelCardRightScene = () => {
 
   return (
     <div ref={setHost} className={styles.cardFrame}>
-      <section className={cx(styles.panel, styles.bg)}>
+      <section className={cn(styles.panel, styles.bg)}>
         <span className={styles.caption}>--tb-bg</span>
         <DetailCard
           title="Пиксельная карточка"
@@ -309,7 +311,7 @@ const PixelCardBackScene = () => {
 
   return (
     <div ref={setHost} className={styles.cardFrame}>
-      <section className={cx(styles.panel, styles.surface)}>
+      <section className={cn(styles.panel, styles.surface)}>
         <span className={styles.caption}>--tb-surface</span>
         <DetailCard
           title="Эффект на всю карточку"
@@ -351,7 +353,7 @@ const ProfileCardScene = () => {
 
   return (
     <div ref={setHost} className={styles.cardFrame}>
-      <section className={cx(styles.panel, styles.secondary)}>
+      <section className={cn(styles.panel, styles.secondary)}>
         <span className={styles.caption}>--tb-bg-secondary</span>
         <DetailCard
           title="ProfileCard на нашей карточке"
@@ -391,7 +393,7 @@ const SwipeRowScene = () => {
 
   return (
     <div ref={setHost} className={styles.cardFrame}>
-      <section className={cx(styles.panel, styles.tertiary)}>
+      <section className={cn(styles.panel, styles.tertiary)}>
         <span className={styles.caption}>--tb-bg-tertiary</span>
         <SwipeRow
           actions={actions}

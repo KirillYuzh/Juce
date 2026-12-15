@@ -2,13 +2,15 @@
 
 ## Purpose
 
-Контракт темы: как кит получает цвет, какие роли обязаны объявлять темы, как проверяется контраст и как добавляется новая тема. Компонент запрашивает роль `--tb-*` и не знает имени темы.
+Контракт темы: как кит получает цвет, какие роли обязаны объявлять темы, как проверяется контраст и как добавляется новая тема. Компонент запрашивает роль `--tb-*` через классы из `src/styles/tailwind.css` и не знает имени темы.
 
 Цвет и `color-scheme` задаёт `data-theme`. Значения: `light` (по умолчанию), `dark`, `heroui`, `heroui-dark` и тёмные пресеты `ocean`, `dune`, `dusk`, `silk`, `aurora`.
 
 Нейтральные роли объявлены один раз на режим и не имеют оттенка; тема задаёт только акценты, поэтому работает правило 60-30-10.
 
 Форма — одна на кит: радиусы, шрифты и движение объявлены структурными ролями в `src/styles/structure.css` и от темы не зависят.
+
+Классы ролей объявлены в `src/styles/tailwind.css` (`@theme inline` из `--tb-*`), палитра Tailwind очищена; CSS-модули не добавляются.
 
 ## Requirements
 
@@ -40,7 +42,7 @@ Scope — контейнер, несущий `data-theme`.
 
 ### Requirement: Контракт ролей
 
-The system SHALL declare the shared neutral set once per colour mode, SHALL declare only accent roles in theme scopes, and components SHALL use only `--tb-*` roles.
+The system SHALL declare the shared neutral set once per colour mode, SHALL declare only accent roles in theme scopes, and components SHALL use only Tailwind classes generated from `--tb-*` roles in `src/styles/tailwind.css`.
 
 #### Scenario: Каждый scope объявляет структурный набор
 
@@ -60,7 +62,7 @@ The system SHALL declare the shared neutral set once per colour mode, SHALL decl
 #### Scenario: Компонент берёт роль
 
 - **WHEN** компоненту нужен цвет, радиус или тень
-- **THEN** он использует `--tb-*`-роль и не упоминает палитровые переменные (`--ink`, `--coral`) и литеральные цвета
+- **THEN** он использует класс роли из `src/styles/tailwind.css` (`bg-surface`, `rounded-control`, `shadow-card`) и не упоминает палитровые переменные (`--ink`, `--coral`) и литеральные цвета
 
 #### Scenario: Нейтральная роль с оттенком
 
@@ -74,8 +76,8 @@ The system SHALL declare the shared neutral set once per colour mode, SHALL decl
 
 #### Scenario: Литеральный цвет или палитровая переменная в компоненте
 
-- **WHEN** в CSS компонента появляется `#hex`, `rgb()`, `oklch()` или палитровая переменная (`var(--ink)`, `var(--coral)`)
-- **THEN** `npm run lint:css` падает на компоненте и требует `--tb-*`-роль
+- **WHEN** в Tailwind-классе компонента появляется литерал или палитровый класс (`bg-[#fff]`, `text-red-500`, `var(--ink)`, `var(--coral)`)
+- **THEN** `npm run lint:rules` падает (правило `no-tailwind-literal`) и требует роль из `src/styles/tailwind.css`
 
 ### Requirement: Роли фонов
 
@@ -147,7 +149,7 @@ The system SHALL add a theme as a single hand-written token block in `src/styles
 
 #### Scenario: Ветвление по имени темы
 
-- **WHEN** в CSS-модуле компонента появляется селектор `[data-theme=…]` или `[data-skin=…]`
+- **WHEN** в CSS вне файлов токенов и вендора (`src/styles/*`, не `tokens.css`/`themes-presets.css`) появляется селектор `[data-theme=…]` или `[data-skin=…]`
 - **THEN** `npm run lint:css` падает: выбор уже сделан токенами
 
 #### Scenario: Тёмная тема

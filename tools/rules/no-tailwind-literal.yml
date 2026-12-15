@@ -1,0 +1,26 @@
+id: no-tailwind-literal
+language: Tsx
+severity: error
+message: >-
+  Литерал вместо токена: произвольные цвета, отступы, радиусы и длительности
+  ломают тему и не переживают смену data-theme. Возьми роль из
+  src/styles/tailwind.css (bg-surface, p-4, rounded-control, duration-fast).
+note: >-
+  Если класса с нужным токеном нет, добавь роль в src/styles/tailwind.css и
+  используй её. Палитра Tailwind очищена правилом --color-*: initial.
+rule:
+  any:
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|decoration|accent|caret|placeholder)-\[(?:#|rgb|hsl|oklch|oklab|color|var\(|light-dark\()'
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*(?:p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms|me|gap|gap-x|gap-y|space-x|space-y|inset|inset-x|inset-y|top|right|bottom|left|start|end)-\['
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*rounded(?:-[a-z]{1,2})?-\['
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*(?:duration|delay|ease)-\['
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*(?:bg|text|border|ring|outline|fill|stroke)-(?:slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b'
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*transition-all(?:\s|$)'
+    - kind: string_fragment
+      regex: '(?:^|\s)(?:[a-z0-9-]+:)*duration-\d+\b'

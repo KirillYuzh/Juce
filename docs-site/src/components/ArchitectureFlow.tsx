@@ -11,16 +11,14 @@ import {
 import '@xyflow/react/dist/style.css';
 import './architecture-flow.css';
 
-type Layer = 'pages' | 'blocks' | 'patterns' | 'ai' | 'prebuilt' | 'data' | 'ui' | 'lib';
+type Layer = 'blocks' | 'patterns' | 'ai' | 'data' | 'ui' | 'lib';
 
 const COPY = {
   ru: {
     layers: {
-      pages: 'Страницы',
       blocks: 'Блоки',
       patterns: 'Паттерны',
       ai: 'AI-компоненты',
-      prebuilt: 'Prebuilt',
       data: 'Данные',
       ui: 'UI-примитивы',
       lib: 'Утилиты',
@@ -31,11 +29,9 @@ const COPY = {
   },
   en: {
     layers: {
-      pages: 'Pages',
       blocks: 'Blocks',
       patterns: 'Patterns',
       ai: 'AI components',
-      prebuilt: 'Prebuilt',
       data: 'Data',
       ui: 'UI primitives',
       lib: 'Utilities',
@@ -48,21 +44,17 @@ const COPY = {
 
 // Ровно те правила, что проверяет boundaries/dependencies в eslint.config.js.
 const IMPORTS: Record<Layer, Layer[]> = {
-  pages: ['blocks', 'patterns', 'ai', 'prebuilt', 'data', 'ui', 'lib'],
-  blocks: ['prebuilt', 'ui', 'data', 'lib'],
-  patterns: ['ui', 'prebuilt', 'lib'],
+  blocks: ['ui', 'data', 'lib'],
+  patterns: ['blocks', 'ui', 'lib'],
   ai: ['ui', 'lib'],
-  prebuilt: ['ui', 'lib'],
   data: ['lib'],
   ui: ['lib'],
   lib: [],
 };
 
 const POSITION: Record<Layer, { x: number; y: number }> = {
-  pages: { x: 170, y: 0 },
   patterns: { x: 0, y: 130 },
   blocks: { x: 340, y: 130 },
-  prebuilt: { x: 230, y: 260 },
   ai: { x: 510, y: 260 },
   data: { x: 340, y: 390 },
   ui: { x: 110, y: 390 },
@@ -71,10 +63,8 @@ const POSITION: Record<Layer, { x: number; y: number }> = {
 
 // Куда ведёт клик по слою: раздел, который объясняет слой.
 const DOCS_PATH: Record<Layer, string> = {
-  pages: 'foundations/layers',
   blocks: 'components',
   patterns: 'patterns',
-  prebuilt: 'components/card',
   ai: 'components/chat',
   data: 'foundations/layers',
   ui: 'components/button',

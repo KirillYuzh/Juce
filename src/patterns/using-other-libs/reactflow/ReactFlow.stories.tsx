@@ -12,11 +12,11 @@ import {
   type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Badge } from '../../../components/ui/Display';
+import { Badge } from '../../../components/ui/badge';
 import styles from './ReactFlow.module.css';
 
 const meta: Meta = {
-  title: 'Prebuilt/Using other libs/reactflow',
+  title: 'Blocks/Using other libs/reactflow',
   parameters: {
     docs: {
       description: {
@@ -192,7 +192,7 @@ import {
   type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Badge } from '../../../components/ui/Display';
+import { Badge } from '../../../components/ui/badge';
 import styles from './ReactFlow.module.css';
 
 const PROBE = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';

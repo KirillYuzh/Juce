@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shiftFocusedDay } from './Calendar';
+import { shiftFocusedDay } from './calendar';
 
 describe('shiftFocusedDay', () => {
   it('moves by months and clamps to the allowed range', () => {

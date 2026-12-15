@@ -50,8 +50,8 @@ The system SHALL drive decorative motion from `--tb-duration-ambient*` and `--tb
 
 #### Scenario: Литеральное время
 
-- **WHEN** в CSS фона появляется время или кривая литералом
-- **THEN** `npm run lint:css` падает и требует токен
+- **WHEN** в Tailwind-классе примера появляется `duration-[…]` или `ease-[…]`, либо в CSS фона (не вендора) время или кривая заданы литералом
+- **THEN** `npm run lint:rules` (правило `no-tailwind-literal`) или `npm run lint:css` падает и требует токен
 
 ### Requirement: Графы на токенах темы
 
@@ -70,7 +70,7 @@ The system SHALL use the X6 and JointJS APIs directly in stories without a wrapp
 #### Scenario: Литеральный цвет в графе
 
 - **WHEN** в атрибуты узла или ребра попадает литеральный цвет
-- **THEN** это нарушение контракта: цвет берётся из роли темы, как в CSS
+- **THEN** это нарушение контракта: цвет берётся из роли темы, как в стилях кита на ролях `--tb-*`
 
 #### Scenario: Обёртка над библиотекой
 

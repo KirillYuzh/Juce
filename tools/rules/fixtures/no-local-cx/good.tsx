@@ -1,7 +1,7 @@
-import { cx } from '../../../../src/lib/cx';
+import { cn } from '../../../../src/lib/cn';
 
 export function cxClasses(first: string, active: boolean) {
-  return cx(first, active && 'active');
+  return cn(first, active && 'active');
 }
 
-export const card = cx('card', false, 'active');
+export const card = cn('card', false, 'active');

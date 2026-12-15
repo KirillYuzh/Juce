@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Icon, type IconName } from './components/ui/Icon';
-import { antdIcons } from './components/ui/icons';
+import { Icon, ICON_NAMES } from './components/ui/icon';
 import { THEMES } from './styles/themes';
 
 const meta: Meta = {
@@ -53,7 +52,7 @@ const spacing = [
   ['96', '--tb-space-24'],
 ] as const;
 
-const iconNames = [...Object.keys(antdIcons), 'vk', 'ok'] as IconName[];
+const iconNames = [...ICON_NAMES];
 
 const themeRoles = [
   ['--tb-bg', 'Page'],
@@ -344,7 +343,7 @@ export const Icons: Story = {
         Иконки
       </h2>
       <p className="tb-text-s" style={{ margin: '0 0 24px', color: 'var(--tb-text-secondary)' }}>
-        Ant Design Icons (MIT), данные лежат в
+        Heroicons (MIT), данные лежат в
         <code style={{ font: '400 13px/20px var(--tb-font-mono)' }}>
           src/components/ui/icons.ts
         </code>

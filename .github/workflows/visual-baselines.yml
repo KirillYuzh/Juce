@@ -36,12 +36,13 @@ jobs:
           exit 1
       - name: Generate baselines
         run: |
-          if [ -n "${{ inputs.only }}" ]; then
-            npm run test:visual:update -- --only "${{ inputs.only }}"
+          if [ -n "$ONLY" ]; then
+            npm run test:visual:update -- --only "$ONLY"
           else
             npm run test:visual:update
           fi
         env:
+          ONLY: ${{ inputs.only }}
           CHROME_PATH: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v4
         with:

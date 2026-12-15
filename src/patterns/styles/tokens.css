@@ -1,0 +1,126 @@
+/*
+ * Structural tokens of the vendored components (spacing, type scale, radii,
+ * motion). Colours live on Juce roles (`--tb-*`) directly in component CSS.
+ */
+
+:root {
+  --hf-space-0: 0;
+  --hf-space-050: 0.125rem;
+  --hf-space-100: 0.25rem;
+  --hf-space-150: 0.375rem;
+  --hf-space-200: 0.5rem;
+  --hf-space-250: 0.625rem;
+  --hf-space-300: 0.75rem;
+  --hf-space-400: 1rem;
+  --hf-space-500: 1.25rem;
+  --hf-space-600: 1.5rem;
+  --hf-space-700: 1.75rem;
+  --hf-space-800: 2rem;
+  --hf-space-1000: 2.5rem;
+  --hf-space-1200: 3rem;
+  --hf-space-1400: 3.5rem;
+  --hf-space-1600: 4rem;
+  --hf-space-2000: 5rem;
+  --hf-space-2400: 6rem;
+
+  --hf-radius-0: 0;
+  --hf-radius-050: 0.125rem;
+  --hf-radius-100: 0.25rem;
+  --hf-radius-150: 0.375rem;
+  --hf-radius-200: 0.5rem;
+  --hf-radius-250: 0.625rem;
+  --hf-radius-300: 0.75rem;
+  --hf-radius-400: 1rem;
+  --hf-radius-500: 1.25rem;
+  --hf-radius-600: 1.5rem;
+  --hf-radius-chip: var(--tb-radius-chip);
+  --hf-radius-control: var(--tb-radius-control);
+  --hf-radius-surface: var(--tb-radius-surface);
+  --hf-radius-full: var(--tb-radius-pill);
+
+  --hf-type-family-primary: var(--tb-font-text);
+  --hf-type-family-secondary: var(--tb-font-text);
+  --hf-type-family-display: var(--tb-font-heading);
+
+  --hf-type-weight-regular: 400;
+  --hf-type-weight-medium: 500;
+  --hf-type-weight-semi-bold: 600;
+  --hf-type-weight-bold: 700;
+  --hf-type-weight-black: 900;
+
+  --hf-type-size-050: 0.625rem;
+  --hf-type-line-height-050: 0.75rem;
+  --hf-type-size-100: 0.75rem;
+  --hf-type-line-height-100: 1rem;
+  --hf-type-size-200: 0.875rem;
+  --hf-type-line-height-200: 1.125rem;
+  --hf-type-size-300: 1rem;
+  --hf-type-line-height-300: 1.25rem;
+  --hf-type-size-400: 1.125rem;
+  --hf-type-line-height-400: 1.5rem;
+  --hf-type-size-500: 1.25rem;
+  --hf-type-line-height-500: 1.625rem;
+  --hf-type-size-600: 1.5rem;
+  --hf-type-line-height-600: 1.875rem;
+  --hf-type-size-700: 1.75rem;
+  --hf-type-line-height-700: 2.125rem;
+  --hf-type-size-800: 2rem;
+  --hf-type-line-height-800: 2.375rem;
+  --hf-type-size-900: 2.25rem;
+  --hf-type-line-height-900: 2.625rem;
+  --hf-type-size-1000: 2.5rem;
+  --hf-type-line-height-1000: 2.75rem;
+  --hf-type-size-1100: 2.75rem;
+  --hf-type-line-height-1100: 3rem;
+  --hf-type-size-1200: 3rem;
+  --hf-type-line-height-1200: 3.25rem;
+  --hf-type-size-1300: 3.5rem;
+  --hf-type-line-height-1300: 3.75rem;
+  --hf-type-size-1400: 4rem;
+  --hf-type-line-height-1400: 4.25rem;
+
+  --hf-type-letter-spacing-tight: -0.04em;
+  --hf-type-letter-spacing-slight: -0.025rem;
+  --hf-type-letter-spacing-none: 0;
+  --hf-type-letter-spacing-loose: 0.00625rem;
+  --hf-type-letter-spacing-wide: 0.0125rem;
+
+  --hf-border-width-hairline: 0.5px;
+  --hf-border-width-thin: 1px;
+  --hf-border-width-medium: 1.5px;
+  --hf-border-width-thick: 2px;
+
+  --hf-duration-instant: 0s;
+  --hf-duration-fast: 0.1s;
+  --hf-duration-120: 0.12s;
+  --hf-duration-150: 0.15s;
+  --hf-duration-180: 0.18s;
+  --hf-duration-normal: 0.2s;
+  --hf-duration-200: 0.2s;
+  --hf-duration-220: 0.22s;
+  --hf-duration-260: 0.26s;
+  --hf-duration-slow: 0.3s;
+  --hf-duration-350: 0.35s;
+  --hf-duration-400: 0.4s;
+  --hf-duration-slower: 0.5s;
+  --hf-duration-700: 0.7s;
+
+  --hf-ease-out: var(--tb-ease-out);
+  --hf-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --hf-ease-in-out: var(--tb-ease-standard);
+  --hf-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --hf-ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --hf-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+  --hf-ease-linear: linear;
+
+  --hf-shadow-sheen: var(--tb-shadow-control);
+  --hf-shadow-raised: var(--tb-shadow-card);
+  --hf-shadow-raised-sm: var(--tb-shadow-control);
+  --hf-shadow-overlay: var(--tb-shadow-popover);
+  --hf-shadow-modal: var(--tb-shadow-modal);
+  --hf-shadow-thumb-soft: var(--tb-shadow-control);
+  --hf-shadow-thumb-strong: var(--tb-shadow-float);
+  --hf-shadow-glow-brand:
+    0 0 0 1px color-mix(in srgb, var(--tb-primary) 25%, transparent),
+    0 0 24px color-mix(in srgb, var(--tb-primary) 28%, transparent);
+}

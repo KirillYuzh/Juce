@@ -32,12 +32,16 @@ export function useRovingFocus({
 
   return useCallback(
     (event: KeyboardEvent) => {
-      if (count === 0) return;
+      if (count === 0 || event.defaultPrevented || event.nativeEvent?.isComposing) return;
 
       const slots: number[] = [];
       for (let slot = 0; slot < count; slot += 1) {
         const item = itemRef.current?.(slot);
-        if (item && isDisabled(item)) continue;
+        if (itemRef.current) {
+          if (!item || isDisabled(item)) continue;
+        } else if (item && isDisabled(item)) {
+          continue;
+        }
         slots.push(slot);
       }
       const first = slots[0];

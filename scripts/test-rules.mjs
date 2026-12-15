@@ -12,33 +12,22 @@ const eslintCases = [
     id: 'boundaries/dependencies',
     bad: {
       file: 'src/components/ui/probe.tsx',
-      code: "import { Header } from '../blocks/Header';\nexport const value = Header;\n",
+      code: "import { Header } from '../blocks/header';\nexport const value = Header;\n",
     },
     good: {
       file: 'src/components/ui/probe.tsx',
-      code: "import { Button } from './Button';\nexport const value = Button;\n",
-    },
-  },
-  {
-    id: 'boundaries/dependencies',
-    bad: {
-      file: 'src/components/prebuilt/probe.tsx',
-      code: "import { Header } from '../blocks/Header';\nexport const value = Header;\n",
-    },
-    good: {
-      file: 'src/components/prebuilt/probe.tsx',
-      code: "import { Card } from '../ui/Card';\nexport const value = Card;\n",
+      code: "import { Button } from './button';\nexport const value = Button;\n",
     },
   },
   {
     id: 'boundaries/dependencies',
     bad: {
       file: 'src/patterns/probe.tsx',
-      code: "import { Header } from '../components/blocks/Header';\nexport const value = Header;\n",
+      code: "import { Chat } from '../components/ai/chat';\nexport const value = Chat;\n",
     },
     good: {
       file: 'src/patterns/probe.tsx',
-      code: "import { Button } from '../components/ui/Button';\nexport const value = Button;\n",
+      code: "import { Button } from '../components/ui/button';\nexport const value = Button;\n",
     },
   },
   {
@@ -49,7 +38,7 @@ const eslintCases = [
     },
     good: {
       file: 'src/components/ui/probe.tsx',
-      code: "import { Button } from './Button';\nexport const value = Button;\n",
+      code: "import { Button } from './button';\nexport const value = Button;\n",
     },
   },
   {
@@ -60,7 +49,7 @@ const eslintCases = [
     },
     good: {
       file: 'src/components/ui/probe.tsx',
-      code: "import { Button } from './Button';\nexport const value = Button;\n",
+      code: "import { Button } from './button';\nexport const value = Button;\n",
     },
   },
   {

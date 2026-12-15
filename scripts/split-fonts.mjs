@@ -13,6 +13,8 @@ const fail = (message) => {
 
 const afterTrivia = (index) => {
   const ch = css[index];
+  // Экранированный символ в селекторе Tailwind (`content-\[\'\'\]`) не открывает строку.
+  if (ch === '\\') return index + 2;
   if (ch === '/' && css[index + 1] === '*') {
     const end = css.indexOf('*/', index + 2);
     if (end === -1) fail('незакрытый комментарий');
@@ -29,7 +31,7 @@ const afterTrivia = (index) => {
 
 const closeBlock = (open) => {
   let depth = 0;
-  for (let i = open; i < css.length; ) {
+  for (let i = open; i < css.length;) {
     const next = afterTrivia(i);
     if (next !== i) {
       i = next;
@@ -60,7 +62,7 @@ const openBraceAfter = (index) => {
 };
 
 const ranges = [];
-for (let i = 0, depth = 0; i < css.length; ) {
+for (let i = 0, depth = 0; i < css.length;) {
   const next = afterTrivia(i);
   if (next !== i) {
     i = next;
@@ -102,4 +104,6 @@ writeFileSync(
   `${ranges.map(([start, end]) => css.slice(start, end)).join('\n')}\n`
 );
 
-console.log(`split-fonts: ${ranges.length} @font-face → dist/juce-ui-fonts.css, остальное → dist/juce-ui-core.css`);
+console.log(
+  `split-fonts: ${ranges.length} @font-face → dist/juce-ui-fonts.css, остальное → dist/juce-ui-core.css`
+);

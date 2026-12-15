@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { ReactNode, RefCallback } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from '../../../../components/ui/Button';
-import { cx } from '../../../../lib/cx';
+import { Button } from '../../../../components/ui/button';
+import { cn } from '../../../../lib/cn';
 import { useThemeTokens } from '../../../../lib/use-theme-tokens';
 import HoloMosaic from '../HoloMosaic';
 import AeroShards from '../backgrounds/AeroShards/AeroShards';
@@ -14,7 +14,7 @@ import Topography from '../backgrounds/Topography/Topography';
 import styles from './Backgrounds.module.css';
 
 const meta: Meta = {
-  title: 'Prebuilt/Using other libs/react-bits/Cards/Backgrounds',
+  title: 'Blocks/Using other libs/react-bits/Cards/Backgrounds',
   parameters: {
     docs: {
       description: {
@@ -33,8 +33,8 @@ const scene = (host: RefCallback<HTMLElement>, background: ReactNode, scrim = tr
     <div className={styles.layer}>{background}</div>
     {scrim && <div className={styles.scrim} aria-hidden="true" />}
     <div className={styles.content}>
-      <h2 className={cx('tb-h3', styles.heading)}>Разбираем задачу по шагам</h2>
-      <p className={cx('tb-text-m', styles.lead)}>
+      <h2 className={cn('tb-h3', styles.heading)}>Разбираем задачу по шагам</h2>
+      <p className={cn('tb-text-m', styles.lead)}>
         Задайте вопрос по своему коду — Джупсик найдёт место, где ломается логика, и объяснит
         правку.
       </p>
@@ -59,8 +59,8 @@ const sceneSource = (background: string, scrim = true) => {
         ${background}
       </div>
 ${scrimLine}      <div className={styles.content}>
-        <h2 className={cx('tb-h3', styles.heading)}>Разбираем задачу по шагам</h2>
-        <p className={cx('tb-text-m', styles.lead)}>
+        <h2 className={cn('tb-h3', styles.heading)}>Разбираем задачу по шагам</h2>
+        <p className={cn('tb-text-m', styles.lead)}>
           Задайте вопрос по своему коду — Джупсик найдёт место, где ломается логика, и объяснит
           правку.
         </p>
@@ -113,8 +113,8 @@ const PAGE_SOURCE = `const PageScene = () => {
       </div>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.pageContent}>
-        <h2 className={cx('tb-h2', styles.heading)}>Код, который понимает контекст</h2>
-        <p className={cx('tb-text-l', styles.lead)}>
+        <h2 className={cn('tb-h2', styles.heading)}>Код, который понимает контекст</h2>
+        <p className={cn('tb-text-l', styles.lead)}>
           Разбор задач, объяснение ошибок и готовые правки — на одном экране.
         </p>
         <Button iconRight="arrowRight">Открыть пример</Button>
@@ -134,8 +134,8 @@ const HoloMosaicPage = () => {
       </div>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.pageContent}>
-        <h2 className={cx('tb-h2', styles.heading)}>Код, который понимает контекст</h2>
-        <p className={cx('tb-text-l', styles.lead)}>
+        <h2 className={cn('tb-h2', styles.heading)}>Код, который понимает контекст</h2>
+        <p className={cn('tb-text-l', styles.lead)}>
           Разбор задач, объяснение ошибок и готовые правки — на одном экране.
         </p>
         <Button iconRight="arrowRight">Открыть пример</Button>
@@ -323,8 +323,8 @@ const AERO_SOURCE = `const AeroShardsScene = () => {
       </div>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.content}>
-        <h2 className={cx('tb-h3', styles.heading)}>Разбираем задачу по шагам</h2>
-        <p className={cx('tb-text-m', styles.lead)}>
+        <h2 className={cn('tb-h3', styles.heading)}>Разбираем задачу по шагам</h2>
+        <p className={cn('tb-text-m', styles.lead)}>
           Задайте вопрос по своему коду — Джупсик найдёт место, где ломается логика, и объяснит
           правку.
         </p>
@@ -384,7 +384,7 @@ const GALLERY_SOURCE = `const Gallery = () => {
       {items.map((item) => (
         <figure key={item.name} className={styles.cell}>
           <div className={styles.tile}>{item.background}</div>
-          <figcaption className={cx('tb-text-xs', styles.caption)}>
+          <figcaption className={cn('tb-text-xs', styles.caption)}>
             <span className={styles.dot} style={{ background: accent }} aria-hidden="true" />
             {item.name}
           </figcaption>
@@ -460,7 +460,7 @@ const GalleryScene = () => {
       {items.map((item) => (
         <figure key={item.name} className={styles.cell}>
           <div className={styles.tile}>{item.background}</div>
-          <figcaption className={cx('tb-text-xs', styles.caption)}>
+          <figcaption className={cn('tb-text-xs', styles.caption)}>
             <span className={styles.dot} style={{ background: accent }} aria-hidden="true" />
             {item.name}
           </figcaption>

@@ -80,21 +80,24 @@ function read(element: HTMLElement): ThemeTokens {
   probe.setAttribute(PROBE_ATTR, '');
   probe.style.cssText = PROBE_STYLE;
   element.appendChild(probe);
-  const style = getComputedStyle(probe);
-  const color = (role: string) => {
-    probe.style.color = `var(${role}, ${SENTINEL})`;
-    return toHex(style.color);
-  };
-  const tokens: ThemeTokens = {
-    bg: color(ROLES.bg),
-    text: color(ROLES.text),
-    accent: color(ROLES.accent),
-    primary: color(ROLES.primary),
-    dark: style.colorScheme === 'dark',
-  };
-  probe.remove();
-  tokenCache.set(element, { key, tokens });
-  return tokens;
+  try {
+    const style = getComputedStyle(probe);
+    const color = (role: string) => {
+      probe.style.color = `var(${role}, ${SENTINEL})`;
+      return toHex(style.color);
+    };
+    const tokens: ThemeTokens = {
+      bg: color(ROLES.bg),
+      text: color(ROLES.text),
+      accent: color(ROLES.accent),
+      primary: color(ROLES.primary),
+      dark: style.colorScheme === 'dark',
+    };
+    tokenCache.set(element, { key, tokens });
+    return tokens;
+  } finally {
+    probe.remove();
+  }
 }
 
 const same = (a: ThemeTokens, b: ThemeTokens) =>
@@ -110,19 +113,31 @@ let observer: MutationObserver | null = null;
 
 // Один MutationObserver на документ на модуль: смена data-theme сбрасывает кеш
 // и будит всех подписчиков, а не по наблюдателю на каждый инстанс.
+function tokenPairs(value: string | null): string {
+  return Array.from(value?.matchAll(/--tb-[\w-]+\s*:\s*[^;]+/g) ?? [], (match) => match[0]).join(
+    ';'
+  );
+}
+
+function isRelevantRecord(record: MutationRecord): boolean {
+  if (!(record.target instanceof Element)) return false;
+  if (record.target.hasAttribute(PROBE_ATTR)) return false;
+  if (record.attributeName === 'data-theme') return true;
+  if (record.attributeName !== 'style') return false;
+  return tokenPairs(record.oldValue) !== tokenPairs(record.target.getAttribute('style'));
+}
+
 function subscribe(listener: Listener): () => void {
   listeners.add(listener);
   observer ??= new MutationObserver((records) => {
-    const ownProbe = records.every(
-      (record) => record.target instanceof Element && record.target.hasAttribute(PROBE_ATTR)
-    );
-    if (ownProbe) return;
+    if (!records.some(isRelevantRecord)) return;
     generation += 1;
     for (const item of listeners) item();
   });
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme', 'style'],
+    attributeOldValue: true,
     subtree: true,
   });
   return () => {
@@ -146,11 +161,10 @@ export function useThemeTokens(host: HTMLElement | null): ThemeTokens {
 
   useIsoLayoutEffect(() => {
     const target = host ?? document.documentElement;
-    const sync = () =>
-      setTokens((previous) => {
-        const next = read(target);
-        return same(previous, next) ? previous : next;
-      });
+    const sync = () => {
+      const next = read(target);
+      setTokens((previous) => (same(previous, next) ? previous : next));
+    };
     sync();
     return subscribe(sync);
   }, [host]);

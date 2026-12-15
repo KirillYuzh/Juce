@@ -3,6 +3,7 @@ import { storySource } from '../src/lib/story-source';
 import { THEMES } from '../src/styles/themes';
 import '../src/styles/index.css';
 import '../src/styles/reset.css';
+import '../src/patterns/styles/tokens.css';
 import './preview.css';
 
 type ThemeGlobals = { theme?: string };
@@ -51,7 +52,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ['Foundations', 'Primitives', 'Prebuilt', 'Utilities', 'Chat', 'Blocks'],
+        order: ['Foundations', 'Primitives', 'Blocks', 'Chat', 'Utilities'],
       },
     },
   },

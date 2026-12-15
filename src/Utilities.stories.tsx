@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Shimmer } from './components/ui/Shimmer';
+import { Shimmer } from './components/ui/shimmer';
 
 const meta: Meta = {
   title: 'Utilities/Effects',

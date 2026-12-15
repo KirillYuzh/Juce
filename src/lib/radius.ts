@@ -60,7 +60,7 @@ export function useNestedRadius(ref: RefObject<HTMLElement | null>, enabled: boo
 
     const value = nestedRadius(parentRadius, padding, ownRadius);
     if (value !== ownRadius) element.style.setProperty('--tb-radius', `${value}px`);
-  });
+  }, [ref, enabled]);
 }
 
 export function radiusStyle(
