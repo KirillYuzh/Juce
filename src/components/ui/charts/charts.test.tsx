@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { AreaChart } from './AreaChart';
-import { LineChart } from './LineChart';
-import { PieChart } from './PieChart';
+import { AreaChart } from './area-chart';
+import { LineChart } from './line-chart';
+import { PieChart } from './pie-chart';
 
 const PLOT_WIDTH = 400;
 const originalResizeObserver = globalThis.ResizeObserver;

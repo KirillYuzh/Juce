@@ -21,6 +21,8 @@ export interface Labels {
   showAll: string;
   collapse: string;
   selectPlaceholder: string;
+  addToFavorites: string;
+  rating: (rating: number) => string;
 
   selectAll: string;
   selectRow: string;
@@ -31,6 +33,7 @@ export interface Labels {
   chartGraph: (labels: string) => string;
 
   cookieUsage: string;
+  cookieAccept: string;
 
   questionnaireProgress: string;
   questionnaireStep: (current: number, total: number) => string;
@@ -72,6 +75,15 @@ export interface Labels {
 
   previousMonth: string;
   nextMonth: string;
+  monthsNominative: string[];
+  monthsGenitive: string[];
+  weekdaysShort: string[];
+  weekdaysFull: string[];
+  rangeToday: string;
+  rangeLastWeek: string;
+  rangeThisMonth: string;
+  dateFrom: string;
+  dateTo: string;
   dateRange: string;
   dateRangeStart: string;
   dateRangeEnd: string;
@@ -84,12 +96,18 @@ export interface Labels {
   mainNav: string;
   mobileNav: string;
   subnav: (title: string) => string;
+  logo: string;
   logoHome: string;
+  login: string;
+  footerTagline: (brand: string) => string;
+  footerReply: string;
+  footerHours: string;
   productStatus: (status: 'ga' | 'beta' | 'preview') => string;
   search: string;
   openMenu: string;
   closeMenu: string;
 
+  anonymousUser: string;
   userMessage: string;
   assistantMessage: string;
   pendingAnswer: string;
@@ -139,6 +157,8 @@ export interface Labels {
 
   reasoningStreaming: string;
   reasoning: string;
+  reasoningDuration: (seconds: number) => string;
+  stackUnknownError: string;
 }
 
 function sourcesWord(count: number): string {
@@ -170,6 +190,8 @@ export const defaultLabels: Labels = {
   showAll: 'Показать все',
   collapse: 'Свернуть',
   selectPlaceholder: 'Выберите',
+  addToFavorites: 'В избранное',
+  rating: (rating) => `Rating ${rating}`,
 
   selectAll: 'Выбрать все',
   selectRow: 'Выбрать строку',
@@ -180,6 +202,7 @@ export const defaultLabels: Labels = {
   chartGraph: (labels) => `График: ${labels}`,
 
   cookieUsage: 'Использование куки',
+  cookieAccept: 'Хорошо',
 
   questionnaireProgress: 'Пройдено вопросов',
   questionnaireStep: (current, total) => `Вопрос ${current} из ${total}`,
@@ -221,6 +244,41 @@ export const defaultLabels: Labels = {
 
   previousMonth: 'Предыдущий месяц',
   nextMonth: 'Следующий месяц',
+  monthsNominative: [
+    'Январь',
+    'Февраль',
+    'Март',
+    'Апрель',
+    'Май',
+    'Июнь',
+    'Июль',
+    'Август',
+    'Сентябрь',
+    'Октябрь',
+    'Ноябрь',
+    'Декабрь',
+  ],
+  monthsGenitive: [
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря',
+  ],
+  weekdaysShort: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+  weekdaysFull: ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'],
+  rangeToday: 'Сегодня',
+  rangeLastWeek: 'Последние 7 дней',
+  rangeThisMonth: 'Этот месяц',
+  dateFrom: 'с',
+  dateTo: 'по',
   dateRange: ', диапазон',
   dateRangeStart: ', начало диапазона',
   dateRangeEnd: ', конец диапазона',
@@ -233,13 +291,20 @@ export const defaultLabels: Labels = {
   mainNav: 'Основное меню',
   mobileNav: 'Мобильное меню',
   subnav: (title) => `Подразделы: ${title}`,
+  logo: 'Джус',
   logoHome: 'На главную',
+  login: 'Личный кабинет',
+  footerTagline: (brand) =>
+    `${brand} помогает разбирать код и задачи, но не принимает решений за разработчика. Проверяйте примеры и выкладки перед публикацией.`,
+  footerReply: 'Ответим в течение рабочего дня',
+  footerHours: 'Пн–Пт, 9:00–19:00',
   productStatus: (status) =>
     status === 'ga' ? 'Стабильно' : status === 'beta' ? 'Beta' : 'Ранний доступ',
   search: 'Поиск',
   openMenu: 'Открыть меню',
   closeMenu: 'Закрыть меню',
 
+  anonymousUser: 'Без имени',
   userMessage: 'Ваше сообщение',
   assistantMessage: 'Ответ ассистента',
   pendingAnswer: 'Ответ готовится',
@@ -289,6 +354,8 @@ export const defaultLabels: Labels = {
 
   reasoningStreaming: 'Думает…',
   reasoning: 'Размышления',
+  reasoningDuration: (seconds) => `${seconds} с`,
+  stackUnknownError: 'Неизвестная ошибка',
 };
 
 const LabelsContext = createContext<Partial<Labels>>({});

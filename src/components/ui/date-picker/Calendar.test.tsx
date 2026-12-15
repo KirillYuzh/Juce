@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Calendar } from './Calendar';
+import { Calendar } from './calendar';
 
 const dayButtons = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLButtonElement>('[role="gridcell"] button'));
@@ -26,6 +26,22 @@ describe('Calendar roving tabindex', () => {
     const active = dayButtons(container).filter((day) => day.getAttribute('tabindex') === '0');
     expect(active).toHaveLength(1);
     expect(active[0].getAttribute('aria-label')).toContain('1 июля 2024');
+  });
+
+  it('не оставляет roving-фокус на недоступном дне в том же месяце', () => {
+    const { container } = render(
+      <Calendar
+        value={new Date(2024, 5, 5)}
+        defaultMonth={new Date(2024, 5, 1)}
+        min={new Date(2024, 5, 10)}
+      />
+    );
+
+    const active = dayButtons(container).filter((day) => day.getAttribute('tabindex') === '0');
+
+    expect(active).toHaveLength(1);
+    expect(active[0]?.getAttribute('aria-disabled')).not.toBe('true');
+    expect(active[0]?.getAttribute('aria-label')).toContain('10 июня 2024');
   });
 
   it('не оставляет tabIndex=0, если весь месяц недоступен', () => {

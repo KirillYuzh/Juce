@@ -1,4 +1,4 @@
-import type { ChatMessage } from './Chat';
+import type { ChatMessage } from './chat';
 
 export interface RetryPlan {
   messages: ChatMessage[];

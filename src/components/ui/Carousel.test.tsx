@@ -1,45 +1,61 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from './Carousel';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  type CarouselApi,
+} from './carousel';
 
-const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
-
-function ruleBody(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const body = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1];
-  if (body === undefined) throw new Error(`нет правила «${selector}»`);
-  return body;
+function tailwindScale(token: string): number {
+  const match = /(\d+(?:\.\d+)?)$/.exec(token);
+  if (!match) throw new Error(`нет шкалы в «${token}»`);
+  return Number(match[1]) * 4;
 }
-
-function px(body: string, property: string): number {
-  const value = new RegExp(`${property}:\\s*(-?\\d+)px`).exec(body)?.[1];
-  if (value === undefined) throw new Error(`нет «${property}» в px: ${body}`);
-  return Number(value);
-}
-
-const cssSource = read('src/components/ui/Carousel.module.css');
-const structureSource = read('src/styles/structure.css');
 
 describe('Carousel: цели нажатия точек', () => {
-  it('хитзона точки не меньше 24×24 при визуальных 6×6', () => {
-    const dot = ruleBody(cssSource, '.dot');
-    const hit = ruleBody(cssSource, '.dot::after');
-    const inset = -px(hit, 'inset');
+  function renderDots() {
+    const { container } = render(
+      <Carousel>
+        <CarouselContent>
+          <CarouselItem>Один</CarouselItem>
+          <CarouselItem>Два</CarouselItem>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    );
+    const dots = Array.from(container.querySelectorAll('[data-slot="carousel-dot"]'));
+    return { container, dots };
+  }
 
-    expect(dot).toContain('position: relative');
-    expect(px(dot, 'width') + 2 * inset).toBeGreaterThanOrEqual(24);
-    expect(px(dot, 'height') + 2 * inset).toBeGreaterThanOrEqual(24);
+  it('хитзона точки не меньше 24×24 при визуальных 6×6', () => {
+    const { dots } = renderDots();
+    expect(dots).toHaveLength(2);
+    const dot = dots[1];
+    if (!dot) throw new Error('нет точки');
+    const tokens = dot.className.split(/\s+/);
+    const hit = tokens.find((token) => token.startsWith('after:-inset-'));
+    if (!hit) throw new Error('нет хитзоны');
+
+    const side = tailwindScale(
+      tokens.find((token) => token === 'h-1.5') ?? tokens.find((token) => token === 'w-1.5') ?? ''
+    );
+    expect(tokens).toContain('h-1.5');
+    expect(tokens).toContain('w-1.5');
+    expect(side + 2 * Math.abs(tailwindScale(hit))).toBeGreaterThanOrEqual(24);
   });
 
   it('хитзоны соседних точек не накладываются', () => {
-    const inset = -px(ruleBody(cssSource, '.dot::after'), 'inset');
-    const token = /gap:\s*var\((--tb-space-\d+)\)/.exec(ruleBody(cssSource, '.dots'))?.[1];
-    if (token === undefined) throw new Error('gap точек задан не токеном --tb-space-*');
-    const gap = Number(new RegExp(`${token}:\\s*(\\d+)px`).exec(structureSource)?.[1]);
+    const { container } = renderDots();
+    const dot = container.querySelector('[data-slot="carousel-dot"]');
+    const group = container.querySelector('[data-slot="carousel-dots"]');
+    if (!dot || !group) throw new Error('нет точек');
+    const hit = dot.className.split(/\s+/).find((token) => token.startsWith('after:-inset-'));
+    const gap = group.className.split(/\s+/).find((token) => token.startsWith('gap-'));
+    if (!hit || !gap) throw new Error('нет gap или хитзоны');
 
-    expect(gap).toBeGreaterThanOrEqual(2 * inset);
+    expect(tailwindScale(gap)).toBeGreaterThanOrEqual(2 * Math.abs(tailwindScale(hit)));
   });
 });
 

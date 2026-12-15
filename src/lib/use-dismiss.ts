@@ -10,10 +10,42 @@ export interface DismissOptions {
   escape?: boolean;
 }
 
-const layers: symbol[] = [];
+interface Layer {
+  id: symbol;
+  element: HTMLElement | null;
+  order: number;
+}
 
-export function hasOpenDismissLayer(): boolean {
-  return layers.length > 0;
+const layers: Layer[] = [];
+let order = 0;
+
+function topLayer(): Layer | undefined {
+  let top: Layer | undefined;
+  for (const layer of layers) {
+    if (!top) {
+      top = layer;
+      continue;
+    }
+    const a = layer.element;
+    const b = top.element;
+    if (a && b && a !== b) {
+      if (b.contains(a)) {
+        top = layer;
+        continue;
+      }
+      if (a.contains(b)) continue;
+    }
+    if (layer.order > top.order) top = layer;
+  }
+  return top;
+}
+
+export function hasOpenDismissLayer(container?: HTMLElement | null): boolean {
+  if (!container) return layers.length > 0;
+  return layers.some((layer) => {
+    const element = layer.element;
+    return element !== null && (container.contains(element) || element.contains(container));
+  });
 }
 
 export function useDismiss({
@@ -29,9 +61,13 @@ export function useDismiss({
   useEffect(() => {
     if (!open) return;
 
-    const layer = Symbol('dismiss-layer');
+    const layer: Layer = {
+      id: Symbol('dismiss-layer'),
+      element: ref.current,
+      order: (order += 1),
+    };
     layers.push(layer);
-    const isTop = () => layers[layers.length - 1] === layer;
+    const isTop = () => topLayer() === layer;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (!isTop()) return;
@@ -41,7 +77,14 @@ export function useDismiss({
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !isTop()) return;
+      if (
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        !isTop()
+      ) {
+        return;
+      }
       event.preventDefault();
       dismissRef.current('escape');
     };

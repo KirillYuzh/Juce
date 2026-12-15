@@ -2,8 +2,7 @@
 'use client';
 
 import { memo, useEffect, useRef, type CSSProperties } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Mail01Icon } from '@hugeicons/core-free-icons';
+import { EnvelopeIcon } from '@heroicons/react/24/outline';
 
 import './ProfileCard.css';
 
@@ -412,7 +411,7 @@ const ProfileCard = ({
                 onClick={onContactClick}
                 aria-label={name ? `${contactText} ${name}` : contactText}
               >
-                <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} />
+                <EnvelopeIcon width={16} height={16} strokeWidth={1.8} aria-hidden="true" />
                 {contactText}
               </button>
             )}

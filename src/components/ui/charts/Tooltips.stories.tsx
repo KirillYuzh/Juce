@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BarChart } from './BarChart';
-import { LineChart } from './LineChart';
-import type { ChartRow } from './chartUtils';
+import { BarChart } from './bar-chart';
+import { LineChart } from './line-chart';
+import type { ChartRow } from './chart-utils';
 
 const meta: Meta = {
   title: 'Primitives/Charts/Tooltips',

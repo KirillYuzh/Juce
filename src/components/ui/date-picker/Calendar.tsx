@@ -1,10 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import styles from './Calendar.module.css';
-import { Icon } from '../Icon';
-import { Text } from '../Typography';
+import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { Button } from '../button';
+import { IconButton } from '../icon-button';
 import {
-  MONTHS_NOMINATIVE,
-  WEEKDAYS_SHORT,
   addDays,
   addMonths,
   clampDate,
@@ -25,7 +22,7 @@ import {
   toValidDate,
   type DateRange,
 } from '../../../lib/date';
-import { cx } from '../../../lib/cx';
+import { cn } from '../../../lib/cn';
 import { useDomId } from '../../../lib/use-id';
 import { useLabels } from '../../../lib/labels';
 import { isDateRange } from './date-range';
@@ -55,7 +52,7 @@ function firstEnabledDay(month: Date, min?: Date, max?: Date): Date | null {
   return null;
 }
 
-export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
+export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   mode?: CalendarMode;
   value?: Date | DateRange | null;
   onChange?: (value: Date | DateRange | null) => void;
@@ -101,13 +98,14 @@ export function Calendar({
     startOfDay(selectedDay ?? range?.from ?? new Date())
   );
 
-  const rovingDay: Date | null = isSameMonth(focusedDay, visibleMonth)
-    ? focusedDay
-    : firstEnabledDay(visibleMonth, min, max);
+  const rovingDay: Date | null =
+    isSameMonth(focusedDay, visibleMonth) && !isDateDisabled(focusedDay, safeMin, safeMax)
+      ? focusedDay
+      : firstEnabledDay(visibleMonth, safeMin, safeMax);
 
   useEffect(() => {
-    if (rovingDay && !isSameMonth(focusedDay, visibleMonth)) setFocusedDay(rovingDay);
-  }, [focusedDay, rovingDay, visibleMonth]);
+    if (rovingDay && !isSameDay(focusedDay, rovingDay)) setFocusedDay(rovingDay);
+  }, [focusedDay, rovingDay]);
 
   const selectedTime =
     mode === 'single' ? (selectedDay?.getTime() ?? null) : (range?.from?.getTime() ?? null);
@@ -160,7 +158,7 @@ export function Calendar({
     onChange?.(day);
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!rovingDay) return;
     let next: Date | null = null;
     switch (event.key) {
@@ -200,55 +198,66 @@ export function Calendar({
   const todayKey = dateKey(new Date());
 
   return (
-    <div className={cx(styles.calendar, className)} {...rest}>
-      <div className={styles.header}>
-        <button
-          type="button"
-          className={styles.navButton}
-          aria-label={labels.previousMonth}
+    <div data-slot="calendar" className={cn('flex flex-col gap-2', className)} {...rest}>
+      <div className="flex items-center gap-1">
+        <IconButton
+          icon="chevronLeft"
+          label={labels.previousMonth}
+          size="s"
+          variant="ghost"
+          className={cn(
+            'size-8 rounded-xs bg-transparent text-foreground disabled:cursor-default disabled:opacity-35',
+            canGoPrev && 'hover:bg-subtle'
+          )}
           disabled={!canGoPrev}
           onClick={() => goMonth(-1)}
-        >
-          <Icon name="chevronLeft" size={20} />
-        </button>
-        <Text
-          as="div"
-          size="m"
-          weight="medium"
+        />
+        <div
           id={titleId}
-          className={styles.title}
           aria-live="polite"
+          className="flex-1 text-center whitespace-nowrap font-text text-m font-medium text-foreground"
         >
-          {`${MONTHS_NOMINATIVE[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`}
-        </Text>
-        <button
-          type="button"
-          className={styles.navButton}
-          aria-label={labels.nextMonth}
+          {`${labels.monthsNominative[visibleMonth.getMonth()]} ${visibleMonth.getFullYear()}`}
+        </div>
+        <IconButton
+          icon="chevronRight"
+          label={labels.nextMonth}
+          size="s"
+          variant="ghost"
+          className={cn(
+            'size-8 rounded-xs bg-transparent text-foreground disabled:cursor-default disabled:opacity-35',
+            canGoNext && 'hover:bg-subtle'
+          )}
           disabled={!canGoNext}
           onClick={() => goMonth(1)}
-        >
-          <Icon name="chevronRight" size={20} />
-        </button>
+        />
       </div>
 
-      <div className={styles.weekdays} aria-hidden="true">
-        {WEEKDAYS_SHORT.map((weekday) => (
-          <span key={weekday} className={styles.weekday}>
+      <div className="grid grid-cols-[repeat(7,40px)]" aria-hidden="true">
+        {labels.weekdaysShort.map((weekday) => (
+          <span
+            key={weekday}
+            className="flex h-6 items-center justify-center font-text text-xs leading-4 text-faint-foreground"
+          >
             {weekday}
           </span>
         ))}
       </div>
 
-      <div className={styles.grid} role="grid" aria-labelledby={titleId} onKeyDown={handleKeyDown}>
+      <div
+        className="flex flex-col"
+        role="grid"
+        aria-labelledby={titleId}
+        onKeyDown={handleKeyDown}
+      >
         {getMonthWeeks(visibleMonth).map((week, weekIndex) => (
-          <div key={weekIndex} role="row" className={styles.row}>
+          <div key={weekIndex} role="row" className="grid grid-cols-[repeat(7,40px)]">
             {week.map((day, dayIndex) => {
               if (!day) {
                 return (
                   <span
                     key={`empty-${weekIndex}-${dayIndex}`}
-                    className={styles.empty}
+                    className="h-10"
                     aria-hidden="true"
                   />
                 );
@@ -278,26 +287,33 @@ export function Calendar({
                   key={key}
                   role="gridcell"
                   aria-selected={isSelected}
-                  className={cx(
-                    styles.cell,
-                    inRange && styles.cellInRange,
-                    isFrom && styles.cellStart,
-                    isTo && styles.cellEnd
+                  className={cn(
+                    'relative flex min-w-0',
+                    inRange &&
+                      "before:absolute before:inset-0 before:bg-secondary before:content-['']",
+                    isFrom && 'before:left-1/2 before:rounded-l-xs',
+                    isTo && 'before:right-1/2 before:rounded-r-xs'
                   )}
                 >
-                  <button
+                  <Button
                     ref={(element) => {
                       if (element) dayRefs.current.set(key, element);
                       else dayRefs.current.delete(key);
                     }}
                     type="button"
+                    variant="ghost"
+                    size="auto"
                     tabIndex={rovingDay && isSameDay(day, rovingDay) ? 0 : -1}
                     aria-disabled={disabled || undefined}
-                    aria-label={`${formatDateFull(day)}${suffix}`}
-                    className={cx(
-                      styles.day,
-                      isSelected && styles.selected,
-                      dateKey(day) === todayKey && styles.today
+                    aria-label={`${formatDateFull(day, labels)}${suffix}`}
+                    className={cn(
+                      'gap-0 font-normal whitespace-normal',
+                      'relative flex h-10 flex-1 cursor-pointer items-center justify-center rounded-xs bg-transparent text-foreground font-text text-s leading-none transition-colors duration-fast ease-standard focus-visible:focus-outline focus-visible:-outline-offset-2',
+                      isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
+                      !isSelected && !disabled && 'hover:bg-secondary-hover',
+                      disabled && !isSelected && 'hover:bg-transparent',
+                      disabled && 'cursor-default text-subtle-foreground',
+                      key === todayKey && !isSelected && 'inset-ring-2 inset-ring-primary'
                     )}
                     onClick={() => {
                       if (disabled) return;
@@ -306,7 +322,7 @@ export function Calendar({
                     }}
                   >
                     {day.getDate()}
-                  </button>
+                  </Button>
                 </div>
               );
             })}

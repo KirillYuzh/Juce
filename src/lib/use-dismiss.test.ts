@@ -1,4 +1,5 @@
-import { renderHook } from '@testing-library/react';
+import { render, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RefObject } from 'react';
 import { useDismiss, hasOpenDismissLayer } from './use-dismiss';
@@ -132,6 +133,52 @@ describe('useDismiss', () => {
 
     expect(upper.onDismiss).toHaveBeenCalledWith('outside');
     expect(lower.onDismiss).not.toHaveBeenCalled();
+  });
+
+  it('ignores Escape when an inner handler already prevented it', () => {
+    const { onDismiss } = setup();
+    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    event.preventDefault();
+
+    document.dispatchEvent(event);
+
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it('treats a nested layer as topmost regardless of effect order', () => {
+    const outer = document.createElement('div');
+    const inner = document.createElement('div');
+    outer.append(inner);
+    document.body.append(outer);
+    const outerDismiss = vi.fn();
+    const innerDismiss = vi.fn();
+    const outerRef: RefObject<HTMLElement | null> = { current: outer };
+    const innerRef: RefObject<HTMLElement | null> = { current: inner };
+
+    function Layer({
+      elementRef,
+      onDismiss,
+    }: {
+      elementRef: RefObject<HTMLElement | null>;
+      onDismiss: () => void;
+    }) {
+      useDismiss({ open: true, ref: elementRef, onDismiss });
+      return null;
+    }
+
+    render(
+      createElement(
+        'div',
+        null,
+        createElement(Layer, { elementRef: innerRef, onDismiss: innerDismiss }),
+        createElement(Layer, { elementRef: outerRef, onDismiss: outerDismiss })
+      )
+    );
+
+    pressEscape(document);
+
+    expect(innerDismiss).toHaveBeenCalledTimes(1);
+    expect(outerDismiss).not.toHaveBeenCalled();
   });
 
   it('reports whether a dismiss layer is open', () => {

@@ -22,19 +22,8 @@ const eslintCases = [
   {
     id: 'boundaries/dependencies',
     bad: {
-      file: 'src/components/prebuilt/probe.tsx',
-      code: "import { Header } from '../blocks/Header';\nexport const value = Header;\n",
-    },
-    good: {
-      file: 'src/components/prebuilt/probe.tsx',
-      code: "import { Card } from '../ui/Card';\nexport const value = Card;\n",
-    },
-  },
-  {
-    id: 'boundaries/dependencies',
-    bad: {
       file: 'src/patterns/probe.tsx',
-      code: "import { Header } from '../components/blocks/Header';\nexport const value = Header;\n",
+      code: "import { Chat } from '../components/ai/chat';\nexport const value = Chat;\n",
     },
     good: {
       file: 'src/patterns/probe.tsx',

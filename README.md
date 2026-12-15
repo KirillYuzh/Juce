@@ -130,7 +130,7 @@ document.documentElement.dataset.theme = 'lagoon';
 - роли: `--tb-radius-control`, `--tb-radius-surface`, `--tb-radius-popover`, `--tb-radius-chip`, `--tb-radius-switch`, `--tb-radius-avatar`;
 - шкала: `--tb-radius-xxs`, `--tb-radius-xs`, `--tb-radius-s`, `--tb-radius-m`, `--tb-radius-l`, `--tb-radius-pill`, `--tb-radius-circle`.
 
-Проп `radius` принимает `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. Вложенный радиус пропом не задаётся: родитель объявляет `--tb-radius-parent` и `--tb-radius-parent-padding`, ребёнок считает радиус сам.
+Проп `radius` принимает `'xxs' | 'xs' | 's' | 'm' | 'l' | 'pill'`. `Input` значение `pill` не принимает. Вложенный радиус пропом не задаётся: родитель объявляет `--tb-radius-parent` и `--tb-radius-parent-padding`, ребёнок считает радиус сам.
 
 Тени: `--tb-shadow-control`, `--tb-shadow-card`, `--tb-shadow-popover`, `--tb-shadow-modal`, `--tb-shadow-float`.
 
@@ -187,19 +187,19 @@ import 'juce-ui/fonts.css';
 
 `prefers-reduced-motion: reduce` обрабатывается один раз в `src/styles/motion.css`: переходы схлопываются, декоративные анимации отключаются, индикаторы с классом `tb-motion-essential` продолжают вращаться. Меняются только токены `--tb-duration-*` и классы `tb-motion-*`, остальной документ не затрагивается. Компоненты свой блок `prefers-reduced-motion` не объявляют — за этим следит `npm run lint:css`.
 
-## Prebuilt
+## Blocks
 
-Storybook `Prebuilt` — сочетания примитивов и готовые композиции: как компоненты собираются в экран, без нового API. В `storySort` раздел стоит после `Primitives`.
+Storybook `Blocks` — сочетания примитивов и готовые композиции: как компоненты собираются в экран, без нового API. В `storySort` раздел стоит после `Primitives`.
 
-| Раздел                                 | Что внутри                                                                                                                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Prebuilt/Layout`                      | форма, настройки, поиск с фильтрами, пустое состояние, список сущностей, уведомление                                                                                                                                     |
-| `Prebuilt/Using other libs/react-bits` | фоны `HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`; компоненты `TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor` |
-| `Prebuilt/Using other libs/reactflow`  | граф на React Flow, покрашенный токенами темы                                                                                                                                                                            |
-| `Prebuilt/Using other libs/antv`       | графы на X6, покрашенные токенами темы                                                                                                                                                                                   |
-| `Prebuilt/Using other libs/jointjs`    | графы на JointJS, покрашенные токенами темы                                                                                                                                                                              |
+| Раздел                               | Что внутри                                                                                                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Blocks/Layout`                      | форма, настройки, поиск с фильтрами, пустое состояние, список сущностей, уведомление                                                                                                                                     |
+| `Blocks/Using other libs/react-bits` | фоны `HoloMosaic`, `NeonGlyphs`, `GradientASCII`, `GhostFibers`, `Topography`, `SideRays`, `AeroShards`; компоненты `TechText`, `ElectricLogo`, `SpecularButton`, `ProfileCard`, `PixelCard`, `SwipeRow`, `TargetCursor` |
+| `Blocks/Using other libs/reactflow`  | граф на React Flow, покрашенный токенами темы                                                                                                                                                                            |
+| `Blocks/Using other libs/antv`       | графы на X6, покрашенные токенами темы                                                                                                                                                                                   |
+| `Blocks/Using other libs/jointjs`    | графы на JointJS, покрашенные токенами темы                                                                                                                                                                              |
 
-Сторонние библиотеки в `Prebuilt/Using other libs` вызываются напрямую, без обёрток. Фоны react-bits рисуют в canvas/WebGL и не понимают `var()`, поэтому сторис читает `--tb-bg`, `--tb-text-primary` и `--tb-accent` через `getComputedStyle`, передаёт вычисленные значения в цветовые пропсы и пересчитывает их при смене `data-theme`. Поверх фона и под контентом — скрим из `--tb-bg`, чтобы текст оставался читаемым. `AeroShards` единственный требует WebGPU и devDependency `vgpu`; без WebGPU фон просто не рисуется.
+Сторонние библиотеки в `Blocks/Using other libs` вызываются напрямую, без обёрток. Фоны react-bits рисуют в canvas/WebGL и не понимают `var()`, поэтому сторис читает `--tb-bg`, `--tb-text-primary` и `--tb-accent` через `getComputedStyle`, передаёт вычисленные значения в цветовые пропсы и пересчитывает их при смене `data-theme`. Поверх фона и под контентом — скрим из `--tb-bg`, чтобы текст оставался читаемым. `AeroShards` единственный требует WebGPU и devDependency `vgpu`; без WebGPU фон просто не рисуется.
 
 Компоненты react-bits применяются к нашим компонентам: `PixelCard` стоит в `media` у `DetailCard`, `ProfileCard` лежит поверх нашей карточки, `SwipeRow` получает наш контент, `TargetCursor` работает над нашими кнопками, `ElectricLogo` рисует наш логотип. Цвета темы передаются теми же hex-пропсами, что и у фонов. Вендорный CSS в `src/patterns/using-other-libs` — исходники библиотек, поэтому CSS-правила кита (hover, токены движения, ветвление по теме) к нему не применяются.
 
@@ -207,15 +207,15 @@ Storybook `Prebuilt` — сочетания примитивов и готовы
 
 ## Лицензии
 
-|                  | Лицензия                                                                |
-| ---------------- | ----------------------------------------------------------------------- |
-| Код              | MIT                                                                     |
-| Ant Design Icons | MIT, текст — [`LICENSES/AntDesign-MIT.txt`](LICENSES/AntDesign-MIT.txt) |
-| Manrope          | OFL                                                                     |
-| JetBrains Mono   | OFL                                                                     |
-| Linux Libertine  | GPL-2.0 с font exception, дополнительно OFL                             |
-| ReactBits        | MIT + Commons Clause, вендорные копии использованных компонентов        |
-| X6, JointJS      | MIT, MPL-2.0 — devDependencies, только примеры                          |
+|                 | Лицензия                                                                |
+| --------------- | ----------------------------------------------------------------------- |
+| Код             | MIT                                                                     |
+| Heroicons       | MIT, текст — [`LICENSES/Heroicons-MIT.txt`](LICENSES/Heroicons-MIT.txt) |
+| Manrope         | OFL                                                                     |
+| JetBrains Mono  | OFL                                                                     |
+| Linux Libertine | GPL-2.0 с font exception, дополнительно OFL                             |
+| ReactBits       | MIT + Commons Clause, вендорные копии использованных компонентов        |
+| X6, JointJS     | MIT, MPL-2.0 — devDependencies, только примеры                          |
 
 Полные тексты лицензий шрифтов лежат в `LICENSES/`.
-Сводка по шрифтам с правообладателями и источниками — в `THIRD-PARTY-NOTICES.md`.
+Правообладатели и источники шрифтов указаны в `README.md` и `LICENSES/`.

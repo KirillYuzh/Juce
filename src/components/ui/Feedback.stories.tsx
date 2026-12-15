@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CookieNotice, Tooltip } from './Feedback';
-import { Button } from './Button';
+import { Tooltip } from './tooltip';
+import { Button } from './button';
 
 const meta: Meta = {
   title: 'Primitives/Feedback',
@@ -11,21 +11,12 @@ type Story = StoryObj;
 
 export const Tooltips: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 24, paddingBlock: 48 }}>
+    <div className="flex gap-6 py-12">
       <Tooltip text="Примеры запускаются на JDK 21">
         <Button variant="secondary" size="m">
           Наведите на меня
         </Button>
       </Tooltip>
-    </div>
-  ),
-};
-
-export const Cookie: Story = {
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <div style={{ minHeight: '100vh' }}>
-      <CookieNotice />
     </div>
   ),
 };

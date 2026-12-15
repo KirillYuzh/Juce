@@ -1,49 +1,9 @@
+import { defaultLabels, type Labels } from './labels';
+
 export interface DateRange {
   from: Date | null;
   to: Date | null;
 }
-
-export const MONTHS_NOMINATIVE = [
-  'Январь',
-  'Февраль',
-  'Март',
-  'Апрель',
-  'Май',
-  'Июнь',
-  'Июль',
-  'Август',
-  'Сентябрь',
-  'Октябрь',
-  'Ноябрь',
-  'Декабрь',
-];
-
-export const MONTHS_GENITIVE = [
-  'января',
-  'февраля',
-  'марта',
-  'апреля',
-  'мая',
-  'июня',
-  'июля',
-  'августа',
-  'сентября',
-  'октября',
-  'ноября',
-  'декабря',
-];
-
-export const WEEKDAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-
-export const WEEKDAYS_FULL = [
-  'понедельник',
-  'вторник',
-  'среда',
-  'четверг',
-  'пятница',
-  'суббота',
-  'воскресенье',
-];
 
 export function toValidDate(date: Date | null | undefined): Date | null {
   return date instanceof Date && !Number.isNaN(date.getTime()) ? date : null;
@@ -161,21 +121,24 @@ export function getMonthWeeks(month: Date): Array<Array<Date | null>> {
   return weeks;
 }
 
-export function formatDate(date: Date): string {
+export function formatDate(date: Date, labels: Labels = defaultLabels): string {
   if (!toValidDate(date)) return '';
-  return `${date.getDate()} ${MONTHS_GENITIVE[date.getMonth()]} ${date.getFullYear()}`;
+  return `${date.getDate()} ${labels.monthsGenitive[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-export function formatDateFull(date: Date): string {
+export function formatDateFull(date: Date, labels: Labels = defaultLabels): string {
   if (!toValidDate(date)) return '';
-  return `${formatDate(date)}, ${WEEKDAYS_FULL[weekdayIndex(date)]}`;
+  return `${formatDate(date, labels)}, ${labels.weekdaysFull[weekdayIndex(date)]}`;
 }
 
-function formatDayMonth(date: Date): string {
-  return `${date.getDate()} ${MONTHS_GENITIVE[date.getMonth()]}`;
+function formatDayMonth(date: Date, labels: Labels): string {
+  return `${date.getDate()} ${labels.monthsGenitive[date.getMonth()]}`;
 }
 
-export function formatDateRange(range: DateRange | null | undefined): string {
+export function formatDateRange(
+  range: DateRange | null | undefined,
+  labels: Labels = defaultLabels
+): string {
   if (!range) return '';
   const from = toValidDate(range.from);
   const to = toValidDate(range.to);
@@ -183,15 +146,17 @@ export function formatDateRange(range: DateRange | null | undefined): string {
 
   if (from && to) {
     const [start, end] = isBefore(to, from) ? [to, from] : [from, to];
-    if (isSameDay(start, end)) return formatDate(start);
+    if (isSameDay(start, end)) return formatDate(start, labels);
     if (isSameMonth(start, end)) {
-      return `${start.getDate()} – ${end.getDate()} ${MONTHS_GENITIVE[end.getMonth()]} ${end.getFullYear()}`;
+      return `${start.getDate()} – ${end.getDate()} ${labels.monthsGenitive[end.getMonth()]} ${end.getFullYear()}`;
     }
     if (start.getFullYear() === end.getFullYear()) {
-      return `${formatDayMonth(start)} – ${formatDayMonth(end)} ${end.getFullYear()}`;
+      return `${formatDayMonth(start, labels)} – ${formatDayMonth(end, labels)} ${end.getFullYear()}`;
     }
-    return `${formatDate(start)} – ${formatDate(end)}`;
+    return `${formatDate(start, labels)} – ${formatDate(end, labels)}`;
   }
 
-  return from ? `с ${formatDate(from)}` : `по ${formatDate(to as Date)}`;
+  return from
+    ? `${labels.dateFrom} ${formatDate(from, labels)}`
+    : `${labels.dateTo} ${formatDate(to as Date, labels)}`;
 }

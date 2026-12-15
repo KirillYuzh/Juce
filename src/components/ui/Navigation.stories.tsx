@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Accordion, Tabs } from './Navigation';
+import { Accordion } from './accordion';
+import { Tabs } from './tabs';
 
 const meta: Meta = {
   title: 'Primitives/Navigation',
@@ -24,7 +25,7 @@ export const SegmentedTabs: Story = {
 export const UnderlineTabs: Story = {
   name: 'Underline',
   render: () => (
-    <div style={{ width: 720 }}>
+    <div className="w-[720px]">
       <Tabs
         variant="underline"
         defaultValue="code"
@@ -41,16 +42,7 @@ export const UnderlineTabs: Story = {
 
 export const AccordionExample: Story = {
   render: () => (
-    <div
-      style={{
-        width: 640,
-        padding: 24,
-        borderRadius: 24,
-        background: 'var(--tb-surface)',
-        border: '1px solid var(--tb-border)',
-        boxShadow: 'var(--tb-shadow-popover)',
-      }}
-    >
+    <div className="w-[640px] rounded-l border border-border bg-surface p-6 shadow-popover">
       <Accordion
         defaultOpenId="sources"
         items={[

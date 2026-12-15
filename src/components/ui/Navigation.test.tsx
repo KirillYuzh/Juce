@@ -1,13 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Accordion, Tabs } from './Navigation';
-
-const navigationCss = readFileSync(
-  resolve(process.cwd(), 'src/components/ui/Navigation.module.css'),
-  'utf8'
-);
+import { Accordion } from './accordion';
+import { Tabs } from './tabs';
 
 const items = [
   { id: 'java', label: 'Java', content: 'Первый раздел' },
@@ -104,6 +98,16 @@ describe('Tabs', () => {
     expect(third.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel').textContent).toBe('Третий раздел');
   });
+
+  it('выбирает первую вкладку, когда items приходят после монтирования', () => {
+    const { rerender } = render(<Tabs items={[]} label="Разделы" />);
+
+    rerender(<Tabs items={items} label="Разделы" />);
+
+    const [first] = screen.getAllByRole('tab');
+    expect(first?.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').textContent).toBe('Первый раздел');
+  });
 });
 
 const accordionItems = [
@@ -134,6 +138,27 @@ describe('Accordion', () => {
     expect(second.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('multiple отдаёт наружу весь массив id и принимает controlled openIds', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Accordion items={accordionItems} multiple openIds={['a']} onOpenChange={onChange} />
+    );
+    const [first, second] = screen.getAllByRole('button');
+
+    fireEvent.click(second);
+
+    expect(onChange).toHaveBeenCalledWith(['a', 'b']);
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+    expect(second.getAttribute('aria-expanded')).toBe('false');
+
+    rerender(
+      <Accordion items={accordionItems} multiple openIds={['a', 'b']} onOpenChange={onChange} />
+    );
+
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('defaultOpenIds раскрывает несколько пунктов без multiple', () => {
     render(<Accordion items={accordionItems} defaultOpenIds={['a', 'b']} />);
 
@@ -155,12 +180,26 @@ describe('Accordion', () => {
 
 describe('Navigation: CSS', () => {
   it('включает display сетки только у видимой панели', () => {
-    expect(navigationCss).toMatch(/\.accordionPanel:not\(\[hidden\]\)\s*\{[^}]*display:\s*grid/);
+    render(<Accordion items={accordionItems} defaultOpenId="a" />);
+
+    const openPanel = screen
+      .getByText('Тело A')
+      .closest<HTMLElement>('[data-slot="accordion-content"]');
+    const closedPanel = screen
+      .getByText('Тело B')
+      .closest<HTMLElement>('[data-slot="accordion-content"]');
+
+    expect(openPanel?.className).toContain('data-[state=open]:grid');
+    expect(openPanel?.hasAttribute('hidden')).toBe(false);
+    expect(closedPanel?.hasAttribute('hidden')).toBe(true);
   });
 
   it('держит кольцо фокуса внутри прокручиваемых underline-табов', () => {
-    expect(navigationCss).toMatch(
-      /\.tabs\[data-variant='underline'\]\s+\.tab:focus-visible\s*\{[^}]*outline-offset:\s*-2px/
-    );
+    render(<Tabs variant="underline" items={items} label="Разделы" />);
+
+    const [tab] = screen.getAllByRole('tab');
+
+    expect(tab.className).toContain('focus-visible:focus-outline');
+    expect(tab.className).toContain('focus-visible:-outline-offset-2');
   });
 });

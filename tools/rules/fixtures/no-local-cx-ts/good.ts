@@ -1,3 +1,3 @@
-import { cx } from '../../../../src/lib/cx';
+import { cn } from '../../../../src/lib/cn';
 
-export const className = cx('a', 'b');
+export const className = cn('a', 'b');

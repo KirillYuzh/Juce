@@ -8,7 +8,7 @@ import {
   CarouselNext,
   CarouselPrevious,
   type CarouselApi,
-} from './Carousel';
+} from './carousel';
 
 const meta: Meta<typeof Carousel> = {
   title: 'Primitives/Carousel',

@@ -5,16 +5,27 @@ description: Images, gallery, carousel and code blocks.
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-`Image`, `PhotoGallery`, `Carousel` and `CodeBlock` show media and code.
+`Image`, `PhotoGallery`, `Carousel` and `CodeBlock` show media and code, and `MediaCard` builds a media tile with a title, author and footer.
 
 ## When to use
 
-`Image` for one picture, `PhotoGallery` for a grid with a viewer, `Carousel` for slides, `CodeBlock` for a listing with highlighting and copy.
+`Image` for one picture, `MediaCard` for a media tile with an author, `PhotoGallery` for a grid with a viewer, `Carousel` for slides, `CodeBlock` for a listing with highlighting and copy.
 
 ## Import
 
 ```tsx
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, CodeBlock, CodeBlockContent, Image, PhotoGallery } from 'juce-ui';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CodeBlock,
+  CodeBlockContent,
+  Image,
+  MediaCard,
+  PhotoGallery,
+} from 'juce-ui';
 ```
 
 ## Example
@@ -26,11 +37,20 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
   </CarouselContent>
   <CarouselPrevious /><CarouselNext />
 </Carousel>
+<MediaCard
+  image="/cover.png"
+  alt="Cover"
+  title="Release notes"
+  author={{ name: "Anna Smith", src: "/avatar.webp" }}
+  footer={<span>12 views</span>}
+/>
 ```
 
 ## States
 
 - `Image alt` is required, `ratio` is `auto`, `square`, `video` or `photo`, `placeholder` shows while loading, `fallback` on error.
+- `MediaCard` takes `image`, `alt`, `title`, `badge`, `author`, `footer`, `ratio`, `interactive`, `starred`, `onStarToggle` and `starLabel`.
+- `MediaCard footer` starts with `AvatarName` on the left and the rest goes to the right; passing `footer` requires `author` by the type.
 - `PhotoGallery items` takes `src`, `alt`, `caption` and `fallback`, `columns` takes 2, 3 or 4.
 - `Carousel orientation` is `horizontal` or `vertical`, `opts` sets `loop` and `align`, `setApi` gives control.
 - `CarouselItem basis` sets the slide width, `CarouselDots` hides when there is one slide.
@@ -40,6 +60,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 ## Accessibility
 
 - `Image` requires `alt`, a decorative picture takes an empty `alt`.
+- `MediaCard` renders the title as `h3`, labels the star button and needs `alt` for a meaningful image; the author name is read from the visible `AvatarName` text.
 - Gallery buttons are labelled, arrows step photos in the viewer too.
 - `CarouselContent` scrolls with arrow keys and Home/End, slides have the group role.
 - `CodeBlockContent` is a group with a label and focus, copying is announced with `role="status"`.
@@ -47,9 +68,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 ## Bad practices
 
 - Leave `alt` empty on a meaningful picture.
+- Put the author inside `footer`. The left side already renders `AvatarName`, `footer` is only the right side.
 - Load every gallery photo at once. `Image` defaults to `loading="lazy"`.
 - Wrap code in your own `pre`. Use `CodeBlock`.
 
 ## Storybook
 
-Examples in Storybook: <StoryLink id="primitives-image--default">Image</StoryLink>, <StoryLink id="primitives-photo-gallery--default">Gallery</StoryLink>, <StoryLink id="primitives-carousel--default">Carousel</StoryLink>, <StoryLink id="primitives-code-block--basic">Code</StoryLink>.
+Examples in Storybook: <StoryLink id="primitives-image--default">Image</StoryLink>, <StoryLink id="blocks-media-card--default">MediaCard</StoryLink>, <StoryLink id="blocks-photo-gallery--default">Gallery</StoryLink>, <StoryLink id="primitives-carousel--default">Carousel</StoryLink>, <StoryLink id="primitives-code-block--basic">Code</StoryLink>.

@@ -23,9 +23,9 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
-} from './Sidebar';
-import { Icon } from './Icon';
-import { Skeleton } from './Display';
+} from './sidebar';
+import { Icon } from './icon';
+import { Skeleton } from './skeleton';
 
 const meta: Meta = {
   title: 'Primitives/Sidebar',

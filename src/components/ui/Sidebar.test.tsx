@@ -1,34 +1,28 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
-} from './Sidebar';
+} from './sidebar';
 import { LabelsProvider } from '../../lib/labels';
 
-const cssSource = readFileSync(
-  resolve(process.cwd(), 'src/components/ui/Sidebar.module.css'),
-  'utf8'
-);
-
-function ruleBody(selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const body = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(cssSource)?.[1];
-  if (body === undefined) throw new Error(`нет правила «${selector}»`);
-  return body;
-}
-
-function px(body: string, property: string): number {
-  const value = new RegExp(`${property}:\\s*(-?\\d+)px`).exec(body)?.[1];
-  if (value === undefined) throw new Error(`нет «${property}» в px: ${body}`);
-  return Number(value);
+function tailwindScale(token: string): number {
+  const match = /(\d+(?:\.\d+)?)$/.exec(token);
+  if (!match) throw new Error(`нет шкалы в «${token}»`);
+  return Number(match[1]) * 4;
 }
 
 beforeEach(() => {
@@ -83,35 +77,42 @@ describe('Sidebar в режиме collapsed + icon', () => {
     expect(screen.getByRole('button', { name: 'Профиль' })).toBeTruthy();
   });
 
-  it('прячет .menuLabel визуально, а не через display: none', () => {
-    const rule = cssSource.match(
-      /\.sidebar\[data-state='collapsed'\]\[data-collapsible='icon'\] \.menuLabel\s*\{([^}]*)\}/
-    );
-    const body = rule?.[1] ?? '';
+  it('прячет подпись меню визуально, а не через display: none', () => {
+    render(<CollapsedIconSidebar />);
+    const label = document.querySelector('[data-slot="sidebar-menu-label"]');
+    if (!label) throw new Error('нет подписи меню');
+    const classes = label.className.split(/\s+/);
 
-    expect(rule).not.toBeNull();
-    expect(body).not.toContain('display: none');
-    for (const declaration of [
-      'position: absolute',
-      'width: 1px',
-      'height: 1px',
-      'margin: -1px',
-      'padding: 0',
-      'overflow: hidden',
-      'clip-path: inset(50%)',
-      'white-space: nowrap',
-      'border: 0',
-    ]) {
-      expect(body).toContain(declaration);
-    }
+    expect(classes).toContain('group-data-[collapsed=icon]/sidebar:sr-only');
+    expect(classes).not.toContain('hidden');
+    expect(label.textContent).toBe('Профиль');
   });
 
-  it('оставляет .groupLabel, .menuBadge и .menuAction скрытыми', () => {
-    const rule = cssSource.match(
-      /\.sidebar\[data-state='collapsed'\]\[data-collapsible='icon'\] \.groupLabel,\s*\.sidebar\[data-state='collapsed'\]\[data-collapsible='icon'\] \.menuBadge,\s*\.sidebar\[data-state='collapsed'\]\[data-collapsible='icon'\] \.menuAction\s*\{([^}]*)\}/
+  it('оставляет group label, badge и action скрытыми', () => {
+    render(
+      <SidebarProvider defaultOpen={false}>
+        <Sidebar collapsible="icon">
+          <SidebarGroup>
+            <SidebarGroupLabel>Разделы</SidebarGroupLabel>
+            <SidebarContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton icon={<span />}>Профиль</SidebarMenuButton>
+                  <SidebarMenuBadge>12</SidebarMenuBadge>
+                  <SidebarMenuAction aria-label="Настройки" />
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarContent>
+          </SidebarGroup>
+        </Sidebar>
+      </SidebarProvider>
     );
 
-    expect(rule?.[1]).toContain('display: none');
+    for (const slot of ['sidebar-group-label', 'sidebar-menu-badge', 'sidebar-menu-action']) {
+      const node = document.querySelector(`[data-slot="${slot}"]`);
+      if (!node) throw new Error(`нет ${slot}`);
+      expect(node.className).toContain('group-data-[collapsed=icon]/sidebar:hidden');
+    }
   });
 });
 
@@ -146,8 +147,14 @@ describe('SidebarRail', () => {
   });
 
   it('держит хитзону не уже 24px при видимых 10px', () => {
-    const inset = -px(ruleBody('.rail::before'), 'left');
-    expect(px(ruleBody('.rail'), 'width') + 2 * inset).toBeGreaterThanOrEqual(24);
+    render(<Rail />);
+    const rail = screen.getByRole('button', { name: 'Свернуть панель' });
+    const tokens = rail.className.split(/\s+/);
+    const width = tokens.find((token) => /^w-\d+(?:\.\d+)?$/.test(token));
+    const inset = tokens.find((token) => token.startsWith('before:-inset-x-'));
+    if (!width || !inset) throw new Error('нет размеров rail');
+
+    expect(tailwindScale(width) + 2 * Math.abs(tailwindScale(inset))).toBeGreaterThanOrEqual(24);
   });
 });
 
@@ -259,13 +266,37 @@ describe('Sidebar', () => {
   });
 
   it('красит активную подпись ссылочным токеном вместо акцентного', () => {
-    for (const selector of [
-      '.menuButton[data-active]',
-      '.menuButton[data-active] .menuLabel',
-      '.menuSubButton[data-active]',
-      '.menuSubButton[data-active] .menuLabel',
-    ]) {
-      expect(ruleBody(selector)).toContain('color: var(--tb-text-link)');
+    const { container } = render(
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton isActive>Профиль</SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuSub>
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton isActive>Java</SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              </SidebarMenuSub>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </Sidebar>
+      </SidebarProvider>
+    );
+    const buttons = Array.from(
+      container.querySelectorAll(
+        '[data-slot="sidebar-menu-button"], [data-slot="sidebar-menu-sub-button"]'
+      )
+    );
+
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      expect(button.getAttribute('data-active')).toBe('true');
+      expect(button.className).toContain('data-[active]:text-link');
+      expect(button.className).not.toContain('text-accent');
+      const label = button.querySelector('[data-slot="sidebar-menu-label"]');
+      expect(label?.className).toContain('text-link');
     }
   });
 });
@@ -373,6 +404,38 @@ describe('Sidebar в мобильном режиме', () => {
 
     expect(fireEvent.keyDown(last, { key: 'Tab' })).toBe(true);
     expect(document.activeElement).toBe(last);
+  });
+
+  it('сбрасывает drawer при выходе с мобильного брейкпоинта', () => {
+    let matches = true;
+    let notify: (() => void) | null = null;
+    const query = {
+      get matches() {
+        return matches;
+      },
+      media: '(max-width: 767px)',
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: (_type: string, listener: () => void) => {
+        notify = listener;
+      },
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    };
+    window.matchMedia = (() => query) as unknown as typeof window.matchMedia;
+
+    render(<MobileSidebar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Переключить панель' }));
+    expect(screen.getByRole('dialog', { name: 'Боковая панель' })).toBeTruthy();
+
+    act(() => {
+      matches = false;
+      notify?.();
+    });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('aside')).toBeTruthy();
   });
 });
 

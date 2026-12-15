@@ -2,6 +2,53 @@
 
 Формат по [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии по [SemVer](https://semver.org/lang/ru/).
 
+## [0.7.0] - 2026-12-15
+
+### Добавлено
+
+- `AvatarName`: аватар с именем; свойства `src`, `name`, `initials`, `alt`, `size`, `nameClassName`, `className`. Пустое имя заменяется на `labels.anonymousUser` (`defaultLabels.anonymousUser = 'Без имени'`), инициалы выводятся из имени, если не переданы. Аватар декоративный, имя несёт видимый текст.
+- Ключ `Labels.anonymousUser` для запасного имени в `AvatarName`.
+- История Storybook `primitives-display--avatar-names`.
+
+### Изменено
+
+- `MediaCard`: вместо `meta` и `footerRight` теперь `author` и `footer`. Слева в подвале всегда `AvatarName`, справа `footer`; при переданном `footer` поле `author` обязательно по типу.
+- `SectionHeading`: промежуток между заголовком и подзаголовком вырос с 4px до 12px.
+- Готовые компоненты переехали из слоя `prebuilt` в `src/components/blocks`; раздел Storybook `Prebuilt` переименован в `Blocks`, категории историй собраны в `Foundations`, `Primitives`, `Blocks`, `Chat` и `Utilities`.
+
+### Удалено
+
+- `Input`: вариант `radius="pill"`. Остальные компоненты `pill` по-прежнему принимают.
+- Слой `prebuilt` и его CSS-модули.
+
+### Исправлено
+
+- `Chat`: меню действий в списке чатов рисуется через портал над слоем модалок с фоном `bg-surface` и не обрезается боковой панелью.
+- `Input`: исправлена геометрия поля с плавающей подписью.
+- Аудит: исправлены тема и первый кадр при SSR, порядок слоёв оверлеев, тексты и доступные имена переведены на `useLabels`, добавлены тесты.
+
+### Миграция с 0.6.2
+
+`MediaCard`: `meta` и `footerRight` заменены на `author` и `footer` (`meta`/`footerRight` → `author`/`footer`). Слева в подвале всегда `AvatarName`, справа `footer`; если передан `footer`, `author` обязателен.
+
+```tsx
+// было
+<MediaCard
+  title="Статья"
+  meta="12 просмотров"
+  footerRight={<Icon name="eye" />}
+/>
+
+// стало
+<MediaCard
+  title="Статья"
+  author={{ name: 'Анна Смирнова' }}
+  footer={<span><Icon name="eye" /> 12</span>}
+/>
+```
+
+`Input` больше не принимает `radius="pill"`. Уберите это значение у поля; допустимы `xxs`, `xs`, `s`, `m`, `l`.
+
 ## [0.6.2] - 2026-12-01
 
 ### Исправлено

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './Collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 
 describe('Collapsible', () => {
   it('не держит aria-controls, пока панель не смонтирована', () => {

@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
+import tailwindcss from '@tailwindcss/vite';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
@@ -9,6 +10,7 @@ const config: StorybookConfig = {
   },
   staticDirs: ['../public'],
   viteFinal: (config) => {
+    config.plugins = [...(config.plugins ?? []), tailwindcss()];
     config.server ??= {};
     config.server.watch ??= {};
     const ignored = config.server.watch.ignored;

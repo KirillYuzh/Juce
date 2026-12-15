@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Tooltip } from './Feedback';
+import { Tooltip } from './tooltip';
 
 const tooltip = () => {
   const element = document.querySelector('[role="tooltip"]');

@@ -1,7 +1,7 @@
-export type { ChartCurve, ChartRow, ChartSeries, TooltipIndicator } from './chartUtils';
-export { ChartLegend, ChartTooltip } from './ChartParts';
-export type { ChartLegendProps, ChartTooltipProps, ChartTooltipRow } from './ChartParts';
-export * from './AreaChart';
-export * from './LineChart';
-export * from './BarChart';
-export * from './PieChart';
+export type { ChartCurve, ChartRow, ChartSeries, TooltipIndicator } from './chart-utils';
+export { ChartLegend, ChartTooltip } from './chart-parts';
+export type { ChartLegendProps, ChartTooltipProps, ChartTooltipRow } from './chart-parts';
+export * from './area-chart';
+export * from './line-chart';
+export * from './bar-chart';
+export * from './pie-chart';

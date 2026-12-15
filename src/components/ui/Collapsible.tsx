@@ -5,9 +5,10 @@ import {
   type ComponentProps,
   type HTMLAttributes,
 } from 'react';
-import { cx } from '../../lib/cx';
+import { cn } from '../../lib/cn';
 import { useControllableState } from '../../lib/use-controllable-state';
 import { useDomId } from '../../lib/use-id';
+import { Button } from './button';
 
 interface CollapsibleContextValue {
   open: boolean;
@@ -45,7 +46,12 @@ export function Collapsible({
     <CollapsibleContext.Provider
       value={{ open: current, contentId: `collapsible-${reactId}`, keepMounted, setOpen }}
     >
-      <div {...rest} className={cx(className)} data-state={current ? 'open' : 'closed'}>
+      <div
+        data-slot="collapsible"
+        {...rest}
+        className={cn(className)}
+        data-state={current ? 'open' : 'closed'}
+      >
         {children}
       </div>
     </CollapsibleContext.Provider>
@@ -66,10 +72,16 @@ export function CollapsibleTrigger({
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   const { open, contentId, keepMounted, setOpen } = useCollapsible('CollapsibleTrigger');
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="auto"
+      data-slot="collapsible-trigger"
       {...rest}
       type="button"
-      className={className}
+      className={cn(
+        'justify-start gap-0 rounded-none whitespace-normal font-normal leading-normal hover:bg-transparent',
+        className
+      )}
       aria-expanded={open}
       aria-controls={open || keepMounted ? contentId : undefined}
       data-state={open ? 'open' : 'closed'}
@@ -79,7 +91,7 @@ export function CollapsibleTrigger({
       }}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -94,9 +106,10 @@ export function CollapsibleContent({
 
   return (
     <div
+      data-slot="collapsible-content"
       {...rest}
       id={contentId}
-      className={className}
+      className={cn(className)}
       data-state={open ? 'open' : 'closed'}
       hidden={!open}
       inert={!open}

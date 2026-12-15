@@ -12,9 +12,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import styles from './Carousel.module.css';
-import { IconButton } from './Button';
-import { cx } from '../../lib/cx';
+import { cn } from '../../lib/cn';
+import { Button } from './button';
+import { IconButton } from './icon-button';
 import { clamp } from '../../lib/clamp';
 import { useLabels } from '../../lib/labels';
 
@@ -86,6 +86,7 @@ export function Carousel({
   const [atEnd, setAtEnd] = useState(false);
 
   const loop = opts?.loop ?? false;
+  const align = opts?.align ?? 'start';
 
   const items = useCallback(
     () => Array.from(trackRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []),
@@ -127,10 +128,16 @@ export function Carousel({
       const target = clamp(index, 0, list.length - 1);
       const item = list[target];
       if (!item) return;
-      const start = itemStart(item);
-      viewport.scrollTo(orientation === 'horizontal' ? { left: start } : { top: start });
+      const base = itemStart(item);
+      const horizontal = orientation === 'horizontal';
+      const viewportSize = horizontal ? viewport.clientWidth : viewport.clientHeight;
+      const itemSize = horizontal ? item.offsetWidth : item.offsetHeight;
+      const shift =
+        align === 'center' ? (viewportSize - itemSize) / 2 : align === 'end' ? viewportSize - itemSize : 0;
+      const start = Math.max(0, base - shift);
+      viewport.scrollTo(horizontal ? { left: start } : { top: start });
     },
-    [items, itemStart, orientation]
+    [align, items, itemStart, orientation]
   );
 
   const api = useMemo<CarouselApi>(() => {
@@ -222,7 +229,8 @@ export function Carousel({
       }}
     >
       <div
-        className={cx(styles.root, className)}
+        data-slot="carousel"
+        className={cn('relative', className)}
         data-orientation={orientation}
         role="region"
         aria-roledescription={roleDescription ?? labels.carouselRole}
@@ -248,13 +256,14 @@ export function CarouselContent({
   const { orientation, viewportRef, trackRef, api } = useCarousel('CarouselContent');
   const slides = Children.toArray(children);
   const total = slides.length;
+  const vertical = orientation === 'vertical';
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(event);
     if (event.defaultPrevented) return;
     if (event.target !== event.currentTarget) return;
-    const previous = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
-    const next = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
+    const previous = vertical ? 'ArrowUp' : 'ArrowLeft';
+    const next = vertical ? 'ArrowDown' : 'ArrowRight';
     if (event.key === previous) {
       event.preventDefault();
       api.scrollPrev();
@@ -276,12 +285,23 @@ export function CarouselContent({
   return (
     <div
       ref={viewportRef}
-      className={cx(styles.viewport, className)}
+      data-slot="carousel-content"
+      className={cn(
+        '[border-radius:inherit] [scrollbar-width:none] outline-none [&::-webkit-scrollbar]:hidden focus-visible:focus-outline',
+        vertical
+          ? 'h-full overflow-x-hidden overflow-y-auto snap-y snap-mandatory'
+          : 'overflow-x-auto overflow-y-hidden snap-x snap-mandatory',
+        className
+      )}
       tabIndex={0}
       {...rest}
       onKeyDown={onKeyDown}
     >
-      <div ref={trackRef} className={styles.track}>
+      <div
+        ref={trackRef}
+        data-slot="carousel-track"
+        className={cn('relative flex gap-4', vertical && 'flex-col')}
+      >
         {slides.map((child, index) =>
           isValidElement(child) && child.type === CarouselItem
             ? cloneElement(child as ReactElement<CarouselItemProps>, {
@@ -318,7 +338,8 @@ export function CarouselItem({
   return (
     <div
       data-carousel-item
-      className={cx(styles.item, className)}
+      data-slot="carousel-item"
+      className={cn('min-w-0 shrink-0 grow-0 basis-full snap-start', className)}
       style={{ flexBasis: basis, ...style }}
       role="group"
       aria-roledescription={slideRoleDescription}
@@ -327,6 +348,23 @@ export function CarouselItem({
     >
       {children}
     </div>
+  );
+}
+
+function navClass(orientation: CarouselOrientation, side: 'prev' | 'next', className?: string) {
+  return cn(
+    'absolute z-[2] rounded-circle bg-surface shadow-control inset-ring-1 inset-ring-border-control transition-shadow duration-fast hover:bg-surface enabled:hover:shadow-card enabled:hover:inset-ring-border-strong disabled:opacity-40',
+    orientation === 'horizontal'
+      ? 'top-1/2 -translate-y-1/2'
+      : 'left-1/2 -translate-x-1/2 [&_svg]:rotate-90',
+    orientation === 'horizontal'
+      ? side === 'prev'
+        ? 'left-2'
+        : 'right-2'
+      : side === 'prev'
+        ? 'top-2'
+        : 'bottom-2',
+    className
   );
 }
 
@@ -342,7 +380,7 @@ export function CarouselPrevious({
       {...rest}
       icon="chevronLeft"
       label={label ?? labels.previousSlide}
-      className={cx(styles.nav, styles.prev, className)}
+      className={navClass(orientation, 'prev', className)}
       data-orientation={orientation}
       disabled={atStart}
       onClick={api.scrollPrev}
@@ -362,7 +400,7 @@ export function CarouselNext({
       {...rest}
       icon="chevronRight"
       label={label ?? labels.nextSlide}
-      className={cx(styles.nav, styles.next, className)}
+      className={navClass(orientation, 'next', className)}
       data-orientation={orientation}
       disabled={atEnd}
       onClick={api.scrollNext}
@@ -387,12 +425,21 @@ export function CarouselDots({ className, ...rest }: React.HTMLAttributes<HTMLDi
   const active = Math.min(state.index, state.count - 1);
 
   return (
-    <div className={cx(styles.dots, className)} {...rest}>
+    <div
+      data-slot="carousel-dots"
+      className={cn('mt-4 flex justify-center gap-5', className)}
+      {...rest}
+    >
       {Array.from({ length: state.count }, (_, dot) => (
-        <button
+        <Button
           key={dot}
-          type="button"
-          className={cx(styles.dot, dot === active && styles.dotActive)}
+          variant="ghost"
+          size="s"
+          data-slot="carousel-dot"
+          className={cn(
+            'relative h-1.5 w-1.5 cursor-pointer rounded-circle border-0 bg-gray-500 p-0 transition-[width,background-color] duration-base after:absolute after:-inset-2.5 hover:bg-foreground focus-visible:focus-outline',
+            dot === active && 'w-[18px] rounded-xxs bg-primary hover:bg-primary'
+          )}
           aria-label={labels.slide(dot + 1)}
           aria-current={dot === active}
           onClick={() => api.scrollTo(dot)}

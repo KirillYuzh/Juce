@@ -9,11 +9,11 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import styles from './Sidebar.module.css';
-import { IconButton } from './Button';
-import { Skeleton } from './Display';
-import { Text } from './Typography';
-import { cx } from '../../lib/cx';
+import { cn } from '../../lib/cn';
+import { Button } from './button';
+import { IconButton } from './icon-button';
+import { Skeleton } from './skeleton';
+import { Text } from './text';
 import { useDomId } from '../../lib/use-id';
 import { safeHref } from '../../lib/url';
 import { withoutAnchorProps } from '../../lib/link';
@@ -25,6 +25,14 @@ export const SIDEBAR_WIDTH = '16rem';
 export const SIDEBAR_WIDTH_MOBILE = '18rem';
 export const SIDEBAR_WIDTH_ICON = '3.25rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
+const MOBILE_QUERY = '(max-width: 767px)';
+const rawButtonReset =
+  'justify-start gap-0 rounded-none whitespace-normal font-normal leading-normal hover:bg-transparent disabled:cursor-pointer disabled:opacity-100';
+
+function matchesMobileViewport(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
 
 interface SidebarContextValue {
   open: boolean;
@@ -68,7 +76,7 @@ export function SidebarProvider({
     onChange: onOpenChange,
   });
   const [openMobile, setOpenMobile] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(matchesMobileViewport);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasMobileOpen = useRef(false);
@@ -80,8 +88,13 @@ export function SidebarProvider({
   }, [isMobile, setOpen]);
 
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 767px)');
-    const apply = () => setIsMobile(query.matches);
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(MOBILE_QUERY);
+    const apply = () => {
+      const next = query.matches;
+      setIsMobile(next);
+      if (!next) setOpenMobile(false);
+    };
     apply();
     query.addEventListener('change', apply);
     return () => query.removeEventListener('change', apply);
@@ -144,7 +157,8 @@ export function SidebarProvider({
     <SidebarContext.Provider value={value}>
       <div
         ref={rootRef}
-        className={cx(styles.provider, className)}
+        data-slot="sidebar-provider"
+        className={cn('flex min-h-full w-full bg-background', className)}
         style={
           {
             '--sidebar-width': SIDEBAR_WIDTH,
@@ -174,6 +188,7 @@ export function Sidebar({
   variant = 'sidebar',
   collapsible = 'offcanvas',
   className,
+  onClick,
   ...rest
 }: SidebarProps) {
   const { state, openMobile, setOpenMobile, isMobile, sidebarId, triggerRef } = useSidebar();
@@ -222,7 +237,7 @@ export function Sidebar({
 
   const content = (
     <>
-      <span id={titleId} className={styles.srOnly}>
+      <span id={titleId} className="tb-visually-hidden">
         {labels.sidebar}
       </span>
       {children}
@@ -235,7 +250,7 @@ export function Sidebar({
       <dialog
         ref={dialogRef}
         id={sidebarId}
-        className={cx(styles.sidebar, styles.drawer, className)}
+        data-slot="sidebar"
         data-state="expanded"
         data-side={side}
         data-variant={variant}
@@ -243,8 +258,16 @@ export function Sidebar({
         data-mobile
         aria-modal="true"
         aria-labelledby={titleId}
+        className={cn(
+          'group/sidebar fixed top-0 bottom-0 z-60 m-0 flex h-full max-h-none max-w-none w-(--sidebar-width-mobile) flex-none flex-col border-0 bg-muted p-0 text-foreground shadow-modal transition-[width,margin,transform] duration-base ease-standard backdrop:bg-overlay',
+          side === 'right' ? 'right-0 left-auto' : 'left-0 right-auto',
+          variant === 'inset' && 'bg-background',
+          className
+        )}
         {...rest}
         onClick={(event) => {
+          onClick?.(event);
+          if (event.defaultPrevented) return;
           if (event.target !== event.currentTarget) return;
           const rect = event.currentTarget.getBoundingClientRect();
           const outside =
@@ -261,17 +284,35 @@ export function Sidebar({
   }
 
   const closed = collapsible === 'offcanvas' && state === 'collapsed';
+  const iconCollapsed = state === 'collapsed' && collapsible === 'icon';
+  const offcanvasCollapsed = state === 'collapsed' && collapsible === 'offcanvas';
+  const bordered = variant === 'sidebar';
 
   return (
     <aside
       id={sidebarId}
-      className={cx(styles.sidebar, className)}
+      data-slot="sidebar"
       data-state={state}
       data-side={side}
       data-variant={variant}
       data-collapsible={collapsible}
+      data-collapsed={iconCollapsed ? 'icon' : undefined}
       aria-labelledby={titleId}
       inert={closed || undefined}
+      className={cn(
+        'group/sidebar relative flex w-(--sidebar-width) flex-none flex-col bg-muted transition-[width,margin,transform] duration-base ease-standard',
+        bordered
+          ? side === 'right'
+            ? 'order-2 border-l border-border'
+            : 'border-r border-border'
+          : side === 'right' && 'order-2',
+        variant === 'floating' && 'm-2 rounded-popover shadow-card',
+        variant === 'inset' && 'bg-background',
+        offcanvasCollapsed &&
+          (side === 'right' ? '-mr-(--sidebar-width)' : '-ml-(--sidebar-width)'),
+        iconCollapsed && 'w-(--sidebar-width-icon)',
+        className
+      )}
       {...rest}
     >
       {content}
@@ -282,6 +323,7 @@ export function Sidebar({
 export function SidebarTrigger({
   label,
   className,
+  onClick,
   ...rest
 }: Omit<React.ComponentProps<typeof IconButton>, 'icon' | 'label'> & { label?: string }) {
   const labels = useLabels();
@@ -294,16 +336,24 @@ export function SidebarTrigger({
       icon="menu"
       label={label ?? labels.toggleSidebar}
       variant="plain"
-      className={cx(styles.trigger, className)}
+      className={cn('flex-none', className)}
       aria-expanded={expanded}
-      onClick={toggleSidebar}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        toggleSidebar();
+      }}
     />
   );
 }
 
 export function SidebarInset({ children, className, ...rest }: React.HTMLAttributes<HTMLElement>) {
   return (
-    <main className={cx(styles.inset, className)} {...rest}>
+    <main
+      data-slot="sidebar-inset"
+      className={cn('flex min-h-0 min-w-0 flex-1 flex-col bg-background', className)}
+      {...rest}
+    >
       {children}
     </main>
   );
@@ -315,7 +365,14 @@ export function SidebarHeader({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.header, className)} {...rest}>
+    <div
+      data-slot="sidebar-header"
+      className={cn(
+        'flex flex-none flex-col gap-2 px-3 py-4 group-data-[collapsed=icon]/sidebar:px-2',
+        className
+      )}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -327,7 +384,14 @@ export function SidebarFooter({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.footer, className)} {...rest}>
+    <div
+      data-slot="sidebar-footer"
+      className={cn(
+        'mt-auto flex flex-none flex-col gap-2 px-3 py-4 group-data-[collapsed=icon]/sidebar:px-2',
+        className
+      )}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -339,14 +403,24 @@ export function SidebarContent({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.content, className)} {...rest}>
+    <div
+      data-slot="sidebar-content"
+      className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2', className)}
+      {...rest}
+    >
       {children}
     </div>
   );
 }
 
 export function SidebarSeparator({ className, ...rest }: React.HTMLAttributes<HTMLHRElement>) {
-  return <hr className={cx(styles.separator, className)} {...rest} />;
+  return (
+    <hr
+      data-slot="sidebar-separator"
+      className={cn('mx-3 my-2 border-0 border-t border-border', className)}
+      {...rest}
+    />
+  );
 }
 
 export function SidebarGroup({
@@ -355,7 +429,11 @@ export function SidebarGroup({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.group, className)} {...rest}>
+    <div
+      data-slot="sidebar-group"
+      className={cn('relative flex flex-col gap-1 py-1', className)}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -372,7 +450,11 @@ export function SidebarGroupLabel({
       size="xs"
       weight="medium"
       tone="muted"
-      className={cx(styles.groupLabel, className)}
+      data-slot="sidebar-group-label"
+      className={cn(
+        'px-2.5 py-1 tracking-wide uppercase whitespace-nowrap group-data-[collapsed=icon]/sidebar:hidden',
+        className
+      )}
       {...rest}
     >
       {children}
@@ -386,9 +468,20 @@ export function SidebarGroupAction({
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className={cx(styles.groupAction, className)} {...rest}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="auto"
+      data-slot="sidebar-group-action"
+      className={cn(
+        rawButtonReset,
+        'absolute right-3 inline-flex size-6 cursor-pointer items-center justify-center rounded-xs border-0 bg-transparent text-muted-foreground transition-colors duration-fast hover:bg-gray-100 hover:text-foreground focus-visible:focus-outline',
+        className
+      )}
+      {...rest}
+    >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -398,7 +491,7 @@ export function SidebarGroupContent({
   ...rest
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx(styles.groupContent, className)} {...rest}>
+    <div data-slot="sidebar-group-content" className={cn('flex flex-col', className)} {...rest}>
       {children}
     </div>
   );
@@ -410,7 +503,11 @@ export function SidebarMenu({
   ...rest
 }: React.HTMLAttributes<HTMLUListElement>) {
   return (
-    <ul className={cx(styles.menu, className)} {...rest}>
+    <ul
+      data-slot="sidebar-menu"
+      className={cn('m-0 flex list-none flex-col gap-0.5 p-0', className)}
+      {...rest}
+    >
       {children}
     </ul>
   );
@@ -422,7 +519,7 @@ export function SidebarMenuItem({
   ...rest
 }: React.HTMLAttributes<HTMLLIElement>) {
   return (
-    <li className={cx(styles.menuItem, className)} {...rest}>
+    <li data-slot="sidebar-menu-item" className={cn('relative', className)} {...rest}>
       {children}
     </li>
   );
@@ -440,6 +537,12 @@ export interface SidebarMenuButtonProps
   icon?: ReactNode;
 }
 
+const menuButtonClass =
+  'group flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-control border-0 bg-transparent px-2.5 py-1.5 text-left no-underline transition-colors duration-fast text-muted-foreground hover:bg-gray-100 hover:text-foreground data-[active]:bg-secondary data-[active]:text-link data-[active]:hover:bg-secondary focus-visible:focus-outline group-data-[collapsed=icon]/sidebar:justify-center group-data-[collapsed=icon]/sidebar:p-1.5';
+
+const menuLabelBase =
+  'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap transition-colors duration-fast group-data-[collapsed=icon]/sidebar:sr-only';
+
 export function SidebarMenuButton({
   children,
   isActive,
@@ -449,11 +552,15 @@ export function SidebarMenuButton({
   ...rest
 }: SidebarMenuButtonProps) {
   const active = Boolean(isActive);
-  const classes = cx(styles.menuButton, className);
+  const classes = cn(menuButtonClass, className);
+  const buttonClasses = cn(rawButtonReset, classes);
   const content = (
     <>
       {icon && (
-        <span className={styles.menuIcon} aria-hidden="true">
+        <span
+          className="inline-flex size-5 flex-none items-center justify-center text-current"
+          aria-hidden="true"
+        >
           {icon}
         </span>
       )}
@@ -461,8 +568,9 @@ export function SidebarMenuButton({
         as="span"
         size="s"
         weight={active ? 'medium' : 'regular'}
-        tone={active ? 'primary' : 'secondary'}
-        className={styles.menuLabel}
+        tone={active ? 'link' : 'secondary'}
+        data-slot="sidebar-menu-label"
+        className={cn(menuLabelBase, active ? 'text-link' : 'group-hover:text-foreground')}
       >
         {children}
       </Text>
@@ -473,19 +581,23 @@ export function SidebarMenuButton({
     const destination = safeHref(href);
     if (destination === undefined) {
       return (
-        <button
+        <Button
           type="button"
-          className={classes}
+          variant="ghost"
+          size="auto"
+          data-slot="sidebar-menu-button"
+          className={buttonClasses}
           disabled
           {...(withoutAnchorProps(rest) as React.ComponentProps<'button'>)}
         >
           {content}
-        </button>
+        </Button>
       );
     }
     return (
       <a
         {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+        data-slot="sidebar-menu-button"
         className={classes}
         href={destination}
         data-active={isActive || undefined}
@@ -497,9 +609,17 @@ export function SidebarMenuButton({
   }
 
   return (
-    <button type="button" className={classes} data-active={isActive || undefined} {...rest}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="auto"
+      data-slot="sidebar-menu-button"
+      className={buttonClasses}
+      data-active={isActive || undefined}
+      {...rest}
+    >
       {content}
-    </button>
+    </Button>
   );
 }
 
@@ -509,9 +629,20 @@ export function SidebarMenuAction({
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className={cx(styles.menuAction, className)} {...rest}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="auto"
+      data-slot="sidebar-menu-action"
+      className={cn(
+        rawButtonReset,
+        'absolute top-1/2 right-1.5 inline-flex size-[26px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs border-0 bg-transparent text-muted-foreground transition-colors duration-fast hover:bg-gray-200 hover:text-foreground focus-visible:focus-outline group-data-[collapsed=icon]/sidebar:hidden',
+        className
+      )}
+      {...rest}
+    >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -526,7 +657,11 @@ export function SidebarMenuBadge({
       size="xs"
       weight="medium"
       tone="secondary"
-      className={cx(styles.menuBadge, className)}
+      data-slot="sidebar-menu-badge"
+      className={cn(
+        'absolute top-1/2 right-2.5 min-w-5 -translate-y-1/2 rounded-pill bg-surface px-1.5 text-center inset-ring-1 inset-ring-border group-data-[collapsed=icon]/sidebar:hidden',
+        className
+      )}
       {...rest}
     >
       {children}
@@ -540,7 +675,14 @@ export function SidebarMenuSub({
   ...rest
 }: React.HTMLAttributes<HTMLUListElement>) {
   return (
-    <ul className={cx(styles.menuSub, className)} {...rest}>
+    <ul
+      data-slot="sidebar-menu-sub"
+      className={cn(
+        'm-0 mt-0.5 mb-0.5 ml-5 flex list-none flex-col gap-0.5 border-l border-border py-0 pr-0 pl-2.5',
+        className
+      )}
+      {...rest}
+    >
       {children}
     </ul>
   );
@@ -552,11 +694,14 @@ export function SidebarMenuSubItem({
   ...rest
 }: React.HTMLAttributes<HTMLLIElement>) {
   return (
-    <li className={cx(styles.menuSubItem, className)} {...rest}>
+    <li data-slot="sidebar-menu-sub-item" className={cn('relative', className)} {...rest}>
       {children}
     </li>
   );
 }
+
+const menuSubButtonClass =
+  'group flex min-h-7.5 w-full cursor-pointer items-center rounded-xs border-0 bg-transparent px-2.5 py-1 text-left no-underline transition-colors duration-fast text-muted-foreground hover:bg-gray-100 hover:text-foreground data-[active]:text-link data-[active]:hover:bg-gray-100 focus-visible:focus-outline';
 
 export function SidebarMenuSubButton({
   children,
@@ -566,14 +711,16 @@ export function SidebarMenuSubButton({
   ...rest
 }: SidebarMenuButtonProps) {
   const active = Boolean(isActive);
-  const classes = cx(styles.menuSubButton, className);
+  const classes = cn(menuSubButtonClass, className);
+  const buttonClasses = cn(rawButtonReset, classes);
   const label = (current: boolean) => (
     <Text
       as="span"
       size="s"
       weight={current ? 'medium' : 'regular'}
-      tone={current ? 'primary' : 'secondary'}
-      className={styles.menuLabel}
+      tone={current ? 'link' : 'secondary'}
+      data-slot="sidebar-menu-label"
+      className={cn(menuLabelBase, current ? 'text-link' : 'group-hover:text-foreground')}
     >
       {children}
     </Text>
@@ -582,19 +729,23 @@ export function SidebarMenuSubButton({
     const destination = safeHref(href);
     if (destination === undefined) {
       return (
-        <button
+        <Button
           type="button"
-          className={classes}
+          variant="ghost"
+          size="auto"
+          data-slot="sidebar-menu-sub-button"
+          className={buttonClasses}
           disabled
           {...(withoutAnchorProps(rest) as React.ComponentProps<'button'>)}
         >
           {label(false)}
-        </button>
+        </Button>
       );
     }
     return (
       <a
         {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+        data-slot="sidebar-menu-sub-button"
         className={classes}
         href={destination}
         data-active={isActive || undefined}
@@ -605,17 +756,30 @@ export function SidebarMenuSubButton({
     );
   }
   return (
-    <button type="button" className={classes} data-active={isActive || undefined} {...rest}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="auto"
+      data-slot="sidebar-menu-sub-button"
+      className={buttonClasses}
+      data-active={isActive || undefined}
+      {...rest}
+    >
       {label(active)}
-    </button>
+    </Button>
   );
 }
 
 export function SidebarMenuSkeleton({ className, ...rest }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cx(styles.skeleton, className)} aria-hidden="true" {...rest}>
-      <Skeleton className={styles.skeletonIcon} width={20} height={20} radius="xxs" />
-      <Skeleton className={styles.skeletonText} width="60%" height={14} radius="xs" />
+    <span
+      data-slot="sidebar-menu-skeleton"
+      className={cn('flex min-h-9 w-full items-center gap-2.5 px-2.5 py-1.5', className)}
+      aria-hidden="true"
+      {...rest}
+    >
+      <Skeleton className="flex-none" width={20} height={20} radius="xxs" />
+      <Skeleton className="flex-none" width="60%" height={14} radius="xs" />
     </span>
   );
 }
@@ -625,25 +789,45 @@ export function SidebarMenuSubSkeleton({
   ...rest
 }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className={cx(styles.subSkeleton, className)} aria-hidden="true" {...rest}>
+    <span
+      data-slot="sidebar-menu-sub-skeleton"
+      className={cn('flex min-h-7.5 w-full items-center px-2.5 py-1', className)}
+      aria-hidden="true"
+      {...rest}
+    >
       <Skeleton width="45%" height={12} radius="xxs" />
     </span>
   );
 }
 
-export function SidebarRail({ className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function SidebarRail({
+  className,
+  onClick,
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const labels = useLabels();
   const { toggleSidebar, state, sidebarId } = useSidebar();
   const expanded = state === 'expanded';
   return (
-    <button
+    <Button
       type="button"
-      className={cx(styles.rail, className)}
+      variant="ghost"
+      size="auto"
+      data-slot="sidebar-rail"
+      className={cn(
+        rawButtonReset,
+        'absolute top-0 bottom-0 z-2 w-6 cursor-col-resize border-0 bg-transparent before:absolute before:inset-y-0 before:-inset-x-2 after:absolute after:top-0 after:bottom-0 after:left-1/2 after:w-px hover:after:bg-border-strong focus-visible:focus-outline group-data-[side=left]/sidebar:-right-3 group-data-[side=right]/sidebar:-left-3',
+        className
+      )}
       aria-label={expanded ? labels.collapseSidebar : labels.expandSidebar}
       aria-expanded={expanded}
       aria-controls={sidebarId}
-      onClick={toggleSidebar}
       {...rest}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        toggleSidebar();
+      }}
     />
   );
 }

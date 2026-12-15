@@ -1,7 +1,6 @@
-import type { CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './Collapsible';
-import { Icon } from './Icon';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
+import { Icon } from './icon';
 
 const meta: Meta = {
   title: 'Primitives/Collapsible',
@@ -10,34 +9,19 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const trigger: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 8,
-  minHeight: 40,
-  padding: '0 14px',
-  borderRadius: 12,
-  background: 'var(--tb-secondary-soft)',
-  font: '500 14px/20px var(--tb-font-text)',
-};
-
-const content: CSSProperties = {
-  marginTop: 8,
-  padding: 16,
-  borderRadius: 12,
-  background: 'var(--tb-bg-secondary)',
-  font: '400 14px/22px var(--tb-font-text)',
-};
+const triggerClass =
+  'inline-flex min-h-10 items-center gap-2 rounded-s bg-secondary-soft px-3.5 font-text text-s leading-5 font-medium';
+const contentClass = 'mt-2 rounded-s bg-muted p-4 font-text text-s leading-5.5 font-normal';
 
 export const Default: Story = {
   render: () => (
-    <div style={{ width: 360 }}>
+    <div className="w-[360px]">
       <Collapsible>
-        <CollapsibleTrigger style={trigger}>
+        <CollapsibleTrigger className={triggerClass}>
           Условия использования
           <Icon name="chevronDown" size={16} />
         </CollapsibleTrigger>
-        <CollapsibleContent style={content}>
+        <CollapsibleContent className={contentClass}>
           Базовый доступ бесплатен, командный тариф — 10 000 ₽ в месяц.
         </CollapsibleContent>
       </Collapsible>
@@ -47,13 +31,13 @@ export const Default: Story = {
 
 export const OpenByDefault: Story = {
   render: () => (
-    <div style={{ width: 360 }}>
+    <div className="w-[360px]">
       <Collapsible defaultOpen>
-        <CollapsibleTrigger style={trigger}>
+        <CollapsibleTrigger className={triggerClass}>
           Условия использования
           <Icon name="chevronDown" size={16} />
         </CollapsibleTrigger>
-        <CollapsibleContent style={content}>
+        <CollapsibleContent className={contentClass}>
           Базовый доступ бесплатен, командный тариф — 10 000 ₽ в месяц.
         </CollapsibleContent>
       </Collapsible>
@@ -64,13 +48,13 @@ export const OpenByDefault: Story = {
 export const WithoutAnimationOfMount: Story = {
   name: 'Keep mounted',
   render: () => (
-    <div style={{ width: 360 }}>
+    <div className="w-[360px]">
       <Collapsible keepMounted>
-        <CollapsibleTrigger style={trigger}>
+        <CollapsibleTrigger className={triggerClass}>
           Документы
           <Icon name="chevronDown" size={16} />
         </CollapsibleTrigger>
-        <CollapsibleContent style={content}>
+        <CollapsibleContent className={contentClass}>
           Содержимое остаётся в DOM и скрывается атрибутом hidden.
         </CollapsibleContent>
       </Collapsible>

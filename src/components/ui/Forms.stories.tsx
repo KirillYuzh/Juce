@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Checkbox, ChipSelect, Input, Radio, Select, Switch, Textarea } from './Fields';
-import { FileUpload } from './FileUpload';
+import { Checkbox } from './checkbox';
+import { ChipSelect } from './chip-select';
+import { FileUpload } from './file-upload';
+import { Input } from './input';
+import { Radio } from './radio';
+import { Select } from './select';
+import { Switch } from './switch';
+import { Textarea } from './textarea';
 
 const meta: Meta = {
   title: 'Primitives/Forms',
@@ -15,12 +21,20 @@ const column = { display: 'flex', flexDirection: 'column' as const, gap: 16, wid
 export const Inputs: Story = {
   render: () => (
     <div style={column}>
-      <Input placeholder="Имя пользователя" required />
-      <Input placeholder="Telegram" />
-      <Input placeholder="Электронная почта" />
+      <Input variant="default" placeholder="Имя пользователя (обычное поле)" required />
+      <Input variant="floating" placeholder="Имя пользователя (уезжающий текст)" required />
+      <Input variant="default" placeholder="Telegram" />
+      <Input variant="floating" placeholder="Электронная почта" />
       <Input
+        variant="default"
         placeholder="Промокод курса"
         error="Такого промокода нет или он истёк"
+        defaultValue="JUCE2026"
+      />
+      <Input
+        variant="floating"
+        label="Промокод курса"
+        hint="Подпись уезжает вверх при фокусе и заполнении"
         defaultValue="JUCE2026"
       />
     </div>
@@ -42,8 +56,12 @@ export const InputSizes: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 640 }}>
       {(['l', 'm', 's'] as const).map((size) => (
-        <div key={size} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-          <Input size={size} placeholder={`Input ${size}`} required />
+        <div
+          key={size}
+          style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}
+        >
+          <Input size={size} variant="default" placeholder={`Input ${size}`} required />
+          <Input size={size} variant="floating" placeholder={`Input ${size} floating`} />
           <Select
             size={size}
             aria-label={`Select ${size}`}
@@ -118,20 +136,18 @@ export const InputValues: Story = {
   name: 'Input values',
   render: () => (
     <div style={column}>
-      <Input size="l" placeholder="l — 56px" defaultValue="gpqy — 56px" required />
-      <Input size="m" placeholder="m — 52px" defaultValue="gpqy — 52px" />
-      <Input size="s" placeholder="s — 44px" defaultValue="gpqy — 44px" />
-    </div>
-  ),
-};
-
-export const PillRadius: Story = {
-  name: 'Pill radius',
-  render: () => (
-    <div style={{ ...column, width: 320 }}>
-      <Input size="l" radius="pill" placeholder="l + pill" />
-      <Input size="m" radius="pill" placeholder="m + pill" />
-      <Input size="s" radius="pill" placeholder="s + pill" required />
+      <Input
+        size="l"
+        variant="default"
+        placeholder="l — 56px"
+        defaultValue="gpqy — 56px"
+        required
+      />
+      <Input size="l" variant="floating" placeholder="l floating" defaultValue="gpqy — 56px" />
+      <Input size="m" variant="default" placeholder="m — 52px" defaultValue="gpqy — 52px" />
+      <Input size="m" variant="floating" placeholder="m floating" defaultValue="gpqy — 52px" />
+      <Input size="s" variant="default" placeholder="s — 44px" defaultValue="gpqy — 44px" />
+      <Input size="s" variant="floating" placeholder="s floating" defaultValue="gpqy — 44px" />
     </div>
   ),
 };

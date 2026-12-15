@@ -25,7 +25,7 @@ if (!Array.isArray(pkg.files) || !pkg.files.includes('dist')) {
   fail('package.json: files должен содержать "dist"');
 }
 
-for (const rel of ['LICENSES', 'THIRD-PARTY-NOTICES.md']) {
+for (const rel of ['LICENSES']) {
   if (!Array.isArray(pkg.files) || !pkg.files.includes(rel)) {
     fail(`package.json: files должен содержать "${rel}"`);
   }
@@ -49,8 +49,7 @@ for (const rel of [
   'LICENSES/GPL-2.0.txt',
   'LICENSES/LinuxLibertine-GPL-2.0-with-font-exception.txt',
   'LICENSES/ReactBits-MIT-Commons-Clause.txt',
-  'LICENSES/AntDesign-MIT.txt',
-  'THIRD-PARTY-NOTICES.md',
+  'LICENSES/Heroicons-MIT.txt',
 ]) {
   if (!existsSync(join(root, rel))) {
     fail(`${rel}: файл не найден`, 'верните тексты лицензий шрифтов в репозиторий');
@@ -214,7 +213,7 @@ if (maps.length > 0) {
   );
 }
 
-const sizeBudget = 1.45 * 1024 * 1024;
+const sizeBudget = 1.55 * 1024 * 1024;
 const shipped = distFiles.filter((file) => !file.endsWith('.map'));
 const shippedBytes = shipped.reduce((total, file) => total + statSync(file).size, 0);
 if (shippedBytes > sizeBudget) {

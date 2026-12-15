@@ -5,12 +5,14 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentPropsWithRef,
+  type HTMLAttributes,
   type ReactNode,
 } from 'react';
-import styles from './Popover.module.css';
-import { cx } from '../../../lib/cx';
+import { cn } from '../../../lib/cn';
 import { useDomId } from '../../../lib/use-id';
 import { useDismiss, type DismissReason } from '../../../lib/use-dismiss';
+import { Button } from '../button';
 
 interface PopoverContextValue {
   open: boolean;
@@ -29,7 +31,7 @@ function usePopover(component: string): PopoverContextValue {
   return context;
 }
 
-export interface PopoverProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -100,14 +102,19 @@ export function Popover({
     <PopoverContext.Provider
       value={{ open, setOpen, wrapperRef, triggerRef, contentRef, contentId }}
     >
-      <div ref={wrapperRef} className={cx(styles.wrapper, className)} {...rest}>
+      <div
+        ref={wrapperRef}
+        data-slot="popover"
+        className={cn('relative inline-block min-w-[280px]', className)}
+        {...rest}
+      >
         {children}
       </div>
     </PopoverContext.Provider>
   );
 }
 
-export interface PopoverTriggerProps extends React.ComponentPropsWithRef<'button'> {
+export interface PopoverTriggerProps extends ComponentPropsWithRef<'button'> {
   children: ReactNode;
 }
 
@@ -121,7 +128,7 @@ export function PopoverTrigger({
 }: PopoverTriggerProps) {
   const popover = usePopover('PopoverTrigger');
   return (
-    <button
+    <Button
       {...rest}
       ref={(node) => {
         popover.triggerRef.current = node;
@@ -130,7 +137,14 @@ export function PopoverTrigger({
           (forwardedRef as { current: HTMLButtonElement | null }).current = node;
       }}
       type="button"
-      className={cx(styles.trigger, className)}
+      variant="ghost"
+      size="auto"
+      data-slot="popover-trigger"
+      className={cn(
+        'inline-block justify-start gap-0 rounded-none whitespace-normal font-normal leading-normal hover:bg-transparent',
+        'w-full',
+        className
+      )}
       aria-haspopup={ariaHaspopup}
       aria-expanded={popover.open}
       aria-controls={popover.open ? popover.contentId : undefined}
@@ -140,11 +154,11 @@ export function PopoverTrigger({
       }}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
-export interface PopoverContentProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
@@ -166,7 +180,11 @@ export function PopoverContent({
       id={id ?? popover.contentId}
       role={role}
       tabIndex={tabIndex ?? -1}
-      className={cx(styles.content, className)}
+      data-slot="popover-content"
+      className={cn(
+        'absolute top-full left-0 z-[600] mt-2 min-w-full rounded-popover bg-surface shadow-popover outline-none focus-visible:focus-outline',
+        className
+      )}
     >
       {children}
     </div>

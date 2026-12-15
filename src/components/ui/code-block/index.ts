@@ -9,7 +9,7 @@ export {
   CodeBlockTitle,
   tokenizeCode,
   useHighlightedCode,
-} from './CodeBlock';
+} from './code-block';
 export type {
   CodeBlockContentProps,
   CodeBlockCopyButtonProps,
@@ -22,4 +22,4 @@ export type {
   CodeLine,
   CodeToken,
   CodeTokenKind,
-} from './CodeBlock';
+} from './code-block';

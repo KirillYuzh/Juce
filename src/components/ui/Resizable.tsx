@@ -13,8 +13,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import styles from './Resizable.module.css';
-import { cx } from '../../lib/cx';
+import { cn } from '../../lib/cn';
 import { clamp } from '../../lib/clamp';
 
 export type ResizableOrientation = 'horizontal' | 'vertical';
@@ -59,7 +58,10 @@ export function pairRange(sizes: number[], index: number, limits: ResizableLimit
   const maxEnd = limits[index + 1]?.max ?? 100;
   const lower = Math.max(minStart, pair - maxEnd);
   const upper = Math.min(maxStart, pair - minEnd);
-  return { min: Math.min(lower, upper), max: Math.max(lower, upper) };
+  return {
+    min: clamp(Math.min(lower, upper), 0, 100),
+    max: clamp(Math.max(lower, upper), 0, 100),
+  };
 }
 
 export function drag(
@@ -104,34 +106,26 @@ function distributeSizes(panels: PanelElement[], ids: string[]): SizeMap {
   return sizes;
 }
 
-function reconcileSizes(previous: SizeMap, panels: PanelElement[], ids: string[]): SizeMap {
+function reconcileSizes(previous: SizeMap, ids: string[]): SizeMap {
   if (ids.length === Object.keys(previous).length && ids.every((id) => id in previous)) {
     return previous;
   }
   const next: SizeMap = {};
-  ids.forEach((id, index) => {
-    const existing = previous[id];
-    if (existing !== undefined) {
-      next[id] = existing;
-      return;
-    }
-    const panel = panels[index];
-    next[id] =
-      typeof panel?.props.defaultSize === 'number'
-        ? panel.props.defaultSize
-        : 100 / Math.max(ids.length, 1);
-  });
-  const total = ids.reduce((sum, id) => sum + (next[id] ?? 0), 0);
-  if (total <= 0) {
-    const equal = 100 / Math.max(ids.length, 1);
-    ids.forEach((id) => {
-      next[id] = equal;
-    });
-    return next;
-  }
+  let used = 0;
   ids.forEach((id) => {
-    next[id] = ((next[id] ?? 0) / total) * 100;
+    const existing = previous[id];
+    if (existing === undefined) return;
+    next[id] = clamp(existing, 0, 100);
+    used += next[id];
   });
+  const missing = ids.filter((id) => !(id in previous));
+  if (missing.length > 0) {
+    const remainder = clamp(100 - used, 0, 100);
+    const share = remainder / missing.length;
+    missing.forEach((id) => {
+      next[id] = share;
+    });
+  }
   return next;
 }
 
@@ -161,7 +155,7 @@ export function ResizablePanelGroup({
 
   let sizeMap = layout.sizes;
   if (layout.signature !== signature) {
-    sizeMap = reconcileSizes(layout.sizes, panels, panelIds);
+    sizeMap = reconcileSizes(layout.sizes, panelIds);
     setLayout({ signature, sizes: sizeMap });
   }
 
@@ -199,7 +193,12 @@ export function ResizablePanelGroup({
       value={{ orientation, sizes, setSizes: update, limits, panelCount: panels.length, register }}
     >
       <div
-        className={cx(styles.group, className)}
+        data-slot="resizable-panel-group"
+        className={cn(
+          'flex h-full w-full min-h-0 overflow-hidden',
+          orientation === 'vertical' && 'flex-col',
+          className
+        )}
         data-orientation={orientation}
         style={{ ...style, '--panel-count': panels.length } as CSSProperties}
         {...rest}
@@ -233,7 +232,8 @@ function PanelImpl({
   return (
     <div
       ref={(element) => register(index, element)}
-      className={cx(styles.panel, className)}
+      data-slot="resizable-panel"
+      className={cn('min-h-0 min-w-0 shrink-0 grow-0 overflow-auto', className)}
       style={{ flexBasis: `${size}%`, ...style }}
       data-min-size={minSize}
       data-max-size={maxSize}
@@ -272,6 +272,7 @@ function HandleImpl({
   if (!valid) return null;
 
   const range = pairRange(sizes, index, limits);
+  const horizontal = orientation === 'horizontal';
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const group = event.currentTarget.parentElement;
@@ -280,13 +281,13 @@ function HandleImpl({
     event.currentTarget.setPointerCapture(event.pointerId);
 
     const rect = group.getBoundingClientRect();
-    const total = orientation === 'horizontal' ? rect.width : rect.height;
-    const start = orientation === 'horizontal' ? event.clientX : event.clientY;
+    const total = horizontal ? rect.width : rect.height;
+    const start = horizontal ? event.clientX : event.clientY;
     const initial = sizes;
 
     const move = (moveEvent: PointerEvent) => {
       if (!total) return;
-      const position = orientation === 'horizontal' ? moveEvent.clientX : moveEvent.clientY;
+      const position = horizontal ? moveEvent.clientX : moveEvent.clientY;
       const delta = ((position - start) / total) * 100;
       setSizes(drag(initial, index, delta, limits));
     };
@@ -307,8 +308,8 @@ function HandleImpl({
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(event);
     if (event.defaultPrevented) return;
-    const back = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
-    const forward = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
+    const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
+    const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
     const current = sizes[index] ?? 0;
     let delta: number | null = null;
     if (event.key === back) delta = -KEYBOARD_STEP;
@@ -322,9 +323,16 @@ function HandleImpl({
 
   return (
     <div
-      className={cx(styles.handle, className)}
+      data-slot="resizable-handle"
+      className={cn(
+        'relative flex flex-none items-center justify-center bg-border transition-colors duration-fast outline-none hover:bg-primary focus-visible:bg-primary focus-visible:focus-outline',
+        horizontal
+          ? 'w-px cursor-col-resize before:absolute before:inset-y-0 before:-inset-x-3'
+          : 'h-px w-full cursor-row-resize before:absolute before:inset-x-0 before:-inset-y-3',
+        className
+      )}
       role="separator"
-      aria-orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
+      aria-orientation={horizontal ? 'vertical' : 'horizontal'}
       aria-valuenow={Math.round(sizes[index] ?? 0)}
       aria-valuemin={Math.round(range.min)}
       aria-valuemax={Math.round(range.max)}
@@ -337,10 +345,17 @@ function HandleImpl({
       onKeyDown={onKeyDown}
     >
       {withHandle && (
-        <span className={styles.grip} aria-hidden="true">
-          <span />
-          <span />
-          <span />
+        <span
+          data-slot="resizable-grip"
+          className={cn(
+            'relative z-[1] flex items-center justify-center gap-0.5 rounded-xxs bg-surface inset-ring-1 inset-ring-border',
+            horizontal ? 'h-6 w-3' : 'h-3 w-6 flex-col'
+          )}
+          aria-hidden="true"
+        >
+          <span className={cn('rounded-xxs bg-gray-400', horizontal ? 'h-3 w-0.5' : 'h-0.5 w-3')} />
+          <span className={cn('rounded-xxs bg-gray-400', horizontal ? 'h-3 w-0.5' : 'h-0.5 w-3')} />
+          <span className={cn('rounded-xxs bg-gray-400', horizontal ? 'h-3 w-0.5' : 'h-0.5 w-3')} />
         </span>
       )}
     </div>
