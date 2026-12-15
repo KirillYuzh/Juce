@@ -43,7 +43,7 @@ export const componentDocs: ComponentDoc[] = [
     slug: 'button',
     group: 'actions',
     title: { ru: 'Кнопка', en: 'Button' },
-    exports: ['Button', 'IconButton', 'TextLink'],
+    exports: ['Button', 'IconButton', 'TextLink', 'buttonVariants', 'iconButtonVariants'],
     story: 'primitives-buttons--all-variants',
   },
   {
@@ -138,6 +138,7 @@ export const componentDocs: ComponentDoc[] = [
       'SIDEBAR_WIDTH',
       'SIDEBAR_WIDTH_ICON',
       'SIDEBAR_WIDTH_MOBILE',
+      'useSidebar',
     ],
     story: 'primitives-sidebar--default',
   },
@@ -145,14 +146,14 @@ export const componentDocs: ComponentDoc[] = [
     slug: 'toast',
     group: 'content',
     title: { ru: 'Уведомления', en: 'Toasts' },
-    exports: ['ToastProvider', 'useToast'],
+    exports: ['ToastProvider', 'useToast', 'useCopy'],
     story: 'primitives-toast--toasts',
   },
   {
     slug: 'badge',
     group: 'data',
     title: { ru: 'Индикаторы', en: 'Indicators' },
-    exports: ['Badge', 'Chip', 'Avatar', 'Skeleton'],
+    exports: ['Badge', 'Chip', 'Avatar', 'AvatarName', 'Skeleton', 'badgeVariants'],
     story: 'primitives-display--badges',
   },
   {
@@ -183,10 +184,10 @@ export const componentDocs: ComponentDoc[] = [
     exports: [
       'Stack',
       'Grid',
-      'Section',
       'ResizablePanelGroup',
       'ResizablePanel',
       'ResizableHandle',
+      'radiusStyle',
     ],
     story: 'primitives-layout--default',
   },
@@ -195,7 +196,7 @@ export const componentDocs: ComponentDoc[] = [
     group: 'layout',
     title: { ru: 'Страница', en: 'Page' },
     exports: ['Page', 'PageHeader', 'PageContent', 'Breadcrumbs'],
-    story: 'primitives-page--default',
+    story: 'blocks-page--default',
   },
   {
     slug: 'typography',
@@ -210,6 +211,7 @@ export const componentDocs: ComponentDoc[] = [
       'OrderedList',
       'UnorderedList',
       'ListItem',
+      'textVariants',
     ],
     story: 'primitives-typography--default',
   },
@@ -279,6 +281,7 @@ export const componentDocs: ComponentDoc[] = [
     title: { ru: 'Медиа и код', en: 'Media and code' },
     exports: [
       'Image',
+      'MediaCard',
       'PhotoGallery',
       'Carousel',
       'CarouselContent',
@@ -294,6 +297,8 @@ export const componentDocs: ComponentDoc[] = [
       'CodeBlockCopyButton',
       'CodeBlockContent',
       'CodeBlockLine',
+      'tokenizeCode',
+      'useHighlightedCode',
     ],
     story: 'primitives-code-block--basic',
   },
@@ -308,7 +313,14 @@ export const componentDocs: ComponentDoc[] = [
     slug: 'date-picker',
     group: 'forms',
     title: { ru: 'Выбор даты', en: 'Date picker' },
-    exports: ['DatePicker', 'Calendar', 'Popover', 'PopoverTrigger', 'PopoverContent'],
+    exports: [
+      'DatePicker',
+      'Calendar',
+      'Popover',
+      'PopoverTrigger',
+      'PopoverContent',
+      'defaultRangePresets',
+    ],
     story: 'primitives-date-picker--single',
   },
   {
@@ -346,6 +358,7 @@ export const componentDocs: ComponentDoc[] = [
       'TraceLine',
       'TraceTitle',
       'StackTrace',
+      'parseStackTrace',
     ],
     story: 'chat-markdown--default',
   },
@@ -360,15 +373,20 @@ export const componentDocs: ComponentDoc[] = [
       'ChatSidebarToggle',
       'MessageScroller',
       'MessageScrollerProvider',
+      'useMessageScroller',
+      'useMessageScrollerScrollable',
+      'useMessageScrollerVisibility',
+      'useChatLayout',
+      'planRetry',
     ],
     story: 'chat-sidebar--default',
   },
   {
-    slug: 'prebuilt',
+    slug: 'blocks-cards',
     group: 'content',
-    title: { ru: 'Готовые карточки', en: 'Prebuilt cards' },
+    title: { ru: 'Готовые карточки', en: 'Ready cards' },
     exports: ['DetailCard', 'MediaPanel', 'ServiceCard'],
-    story: 'prebuilt-detail-card--default',
+    story: 'blocks-detail-card--default',
   },
   {
     slug: 'blocks',
@@ -381,13 +399,24 @@ export const componentDocs: ComponentDoc[] = [
     slug: 'theme',
     group: 'theme',
     title: { ru: 'Темы и подписи', en: 'Themes and labels' },
-    exports: ['ThemeProvider', 'ThemeScope', 'ThemePicker', 'THEMES', 'LabelsProvider'],
+    exports: [
+      'ThemeProvider',
+      'ThemeScope',
+      'ThemePicker',
+      'THEMES',
+      'LabelsProvider',
+      'useTheme',
+      'normalizeHex',
+      'themeInitScript',
+      'defaultLabels',
+      'useLabels',
+    ],
     story: 'foundations-theme-provider--default',
   },
 ];
 
 /**
- * PascalCase exports from src/index.ts that no component page covers yet.
+ * Public exports from src/index.ts that no component page covers yet.
  * The ratchet: a new export is either added to componentDocs[].exports or here.
  */
 export const undocumented: string[] = [];

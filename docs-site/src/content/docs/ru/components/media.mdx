@@ -5,11 +5,11 @@ description: Картинки, галерея, карусель и блоки к
 
 import StoryLink from '@docs/components/StoryLink.astro';
 
-`Image`, `PhotoGallery`, `Carousel` и `CodeBlock` показывают медиа и код.
+`Image`, `PhotoGallery`, `Carousel` и `CodeBlock` показывают медиа и код, а `MediaCard` собирает медиаплитку с заголовком, автором и подвалом.
 
 ## Когда брать
 
-`Image` для одной картинки, `PhotoGallery` для сетки с просмотром, `Carousel` для слайдов, `CodeBlock` для листинга с подсветкой и копированием.
+`Image` для одной картинки, `MediaCard` для медиаплитки с автором, `PhotoGallery` для сетки с просмотром, `Carousel` для слайдов, `CodeBlock` для листинга с подсветкой и копированием.
 
 ## Импорт
 
@@ -23,6 +23,7 @@ import {
   CodeBlock,
   CodeBlockContent,
   Image,
+  MediaCard,
   PhotoGallery,
 } from 'juce-ui';
 ```
@@ -39,11 +40,20 @@ import {
   <CarouselPrevious />
   <CarouselNext />
 </Carousel>
+<MediaCard
+  image="/cover.png"
+  alt="Обложка"
+  title="Заметки о релизе"
+  author={{ name: "Анна Смирнова", src: "/avatar.webp" }}
+  footer={<span>12 просмотров</span>}
+/>
 ```
 
 ## Состояния
 
 - `Image alt` обязателен, `ratio` это `auto`, `square`, `video` или `photo`, `placeholder` виден при загрузке, `fallback` при ошибке.
+- `MediaCard` принимает `image`, `alt`, `title`, `badge`, `author`, `footer`, `ratio`, `interactive`, `starred`, `onStarToggle` и `starLabel`.
+- В подвале `MediaCard` слева всегда `AvatarName`, остальное уходит вправо; если передан `footer`, тип требует `author`.
 - `PhotoGallery items` берёт `src`, `alt`, `caption` и `fallback`, `columns` принимает 2, 3 или 4.
 - `Carousel orientation` это `horizontal` или `vertical`, `opts` задаёт `loop` и `align`, `setApi` отдаёт управление.
 - `CarouselItem basis` задаёт ширину слайда, `CarouselDots` скрывается при одном слайде.
@@ -53,6 +63,7 @@ import {
 ## Доступность
 
 - `Image` требует `alt`, декоративная картинка получает пустой `alt`.
+- `MediaCard` рисует заголовок `h3`, подписывает кнопку звезды и требует `alt` у смысловой картинки; имя автора читается из видимого текста `AvatarName`.
 - Кнопки галереи подписаны, стрелки листают снимки и в диалоге.
 - `CarouselContent` листается стрелками и Home/End, слайды имеют роль группы.
 - `CodeBlockContent` это группа с подписью и фокусом, копирование объявляется через `role="status"`.
@@ -60,9 +71,10 @@ import {
 ## Плохие практики
 
 - Оставлять `alt` пустым у смысловой картинки.
+- Класть автора в `footer`. Слева уже стоит `AvatarName`, `footer` это только правая часть.
 - Грузить все снимки галереи сразу. `Image` по умолчанию `loading="lazy"`.
 - Оборачивать код в свой `pre`. Берите `CodeBlock`.
 
 ## Storybook
 
-Примеры в Storybook: <StoryLink id="primitives-image--default">Картинка</StoryLink>, <StoryLink id="primitives-photo-gallery--default">Галерея</StoryLink>, <StoryLink id="primitives-carousel--default">Карусель</StoryLink>, <StoryLink id="primitives-code-block--basic">Код</StoryLink>.
+Примеры в Storybook: <StoryLink id="primitives-image--default">Картинка</StoryLink>, <StoryLink id="blocks-media-card--default">MediaCard</StoryLink>, <StoryLink id="blocks-photo-gallery--default">Галерея</StoryLink>, <StoryLink id="primitives-carousel--default">Карусель</StoryLink>, <StoryLink id="primitives-code-block--basic">Код</StoryLink>.

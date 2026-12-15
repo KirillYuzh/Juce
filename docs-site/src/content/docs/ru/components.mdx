@@ -49,20 +49,20 @@ import { LabelsProvider } from 'juce-ui';
 - [Выбор даты](/ru/components/date-picker/)
 - [Ответ и сообщения](/ru/components/ai-message/)
 - [Оболочка чата](/ru/components/ai-chat/)
-- [Готовые карточки](/ru/components/prebuilt/)
 - [Блоки страницы](/ru/components/blocks/)
+- [Готовые карточки](/ru/components/blocks-cards/)
 - [Темы и подписи](/ru/components/theme/)
 
 ## UI-примитивы
 
 - Действия: `Button`, `IconButton`, `TextLink`.
-- Раскладка: `Card` с частями `CardHeader`, `CardBody`, `CardFooter` и `CardMedia`, а также `Stack`, `Grid`, `Resizable`, `Section`, `Page`, `PageHeader`, `PageContent`, `Breadcrumbs`.
+- Раскладка: `Card` с частями `CardHeader`, `CardBody`, `CardFooter` и `CardMedia`, а также `Stack`, `Grid`, `Resizable`.
 - Данные и статусы: `Table`, `DescriptionList`, `List`, `ListRow`, `CollapsibleList`, `Pagination`, `Timeline`, `Progress`, `Badge`, `Chip`, `Avatar`, `Logo`, `Divider`, `Skeleton`, `Spinner`, `StateMessage`.
 - Ввод: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `ChipSelect`, `FileUpload`.
-- Навигация и слои: `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
-- Содержимое: `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, списки типографики, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer` и модули `date-picker` (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
+- Навигация и слои: `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`.
+- Содержимое: `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, списки типографики, `Image`, `Carousel`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer` и модули `date-picker` (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
 
-Примеры в Storybook: <StoryLink id="primitives-buttons--all-variants">Кнопки</StoryLink>, <StoryLink id="primitives-forms--inputs">Поля</StoryLink>, <StoryLink id="primitives-card--default">Карточка</StoryLink>, <StoryLink id="primitives-display--badges">Индикаторы</StoryLink>, <StoryLink id="primitives-navigation--segmented-tabs">Табы</StoryLink>, <StoryLink id="primitives-table--default">Таблица</StoryLink>, <StoryLink id="primitives-page--default">Страница</StoryLink>, <StoryLink id="primitives-layout--default">Раскладка</StoryLink>.
+Примеры в Storybook: <StoryLink id="primitives-buttons--all-variants">Кнопки</StoryLink>, <StoryLink id="primitives-forms--inputs">Поля</StoryLink>, <StoryLink id="primitives-card--default">Карточка</StoryLink>, <StoryLink id="primitives-display--badges">Индикаторы</StoryLink>, <StoryLink id="primitives-navigation--segmented-tabs">Табы</StoryLink>, <StoryLink id="primitives-table--default">Таблица</StoryLink>, <StoryLink id="blocks-page--default">Страница</StoryLink>, <StoryLink id="primitives-layout--default">Раскладка</StoryLink>.
 
 ## AI-компоненты
 
@@ -92,11 +92,11 @@ import { LabelsProvider } from 'juce-ui';
 
 Примеры в Storybook: <StoryLink id="chat-conversation--conversation">Диалог</StoryLink>, <StoryLink id="chat-message--user-and-assistant">Сообщения</StoryLink>, <StoryLink id="chat-prompt-input--default">Ввод запроса</StoryLink>, <StoryLink id="chat-reasoning--complete">Рассуждение</StoryLink>, <StoryLink id="chat-sources--expanded">Источники</StoryLink>.
 
-## Prebuilt
+## Blocks
 
 Готовые композиции из частей кита. `DetailCard` держит медиа в разных положениях, `MediaPanel` даёт панель с медиа и ссылками, `ServiceCard` это карточка сервиса. Новый вид продукта выражается пропсом или частью `Card`.
 
-Примеры в Storybook: <StoryLink id="prebuilt-detail-card--media-positions">DetailCard</StoryLink>, <StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>.
+Примеры в Storybook: <StoryLink id="blocks-detail-card--media-positions">DetailCard</StoryLink>, <StoryLink id="blocks-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="blocks-service-card--default">ServiceCard</StoryLink>.
 
 ## Блоки
 
@@ -106,15 +106,15 @@ import { LabelsProvider } from 'juce-ui';
 
 ## Паттерны
 
-`src/patterns` это примеры композиции вне пакета: `Prebuilt/Layout` и `Prebuilt/Using other libs`. Правила на странице [Паттерны](/ru/patterns/).
+`src/patterns` это примеры композиции вне пакета: `Blocks/Layout` и `Blocks/Using other libs`. Правила на странице [Паттерны](/ru/patterns/).
 
-Примеры в Storybook: <StoryLink id="prebuilt-layout--form">Форма</StoryLink> и <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">Фоны react-bits</StoryLink>.
+Примеры в Storybook: <StoryLink id="blocks-layout--form">Форма</StoryLink> и <StoryLink id="blocks-using-other-libs-react-bits-cards-backgrounds--gallery">Фоны react-bits</StoryLink>.
 
 ## Шаблоны страниц
 
-Демонстрационные страницы живут в `src/components/prebuilt/pages` и из пакета не экспортируются.
+Демонстрационные страницы живут в `src/components/blocks/pages` и из пакета не экспортируются.
 
-Примеры в Storybook: <StoryLink id="primitives-page--repo">Репозиторий</StoryLink>, <StoryLink id="primitives-page--bank">Банк</StoryLink> и <StoryLink id="primitives-page--studio">Студия разработчика</StoryLink>.
+Примеры в Storybook: <StoryLink id="blocks-page--repo">Репозиторий</StoryLink>, <StoryLink id="blocks-page--bank">Банк</StoryLink> и <StoryLink id="blocks-page--studio">Студия разработчика</StoryLink>.
 
 ## Поля ввода
 
@@ -131,7 +131,7 @@ import { LabelsProvider } from 'juce-ui';
 
 - Заводить новый `*Card` под продукт: `ProductCard`, `PromoCard`, `TextCard`. Карточка одна, это `Card` и её части, плюс `DetailCard` и `MediaPanel`.
 - Задавать `span` или `columns` у `Card`. Раскладку задаёт сетка `Grid` и `Stack`.
-- Собирать комбинацию примитивов в своей папке. Готовые комбинации живут в `Prebuilt/Layout`.
+- Собирать комбинацию примитивов в своей папке. Готовые комбинации живут в `Blocks/Layout`.
 - Оборачивать стороннюю библиотеку в компонент кита. Пример вызывает библиотеку напрямую и передаёт `--tb-*` на месте.
 - Писать вторую реализацию того же примитива. Новый компонент собирается из существующих примитивов и токенов.
 

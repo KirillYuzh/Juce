@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import SideRays from '@kit/patterns/using-other-libs/react-bits/backgrounds/SideRays/SideRays';
 import { useThemeTokens } from '@kit/lib/use-theme-tokens';
-import { Button } from '@kit/components/ui/Button';
-import { Heading, Text } from '@kit/components/ui/Typography';
+import { Button } from '@kit/components/ui/button';
+import { Heading } from '@kit/components/ui/heading';
+import { Text } from '@kit/components/ui/text';
 import { storyUrl } from '@docs/lib/links';
 import './docs-hero.css';
 

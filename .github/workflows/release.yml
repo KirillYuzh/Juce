@@ -19,11 +19,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: Tag is on main
+        run: |
+          git fetch origin main --quiet
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "release: тег $GITHUB_REF_NAME стоит не на коммите main — перенесите тег"
+            exit 1
+          fi
       - run: npm ci
       - run: npm run check
       - name: npm identity

@@ -22,28 +22,27 @@ Dependencies point downward: a layer takes only what sits below it. Imports are 
 | `src/data`                | `lib`, `data`                                                        |
 | `src/components/ui`       | `lib`, `ui`                                                          |
 | `src/components/ai`       | `lib`, `ui`, `ai`                                                    |
-| `src/components/prebuilt` | `lib`, `ui`, `prebuilt`                                              |
-| `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks`                            |
-| `src/patterns`            | `lib`, `ui`, `prebuilt`                                              |
-| `src/pages`               | `lib`, `data`, `ui`, `prebuilt`, `ai`, `blocks`, `patterns`, `pages` |
+| `src/components/ai`       | `lib`, `ui`, `ai`                           |
+| `src/components/blocks`   | `lib`, `data`, `ui`, `blocks`               |
+| `src/patterns`            | `lib`, `ui`, `blocks`                       |
 
-`blocks` sees data and composes `prebuilt`. `patterns` sees no data. `pages` opens everything.
+`blocks` sees data and composes ready blocks. `patterns` sees no data.
 
 ## Why
 
 `src/components/ui` imports `lib` and itself. Values arrive as props, so data and markup never meet, and `ui` cannot be imported from `data`.
 
-`ai` composes `ui` into AI patterns, `prebuilt` gives ready compositions over `ui`. `blocks` takes primitives and compositions without reaching inside `ui`, and sees neither `ai` nor `patterns`.
+`ai` composes `ui` into AI patterns. `blocks` takes primitives and data without reaching inside `ui`, and sees neither `ai` nor `patterns`.
 
 `blocks` is the only place where `data` and `ui` meet.
 
-Third-party examples live in `patterns`: `no-restricted-imports` bans `@antv/*` and `@joint/*` in `src/components/**` and `src/pages/**`. Template pages use them directly. react-bits components sit in `src/patterns/using-other-libs/react-bits` and are called from stories without wrappers. They read colours through `getComputedStyle` and convert them to hex, because canvas does not understand `var()`.
+Third-party examples live in `patterns`: `no-restricted-imports` bans `@antv/*` and `@joint/*` in `src/components/**`. Template pages use them directly. react-bits components sit in `src/patterns/using-other-libs/react-bits` and are called from stories without wrappers. They read colours through `getComputedStyle` and convert them to hex, because canvas does not understand `var()`.
 
 ## Linter
 
 `npm run lint` runs `eslint .`, and a violation comes back as an error naming the layer. Stories, tests (`*.stories.tsx`, `*.test.*`) and `src/*.tsx` stay outside the contract. A new import is added by editing the policy with a reason.
 
-Example in Storybook: <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Architecture graph</StoryLink>.
+Example in Storybook: <StoryLink id="blocks-using-other-libs-reactflow--architecture">Architecture graph</StoryLink>.
 
 ## Bad practices
 

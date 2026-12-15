@@ -1,0 +1,64 @@
+---
+title: Готовые карточки
+description: Карточка сущности, панель с медиа и карточка сервиса.
+---
+
+import StoryLink from '@docs/components/StoryLink.astro';
+
+`DetailCard`, `MediaPanel`, `ServiceCard` и `MediaCard` собирают готовые карточки из частей кита; `MediaCard` это медиаплитка.
+
+## Когда брать
+
+Для карточки сущности с медиа, панели с картинкой и ссылками, короткой карточки сервиса.
+
+## Импорт
+
+```tsx
+import { Badge, DetailCard, MediaCard, MediaPanel, ServiceCard } from 'juce-ui';
+```
+
+## Пример
+
+```tsx
+<DetailCard
+  title="Juce"
+  description="React UI kit"
+  tags={<Badge tone="success">v0.6</Badge>}
+  media={<img src="/cover.png" alt="" />}
+  href="/juce"
+/>
+<ServiceCard title="Docs" description="Guides and tokens" link={{ label: "Open", href: "/docs" }} />
+<MediaCard
+  image="/cover.png"
+  alt="Обложка"
+  title="Заметки о релизе"
+  author={{ name: "Анна Смирнова" }}
+  footer={<span>12 просмотров</span>}
+/>
+```
+
+## Состояния
+
+- `DetailCard` принимает `title`, `description`, `tags`, `meta`, `media`, `mediaPosition`, `href` и `children`.
+- `mediaPosition` это `top`, `bottom`, `right`, `back`, `block` или `side`.
+- `DetailCard meta` принимает `label` и `value`, каждая пара это одна строка.
+- `MediaPanel` берёт `title`, `text`, `media`, `mediaWidth` и `links`.
+- `MediaPanel links` это `label`, `href` и `icon`, каждая ссылка становится кнопкой.
+- `ServiceCard` берёт `title`, `description` и `link` с `label` и `href`.
+
+## Доступность
+
+- `DetailCard` с `href` становится ссылкой на всю карточку.
+- `MediaPanel` рисует заголовок `h3` и кнопки со своими подписями.
+- `ServiceCard` ставит `TextLink`, поэтому ссылка доступна с клавиатуры.
+- Медиа внутри карточек должно иметь `alt` или пустой `alt` для декора.
+
+## Плохие практики
+
+- Заводить `ProductCard` или `PromoCard`. Есть `DetailCard` и `MediaPanel`.
+- Копировать разметку `Card` в новый компонент.
+- Класть кнопки в `DetailCard` со ссылкой на всю карточку.
+
+## Storybook
+
+Примеры в Storybook: <StoryLink id="blocks-detail-card--default">DetailCard</StoryLink>, <StoryLink id="blocks-detail-card--media-positions">Позиции медиа</StoryLink>, <StoryLink id="blocks-media-card--default">MediaCard</StoryLink>, <StoryLink id="blocks-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="blocks-service-card--default">ServiceCard</StoryLink>.

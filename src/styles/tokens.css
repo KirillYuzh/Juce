@@ -55,6 +55,12 @@
   --tb-error-soft: light-dark(#fdeae9, #3a2521);
   --tb-warning: light-dark(#f2c230, #f6d15c);
   --tb-warning-text: light-dark(#8a5f00, #f6d15c);
+  --tb-gold: light-dark(#d99e12, #f2c94c);
+  --tb-gold-soft: light-dark(#fff3d1, #4a3a14);
+  --tb-silver: light-dark(#8c96a3, #c4ccd6);
+  --tb-silver-soft: light-dark(#eef1f4, #353c45);
+  --tb-bronze: light-dark(#b4692e, #d8935a);
+  --tb-bronze-soft: light-dark(#fbe6d4, #49301f);
 
   --tb-chart-1: light-dark(#3b82d9, #8cc0ff);
   --tb-chart-2: light-dark(#ff6574, #ff979c);

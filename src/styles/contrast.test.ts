@@ -204,7 +204,35 @@ describe('контраст токенов', () => {
     expect(failures, failures.join('\n')).toEqual([]);
   });
 
-  it('каждый цветовой пресет объявляет тройку для фонов', () => {
+  it('каждый цветовой пресет объявляет акценты в своём блоке [data-theme]', () => {
+    const presets = ['ocean', 'dune', 'dusk', 'silk', 'aurora'];
+    const required = ACCENTS.filter((name) => !name.startsWith('--tb-rb-'));
+    const failures: string[] = [];
+
+    for (const theme of presets) {
+      const rulesForTheme = rules.filter((rule) =>
+        selectorParts(rule).includes(`[data-theme='${theme}']`)
+      );
+      const declared = new Set(
+        rulesForTheme.flatMap((rule) => [...declarations(rule.body).keys()])
+      );
+
+      if (rulesForTheme.length === 0) {
+        failures.push(`${theme}: нет блока [data-theme='${theme}']`);
+        continue;
+      }
+
+      for (const name of required) {
+        if (!declared.has(name)) {
+          failures.push(`${theme}: ${name} не объявлен в [data-theme='${theme}']`);
+        }
+      }
+    }
+
+    expect(failures, failures.join('\n')).toEqual([]);
+  });
+
+  it('каждый цветовой пресет разрешает тройку фонов', () => {
     const presets = ['ocean', 'dune', 'dusk', 'silk', 'aurora'];
     const failures: string[] = [];
 
@@ -212,7 +240,7 @@ describe('контраст токенов', () => {
       const tokens = themeTokens(rules, theme);
       for (const name of ['--tb-rb-horizon', '--tb-rb-wave', '--tb-rb-crest']) {
         if (resolveColor(tokens, tokens.get(name) ?? '', new Set(), 'dark') === null) {
-          failures.push(`${theme}: ${name} не задан`);
+          failures.push(`${theme}: ${name} не разрешается`);
         }
       }
     }

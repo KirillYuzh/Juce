@@ -1,6 +1,6 @@
-import { Page, PageContent, PageHeader } from './components/ui/Page';
-import { Stack } from './components/ui/Layout';
-import { Text } from './components/ui/Typography';
+import { Page, PageContent, PageHeader } from './components/blocks/page';
+import { Stack } from './components/ui/stack';
+import { Text } from './components/ui/text';
 
 export function App() {
   return (

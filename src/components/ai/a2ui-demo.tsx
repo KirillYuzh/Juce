@@ -1,13 +1,20 @@
 import { useState } from 'react';
-import { Avatar, Badge, Progress, type BadgeTone } from '../ui/Display';
-import { Button } from '../ui/Button';
-import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '../ui/Card';
-import { Checkbox, Input, Select } from '../ui/Fields';
+import { Avatar } from '../ui/avatar';
+import { Badge, type BadgeTone } from '../ui/badge';
+import { Progress } from '../ui/progress';
+import { Button } from '../ui/button';
+import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '../ui/card';
+import { Checkbox } from '../ui/checkbox';
+import { Input } from '../ui/input';
+import { Select } from '../ui/select';
 import { DatePicker } from '../ui/date-picker';
-import { DescriptionList } from '../ui/DescriptionList';
-import { Grid, Stack } from '../ui/Layout';
-import { Table, type TableColumn, type TableFilters, type TableSort } from '../ui/Table';
-import { Callout, Heading, Text } from '../ui/Typography';
+import { DescriptionList } from '../ui/description-list';
+import { Grid } from '../ui/grid';
+import { Stack } from '../ui/stack';
+import { Table, type TableColumn, type TableFilters, type TableSort } from '../ui/table';
+import { Callout } from '../ui/callout';
+import { Heading } from '../ui/heading';
+import { Text } from '../ui/text';
 
 interface Hypothesis {
   id: string;

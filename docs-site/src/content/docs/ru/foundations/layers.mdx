@@ -22,28 +22,27 @@ import StoryLink from '@docs/components/StoryLink.astro';
 | `src/data`                | `lib`, `data`                                                        |
 | `src/components/ui`       | `lib`, `ui`                                                          |
 | `src/components/ai`       | `lib`, `ui`, `ai`                                                    |
-| `src/components/prebuilt` | `lib`, `ui`, `prebuilt`                                              |
-| `src/components/blocks`   | `lib`, `data`, `ui`, `prebuilt`, `blocks`                            |
-| `src/patterns`            | `lib`, `ui`, `prebuilt`                                              |
-| `src/pages`               | `lib`, `data`, `ui`, `prebuilt`, `ai`, `blocks`, `patterns`, `pages` |
+| `src/components/ai`       | `lib`, `ui`, `ai`                           |
+| `src/components/blocks`   | `lib`, `data`, `ui`, `blocks`               |
+| `src/patterns`            | `lib`, `ui`, `blocks`                       |
 
-`blocks` видит данные и собирает `prebuilt`. `patterns` данные не видит. `pages` открывает всё сразу.
+`blocks` видит данные и собирает готовые композиции. `patterns` данные не видит.
 
 ## Почему так
 
 `src/components/ui` импортирует `lib` и себя. Значения приходят пропсами, поэтому данные и разметка не встречаются, и `ui` нельзя импортировать из `data`.
 
-`ai` собирает `ui` в AI-паттерны, `prebuilt` даёт готовые композиции поверх `ui`. `blocks` берёт примитивы и композиции и не заглядывает внутрь `ui`; `ai` и `patterns` ему не видны.
+`ai` собирает `ui` в AI-паттерны. `blocks` берёт примитивы и данные и не заглядывает внутрь `ui`; `ai` и `patterns` ему не видны.
 
 `blocks` это единственное место, где сходятся `data` и `ui`.
 
-Примеры сторонних библиотек живут в `patterns`: `no-restricted-imports` запрещает `@antv/*` и `@joint/*` в `src/components/**` и `src/pages/**`. Шаблоны страниц собирают их напрямую. Компоненты react-bits лежат в `src/patterns/using-other-libs/react-bits` и вызываются из сторис без обёрток. Цвета они читают через `getComputedStyle` и приводят к hex, потому что canvas не понимает `var()`.
+Примеры сторонних библиотек живут в `patterns`: `no-restricted-imports` запрещает `@antv/*` и `@joint/*` в `src/components/**`. Шаблоны страниц собирают их напрямую. Компоненты react-bits лежат в `src/patterns/using-other-libs/react-bits` и вызываются из сторис без обёрток. Цвета они читают через `getComputedStyle` и приводят к hex, потому что canvas не понимает `var()`.
 
 ## Линтер
 
 `npm run lint` запускает `eslint .`, а нарушение приходит ошибкой и называет слой. Сторис, тесты (`*.stories.tsx`, `*.test.*`) и `src/*.tsx` в контракт не входят. Новый импорт добавляют правкой политики с объяснением причины.
 
-Пример в Storybook: <StoryLink id="prebuilt-using-other-libs-reactflow--architecture">Граф архитектуры</StoryLink>.
+Пример в Storybook: <StoryLink id="blocks-using-other-libs-reactflow--architecture">Граф архитектуры</StoryLink>.
 
 ## Плохие практики
 

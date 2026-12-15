@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 const fontsPath = fileURLToPath(new URL('./src/styles/fonts.css', import.meta.url));
 
@@ -17,7 +18,7 @@ const libCss = (): Plugin => ({
 
 export default defineConfig({
   base: './',
-  plugins: [react(), libCss()],
+  plugins: [react(), libCss(), tailwindcss()],
   publicDir: false,
   build: {
     outDir: 'dist',
@@ -31,7 +32,18 @@ export default defineConfig({
       cssFileName: 'juce-ui',
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'react-markdown', 'remark-gfm'],
+      external: [
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
+        'react-markdown',
+        'remark-gfm',
+        '@heroicons/react/24/outline',
+        '@heroicons/react/24/solid',
+        'clsx',
+        'tailwind-merge',
+        'class-variance-authority',
+      ],
       output: {
         banner: '"use client";',
         assetFileNames: (asset) =>

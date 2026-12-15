@@ -49,20 +49,20 @@ A component prop wins over the dictionary: `label`, `aria-label`, `placeholder`.
 - [Date picker](/en/components/date-picker/)
 - [Answers and messages](/en/components/ai-message/)
 - [Chat shell](/en/components/ai-chat/)
-- [Prebuilt cards](/en/components/prebuilt/)
 - [Page blocks](/en/components/blocks/)
+- [Ready cards](/en/components/blocks-cards/)
 - [Themes and labels](/en/components/theme/)
 
 ## UI primitives
 
 - Actions: `Button`, `IconButton`, `TextLink`.
-- Layout: `Card` with `CardHeader`, `CardBody`, `CardFooter` and `CardMedia`, plus `Stack`, `Grid`, `Resizable`, `Section`, `Page`, `PageHeader`, `PageContent`, `Breadcrumbs`.
+- Layout: `Card` with `CardHeader`, `CardBody`, `CardFooter` and `CardMedia`, plus `Stack`, `Grid`, `Resizable`.
 - Data and status: `Table`, `DescriptionList`, `List`, `ListRow`, `CollapsibleList`, `Pagination`, `Timeline`, `Progress`, `Badge`, `Chip`, `Avatar`, `Logo`, `Divider`, `Skeleton`, `Spinner`, `StateMessage`.
 - Input: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `ChipSelect`, `FileUpload`.
-- Navigation and layers: `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`, `CookieNotice`.
-- Content: `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, typography lists, `Image`, `PhotoGallery`, `Carousel`, `Questionnaire`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer`, the `date-picker` module (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
+- Navigation and layers: `Tabs`, `Accordion`, `Collapsible`, `Sidebar`, `Dialog`, `AlertDialog`, `HoverCard`, `Tooltip`, `ToastProvider`.
+- Content: `Text`, `Heading`, `Callout`, `Quote`, `InlineCode`, typography lists, `Image`, `Carousel`, `ColorPicker`, `ThemePicker`, `ThemeProvider`, `ThemeScope`, `Shimmer`, the `date-picker` module (`DatePicker`, `Calendar`, `Popover`), `code-block`, `charts` (`AreaChart`, `BarChart`, `LineChart`, `PieChart`).
 
-Examples in Storybook: <StoryLink id="primitives-buttons--all-variants">Buttons</StoryLink>, <StoryLink id="primitives-forms--inputs">Fields</StoryLink>, <StoryLink id="primitives-card--default">Card</StoryLink>, <StoryLink id="primitives-display--badges">Indicators</StoryLink>, <StoryLink id="primitives-navigation--segmented-tabs">Tabs</StoryLink>, <StoryLink id="primitives-table--default">Table</StoryLink>, <StoryLink id="primitives-page--default">Page</StoryLink>, <StoryLink id="primitives-layout--default">Layout</StoryLink>.
+Examples in Storybook: <StoryLink id="primitives-buttons--all-variants">Buttons</StoryLink>, <StoryLink id="primitives-forms--inputs">Fields</StoryLink>, <StoryLink id="primitives-card--default">Card</StoryLink>, <StoryLink id="primitives-display--badges">Indicators</StoryLink>, <StoryLink id="primitives-navigation--segmented-tabs">Tabs</StoryLink>, <StoryLink id="primitives-table--default">Table</StoryLink>, <StoryLink id="blocks-page--default">Page</StoryLink>, <StoryLink id="primitives-layout--default">Layout</StoryLink>.
 
 ## AI components
 
@@ -92,11 +92,11 @@ Header, empty-state, composer and footnote copy are app props. Without those str
 
 Examples in Storybook: <StoryLink id="chat-conversation--conversation">Conversation</StoryLink>, <StoryLink id="chat-message--user-and-assistant">Messages</StoryLink>, <StoryLink id="chat-prompt-input--default">Prompt input</StoryLink>, <StoryLink id="chat-reasoning--complete">Reasoning</StoryLink>, <StoryLink id="chat-sources--expanded">Sources</StoryLink>.
 
-## Prebuilt
+## Blocks
 
 Ready compositions from kit parts. `DetailCard` holds media in several positions, `MediaPanel` is a media panel with links, `ServiceCard` is a service card. A new product view is a prop or a `Card` part.
 
-Examples in Storybook: <StoryLink id="prebuilt-detail-card--media-positions">DetailCard</StoryLink>, <StoryLink id="prebuilt-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="prebuilt-service-card--default">ServiceCard</StoryLink>.
+Examples in Storybook: <StoryLink id="blocks-detail-card--media-positions">DetailCard</StoryLink>, <StoryLink id="blocks-media-panel--default">MediaPanel</StoryLink>, <StoryLink id="blocks-service-card--default">ServiceCard</StoryLink>.
 
 ## Blocks
 
@@ -106,15 +106,15 @@ Examples in Storybook: <StoryLink id="blocks-header--default">Header</StoryLink>
 
 ## Patterns
 
-`src/patterns` holds composition examples and never ships in the package: `Prebuilt/Layout` and `Prebuilt/Using other libs`. Rules are on [Patterns](/en/patterns/).
+`src/patterns` holds composition examples and never ships in the package: `Blocks/Layout` and `Blocks/Using other libs`. Rules are on [Patterns](/en/patterns/).
 
-Examples in Storybook: <StoryLink id="prebuilt-layout--form">Form</StoryLink> and <StoryLink id="prebuilt-using-other-libs-react-bits-cards-backgrounds--gallery">react-bits backgrounds</StoryLink>.
+Examples in Storybook: <StoryLink id="blocks-layout--form">Form</StoryLink> and <StoryLink id="blocks-using-other-libs-react-bits-cards-backgrounds--gallery">react-bits backgrounds</StoryLink>.
 
 ## Page templates
 
-Demo pages live in `src/components/prebuilt/pages` and are not exported from the package.
+Demo pages live in `src/components/blocks/pages` and are not exported from the package.
 
-Examples in Storybook: <StoryLink id="primitives-page--repo">Repository</StoryLink>, <StoryLink id="primitives-page--bank">Bank</StoryLink> and <StoryLink id="primitives-page--studio">Developer studio</StoryLink>.
+Examples in Storybook: <StoryLink id="blocks-page--repo">Repository</StoryLink>, <StoryLink id="blocks-page--bank">Bank</StoryLink> and <StoryLink id="blocks-page--studio">Developer studio</StoryLink>.
 
 ## Form fields
 
@@ -131,7 +131,7 @@ Examples in Storybook: <StoryLink id="primitives-forms--with-labels">Labels</Sto
 
 - Add a new `*Card` for a product: `ProductCard`, `PromoCard`, `TextCard`. There is one card, `Card` with its parts, plus `DetailCard` and `MediaPanel`.
 - Give `Card` a `span` or `columns` prop. Layout comes from `Grid` and `Stack`.
-- Build a primitive combination in a new folder. Ready combinations live in `Prebuilt/Layout`.
+- Build a primitive combination in a new folder. Ready combinations live in `Blocks/Layout`.
 - Wrap a third-party library in a kit component. The example calls the library directly and passes `--tb-*` on the spot.
 - Write a second implementation of the same primitive. A new component is assembled from existing primitives and tokens.
 

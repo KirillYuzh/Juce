@@ -11,8 +11,7 @@ import React, {
   type ReactNode,
 } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Delete02Icon } from '@hugeicons/core-free-icons';
+import { TrashIcon } from '@heroicons/react/24/outline';
 
 import './SwipeRow.css';
 
@@ -478,7 +477,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                 <span className="swipe-row__glyph">
                   <span className="swipe-row__icon">
                     {primary.icon ?? (
-                      <HugeiconsIcon icon={Delete02Icon} size={20} strokeWidth={2} />
+                      <TrashIcon width={20} height={20} strokeWidth={2} aria-hidden="true" />
                     )}
                   </span>
                   <span>{primary.label}</span>
